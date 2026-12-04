@@ -1,0 +1,8 @@
+{
+  "name": "Dragonball Trainer",
+  "description": "Train in high-gravity chambers, master Ki drills, unlock iconic Saiyan transformations, and challenge legendary rivals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
