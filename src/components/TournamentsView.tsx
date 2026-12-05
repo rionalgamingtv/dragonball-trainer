@@ -1460,6 +1460,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                               ...getEffectiveBattleClothing(prev),
                               shirt: false,
                               armor: false,
+                              shortsMode: true,
                               wristbands: false,
                               boots: false,
                               scouter: false,
@@ -1516,12 +1517,26 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                             soundEngine.playClick();
                             onUpdateClothing((prev) => {
                               const current = getEffectiveBattleClothing(prev);
-                              return {
+                              const nextVal = !current[item.key];
+                              const updates: Partial<PlayerProgress> = {
                                 battleClothing: {
                                   ...current,
-                                  [item.key]: !current[item.key],
+                                  [item.key]: nextVal,
                                 },
                               };
+                              if (item.key === 'armor' && nextVal && (!prev.saiyanArmorStyle || prev.saiyanArmorStyle === 'none')) {
+                                updates.saiyanArmorStyle = 'armor_classic';
+                              }
+                              if (item.key === 'wristbands' && nextVal && (!prev.wristbandStyle || prev.wristbandStyle === 'none')) {
+                                updates.wristbandStyle = 'turtle_bands';
+                              }
+                              if (item.key === 'boots' && nextVal && (!prev.bootStyle || prev.bootStyle === 'none')) {
+                                updates.bootStyle = 'martial_boots';
+                              }
+                              if (item.key === 'scouter' && nextVal && (!prev.scouterStyle || prev.scouterStyle === 'none')) {
+                                updates.scouterStyle = 'scouter_classic';
+                              }
+                              return updates;
                             });
                           }}
                           className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold transition-colors ${

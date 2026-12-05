@@ -549,7 +549,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
 
           {/* Fighter Live Stage / Artwork */}
           <div className="relative z-10 flex h-full w-full flex-col justify-between p-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="relative z-20 flex items-center justify-between gap-2 shrink-0">
               {resolvedPoseLabel ? (
                 <span className="text-[11px] font-semibold tracking-wide text-amber-300 drop-shadow truncate">
                   {resolvedPoseLabel}
@@ -592,7 +592,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
               </div>
             </div>
 
-            <div className="relative flex flex-1 items-end justify-center pb-0.5 min-h-0">
+            <div className="pointer-events-none relative flex flex-1 items-end justify-center pb-0.5 min-h-0">
               {stageViewMode === 'ANIMATED' ? (
                 <div className="h-44 w-52 sm:h-52 sm:w-60 xl:h-56 xl:w-64 flex items-center justify-center drop-shadow-[0_12px_20px_rgba(0,0,0,0.8)]">
                   <AnimatedWarriorSprite
@@ -602,13 +602,11 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                     weightLbs={resolvedWeightLbs}
                     inGravityChamber={bgImage === ASSETS.dojoChamber}
                     clothingOverride={
-                      bgImage === ASSETS.dojoChamber
-                        ? undefined
-                        : activeTab === 'BATTLES' || activeTab === 'TOURNAMENT'
+                      activeTab === 'BATTLES' || activeTab === 'TOURNAMENT'
                         ? getEffectiveBattleClothing(player)
                         : activeTab === 'OTHERWORLD'
                         ? getEffectiveAfterlifeClothing(player)
-                        : undefined
+                        : getEffectiveChamberClothing(player)
                     }
                     compact
                   />
@@ -649,32 +647,33 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
           const isBattle = activeTab === 'BATTLES';
           const isTournament = activeTab === 'TOURNAMENT';
           const isAfterlife = activeTab === 'OTHERWORLD';
+          const isArenaClothing = isBattle || isTournament;
           const showGearStrip = true;
-          const cloth = isChamber
-            ? getEffectiveChamberClothing(player)
-            : isAfterlife
+          const cloth = isAfterlife
             ? getEffectiveAfterlifeClothing(player)
-            : getEffectiveBattleClothing(player);
-          const clothField = isChamber
-            ? 'chamberClothing'
-            : isAfterlife
+            : isArenaClothing
+            ? getEffectiveBattleClothing(player)
+            : getEffectiveChamberClothing(player);
+          const clothField = isAfterlife
             ? 'afterlifeClothing'
-            : 'battleClothing';
+            : isArenaClothing
+            ? 'battleClothing'
+            : 'chamberClothing';
           const getTargetCloth = (prev: PlayerProgress) =>
-            isChamber
-              ? getEffectiveChamberClothing(prev)
-              : isAfterlife
+            isAfterlife
               ? getEffectiveAfterlifeClothing(prev)
-              : getEffectiveBattleClothing(prev);
-          const gearHeading = isChamber
-            ? 'Gravity Chamber Gear'
-            : isAfterlife
+              : isArenaClothing
+              ? getEffectiveBattleClothing(prev)
+              : getEffectiveChamberClothing(prev);
+          const gearHeading = isAfterlife
             ? 'Afterlife Gear'
             : isTournament
             ? 'Tournament Gear'
             : isBattle
             ? 'Battle Gear'
-            : 'Stage Gear';
+            : isChamber
+            ? 'Gravity Chamber Gear'
+            : 'Training Stage Gear';
 
           const togglePiece = (
             key: 'shirt' | 'armor' | 'shortsMode' | 'wristbands' | 'boots' | 'scouter'
@@ -828,6 +827,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                               shortsMode: isShortsOutfitId(prev.outfitStyle),
                               wristbands: true,
                               boots: true,
+                              scouter: Boolean(prev.scouterStyle && prev.scouterStyle !== 'none'),
                             },
                           }))
                         }

@@ -8,11 +8,15 @@ import {
   formatFormMultiplier,
   formatPowerNumber,
   getAvailableFormsForPlayer,
+  getEffectiveChamberClothing,
   getEffectiveStats,
   getMasteryLevel,
   getRaceById,
   getSaiyanClassMeta,
   getTransformationAttemptInfo,
+  isCharacterInOtherworld,
+  isGravityAcclimated,
+  getPlayerAcclimationForTarget,
   isKaiokenFormId,
   isSaiyanBloodlineRace,
 } from '../data/gameData';
@@ -64,14 +68,30 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
       ? getMasteryLevel(player.formMastery[form.unlockPriorFormMastery.formId] ?? 0) >=
         form.unlockPriorFormMastery.level
       : true;
+    const meetsGravity = !form.unlockRequiredGravity || isGravityAcclimated(player, form.unlockRequiredGravity);
+    const meetsOtherworld = !form.requiresOtherworld || isCharacterInOtherworld(player);
+    const meetsGoldenOozaru = !form.requiresGoldenOozaru || player.unlockedForms.includes('golden_oozaru');
+    const meetsHalfBreedLock = !(form.lockedForHalfBreeds && player.raceId === 'half_saiyan');
 
-    const allMet = meetsAge && meetsPL && meetsStat && meetsMastery;
+    const allMet =
+      meetsHalfBreedLock &&
+      meetsAge &&
+      meetsPL &&
+      meetsStat &&
+      meetsMastery &&
+      meetsGravity &&
+      meetsOtherworld &&
+      meetsGoldenOozaru;
     return {
       meetsAge,
       meetsPL,
       meetsStat,
       statReqs,
       meetsMastery,
+      meetsGravity,
+      meetsOtherworld,
+      meetsGoldenOozaru,
+      meetsHalfBreedLock,
       allMet,
     };
   };
@@ -285,11 +305,12 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                 ? 100
                 : Math.min(100, ((masteryXp - currentFloor) / (nextCeiling - currentFloor)) * 100);
 
-            const lockedAction: { tab: ActiveTab; label: string } | null = !isUnlocked && !reqs.allMet
-              ? !reqs.meetsAge
-                ? { tab: 'RACES', label: 'Adjust Age' }
-                : { tab: 'DOJO', label: 'Train in Dojo' }
-              : null;
+            const lockedAction: { tab: ActiveTab; label: string } | null =
+              !isUnlocked && !reqs.allMet && reqs.meetsHalfBreedLock
+                ? !reqs.meetsAge
+                  ? { tab: 'RACES', label: 'Adjust Age' }
+                  : { tab: 'DOJO', label: 'Train in Dojo' }
+                : null;
 
             return (
               <article
@@ -312,6 +333,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                         player={player}
                         form={form}
                         pose={isActive ? 'TRANSFORMING' : 'IDLE'}
+                        clothingOverride={getEffectiveChamberClothing(player)}
                         compact
                       />
                     </div>
@@ -342,6 +364,8 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                           ? 'ACTIVE'
                           : isUnlocked
                           ? `LV. ${masteryLv}`
+                          : !reqs.meetsHalfBreedLock
+                          ? 'SEALED'
                           : reqs.allMet
                           ? 'READY'
                           : 'LOCKED'}
@@ -355,6 +379,14 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                   {/* Requirements or Mastery */}
                   {!isUnlocked ? (
                     <div className="space-y-1.5 border-t border-slate-800/90 pt-3 text-xs">
+                      {!reqs.meetsHalfBreedLock && (
+                        <div className="flex items-center justify-between">
+                          <span className="text-rose-400 font-semibold">
+                            Locked for Half-Breeds (Hybrid Saiyans bypass Grade 2/3 to SSJ2)
+                          </span>
+                          <Lock className="h-3.5 w-3.5 text-rose-400 shrink-0" />
+                        </div>
+                      )}
                       {form.multiplier > 1 && !reqs.meetsAge && (
                         <div className="flex items-center justify-between">
                           <span className="text-rose-400 font-medium">
@@ -393,6 +425,59 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                           </div>
                         );
                       })}
+
+                      {form.unlockRequiredGravity && (
+                        <div className="flex items-center justify-between">
+                          <span className={reqs.meetsGravity ? 'text-emerald-400' : 'text-slate-400'}>
+                            Acclimated to {form.unlockRequiredGravity}x Gravity ({getPlayerAcclimationForTarget(player, form.unlockRequiredGravity)}% / 100%)
+                          </span>
+                          {reqs.meetsGravity ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          ) : (
+                            <Lock className="h-3.5 w-3.5 text-slate-500" />
+                          )}
+                        </div>
+                      )}
+
+                      {form.requiresOtherworld && (
+                        <div className="flex items-center justify-between">
+                          <span className={reqs.meetsOtherworld ? 'text-emerald-400' : 'text-amber-400 font-medium'}>
+                            Otherworld Realm (Achieve in Afterlife)
+                          </span>
+                          {reqs.meetsOtherworld ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              {onNavigateTab && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onNavigateTab('OTHERWORLD');
+                                  }}
+                                  className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors"
+                                >
+                                  Go to Otherworld
+                                </button>
+                              )}
+                              <Lock className="h-3.5 w-3.5 text-amber-400" />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {form.requiresGoldenOozaru && (
+                        <div className="flex items-center justify-between">
+                          <span className={reqs.meetsGoldenOozaru ? 'text-emerald-400' : 'text-slate-400'}>
+                            Golden Oozaru Form Unlocked
+                          </span>
+                          {reqs.meetsGoldenOozaru ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          ) : (
+                            <Lock className="h-3.5 w-3.5 text-slate-500" />
+                          )}
+                        </div>
+                      )}
 
                       {form.unlockPriorFormMastery && (
                         <div className="flex items-center justify-between">
@@ -519,6 +604,8 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                             <Sparkles className="h-3.5 w-3.5" />
                             Unlock {form.shortName}
                           </>
+                        ) : !reqs.meetsHalfBreedLock ? (
+                          'Locked for Half-Breeds'
                         ) : !reqs.meetsAge ? (
                           `Sealed After Age ${AGE_TRANSFORMATION_LOCK_AGE}`
                         ) : (

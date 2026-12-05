@@ -89,6 +89,7 @@ import {
   computeDojoAutoCycleReward,
   computeGravityAcclimationGain,
   computeGravityStrainRisk,
+  computeManualDrillFinalPL,
   computeTrainingMomentumMultiplier,
   formatDurationClock,
   formatFormMultiplier,
@@ -113,6 +114,7 @@ import {
   getTransformationAttemptInfo,
   getUnsuppressedPowerLevel,
   isEarthDragonBallsStone,
+  isInsideGravityChamber,
   isKaiokenFormId,
   isSaiyanBloodlineRace,
   meetsFormPowerAndStatRequirements,
@@ -1982,7 +1984,11 @@ export default function App() {
       activeGravityCfg.staminaCost * activeMajinStamFactor * activeSaiyanMods.staminaCostMultiplier
     )
   );
-  const activeAutoCycleCost = computeDojoAutoCycleReward(player, autoTrainingFocus).staminaCost;
+  const activeAutoCycleCost = computeDojoAutoCycleReward(
+    player,
+    autoTrainingFocus,
+    getActiveGalaxyPlanet(player).powerMultiplier
+  ).staminaCost;
   const isAutoDojoRunning = trainingMode === 'AUTO' && autoTrainingActive;
   const lowStaminaThreshold = Math.min(
     Math.max(1, player.maxStamina - 1),
@@ -2082,7 +2088,11 @@ export default function App() {
     const runDojoAutoCycle = () => {
       const curr = latestPlayerRef.current;
       if (curr.isDead) return;
-      const reward = computeDojoAutoCycleReward(curr, autoTrainingFocus);
+      const reward = computeDojoAutoCycleReward(
+        curr,
+        autoTrainingFocus,
+        getActiveGalaxyPlanet(curr).powerMultiplier
+      );
       const currLowThresh = Math.min(
         Math.max(1, curr.maxStamina - 1),
         Math.max(20, Math.round(curr.maxStamina * 0.25), reward.staminaCost - 1)
@@ -2216,7 +2226,11 @@ export default function App() {
       }));
 
       setPlayer((prev) => {
-        const pReward = computeDojoAutoCycleReward(prev, autoTrainingFocus);
+        const pReward = computeDojoAutoCycleReward(
+          prev,
+          autoTrainingFocus,
+          getActiveGalaxyPlanet(prev).powerMultiplier
+        );
         const pGrav = getEffectiveGravityConfig(prev);
         const pPostStamina =
           prev.hasGodhood || prev.hasImmortality
@@ -2828,36 +2842,14 @@ export default function App() {
       const namekEndBonus = prev.raceId === 'namekian' ? 1.15 : 1;
       const isSaiyan = prev.raceId === 'saiyan';
 
-      // Keep early 1x gains slow and scale smoothly through DBZ/DBGT/DBS tiers
-      const momentumScale = computeTrainingMomentumMultiplier(prev.basePowerLevel);
       const activeGalaxy = getActiveGalaxyPlanet(prev);
-      const activeKai = getActiveKaiPlanet(prev);
       const mentorMods = getActiveMentorModifiers(prev);
       const allyMods = getActiveAllyBonuses(prev);
       const potentialBonuses = getPotentialBonuses(prev);
-      const worldBonus = 1 + (activeGalaxy.powerMultiplier - 1) * 0.25 + (activeKai.powerMultiplier - 1) * 0.16;
-
-      const activeGravMultiplier = prev.customGravityMultiplier ?? 1;
-      const gravityGainFactor = 0.5 + (activeGravMultiplier * 0.45);
-      const isDivineOrImmortal = Boolean(prev.hasGodhood || prev.hasImmortality);
-      const stageBoost =
-        prev.activeTrainingLocationId && prev.activeTrainingLocationId !== 'gravity_chamber'
-          ? 1.15
-          : 1;
-      const powerGain = Math.max(
-        2,
-        Math.round(
-          reward.powerGain *
-            androidPowerBonus *
-            0.45 *
-            gravityGainFactor *
-            momentumScale *
-            worldBonus *
-            stageBoost *
-            mentorMods.drillPLMultiplier *
-            allyMods.plMultiplier *
-            potentialBonuses.basePLMult
-        )
+      const powerGain = computeManualDrillFinalPL(
+        prev,
+        reward.rawPowerGain ?? reward.powerGain,
+        activeGalaxy.powerMultiplier
       );
       const strengthGain = Math.round(reward.strengthGain * friezaStrBonus * potentialBonuses.strEndMult);
       const kiGain = Math.round(reward.kiGain * humanKiSpdBonus * potentialBonuses.kiMult);
@@ -3028,6 +3020,7 @@ export default function App() {
       const ow = sanitizeOtherworldTraining(prev.otherworldTraining);
       const activeMasterId = ow.activeMasterId ?? 'north_kai';
       const masterCurr = ow.masterProgress[activeMasterId] ?? { xp: 0, drillsCompleted: 0 };
+      const isDivineOrImmortal = Boolean(prev.hasGodhood || prev.hasImmortality);
       const nextOw = isDivineOrImmortal ? {
         activeMasterId,
         masterProgress: {
@@ -3114,10 +3107,23 @@ export default function App() {
       );
       return;
     }
+    if (!isInsideGravityChamber(player)) {
+      soundEngine.playClick();
+      showTemporaryBanner(
+        'You are outside the Gravity Chamber! Only inside the Capsule Gravity Chamber can you change gravity.'
+      );
+      return;
+    }
     const tier = GRAVITY_TIERS.find((g) => g.id === gravityId);
     if (!tier) return;
     setPlayer((prev) => {
-      if (prev.isDead || !prev.unlockedGravityIds.includes(gravityId)) return prev;
+      if (
+        prev.isDead ||
+        !isInsideGravityChamber(prev) ||
+        !prev.unlockedGravityIds.includes(gravityId)
+      ) {
+        return prev;
+      }
       return {
         ...prev,
         activeGravityId: gravityId,
@@ -3133,8 +3139,14 @@ export default function App() {
       );
       return;
     }
+    if (!isInsideGravityChamber(player)) {
+      showTemporaryBanner(
+        'You are outside the Gravity Chamber! Only inside the Capsule Gravity Chamber can you change gravity.'
+      );
+      return;
+    }
     setPlayer((prev) => {
-      if (prev.isDead) return prev;
+      if (prev.isDead || !isInsideGravityChamber(prev)) return prev;
       const maxUnlocked = getMaxUnlockedGravity(prev);
       const clamped = Math.max(1, Math.min(maxUnlocked, Math.round(multiplier)));
       const matchingTier =
@@ -3154,6 +3166,13 @@ export default function App() {
     if (player.isDead) {
       showTemporaryBanner(
         'You are dead! You cannot calibrate new Gravity levels until after you revive.'
+      );
+      return;
+    }
+    if (!isInsideGravityChamber(player)) {
+      soundEngine.playClick();
+      showTemporaryBanner(
+        'You are outside the Gravity Chamber! Enter the Capsule Gravity Chamber to calibrate higher gravity.'
       );
       return;
     }
@@ -3190,6 +3209,7 @@ export default function App() {
       const currExpectedNext = getNextSequentialGravityTier(prev);
       if (
         prev.isDead ||
+        !isInsideGravityChamber(prev) ||
         prev.unlockedGravityIds.includes(gravityId) ||
         !currExpectedNext ||
         tier.id !== currExpectedNext.id ||
@@ -4767,7 +4787,7 @@ export default function App() {
       240,
       Math.round(
         Math.max(120, player.basePowerLevel * 0.045) *
-          Math.max(1, grav.gainBoost * 0.35) *
+          Math.max(1, Math.min(8, Math.sqrt(grav.multiplier) * 0.5)) *
           Math.min(5, gearMult) *
           momentum
       )

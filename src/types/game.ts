@@ -54,6 +54,7 @@ export type SaiyanFormId =
   | 'ussj'
   | 'ssj2'
   | 'ssj3'
+  | 'golden_oozaru'
   | 'ssj4'
   | 'ssg'
   | 'ssb'
@@ -120,6 +121,10 @@ export interface SaiyanForm {
   hpDrainPerTurn: number;
   evadeBonus: number;
   unlockPowerLevel: number;
+  unlockRequiredGravity?: number;
+  requiresOtherworld?: boolean;
+  requiresGoldenOozaru?: boolean;
+  lockedForHalfBreeds?: boolean;
   unlockStat?: FormStatRequirement;
   unlockStats?: FormStatRequirement[];
   unlockPriorFormMastery?: {

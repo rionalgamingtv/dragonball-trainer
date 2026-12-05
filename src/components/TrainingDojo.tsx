@@ -18,6 +18,7 @@ import {
   WEIGHT_MILESTONES_LBS,
   computeDojoAutoCycleReward,
   computeGravityStrainRisk,
+  computeManualDrillFinalPL,
   computePlayerMaxHp,
   formatDurationClock,
   formatPowerNumber,
@@ -29,6 +30,7 @@ import {
   getNextSequentialGravityTier,
   getRaceById,
   getSaiyanTrainingModifiers,
+  getTrainingStageLocation,
 } from '../data/gameData';
 import { getActiveGalaxyPlanet } from '../data/galaxyPlanets';
 import { hasCapsuleTech } from '../data/mentorsData';
@@ -56,6 +58,7 @@ import { DojoEnhancements } from './DojoEnhancements';
 
 export interface DrillRewardPayload {
   powerGain: number;
+  rawPowerGain?: number;
   strengthGain: number;
   kiGain: number;
   speedGain: number;
@@ -196,6 +199,9 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
 }) => {
   const race = getRaceById(player.raceId);
   const activeGravity = getEffectiveGravityConfig(player);
+  const activeStage = getTrainingStageLocation(player.activeTrainingLocationId);
+  const isInGravityChamber = activeGravity.inGravityChamber;
+  const gravityControlsDisabled = Boolean(player.isDead) || !isInGravityChamber;
   const activeGalaxyPlanet = getActiveGalaxyPlanet(player);
   const activeKaiPlanet = getActiveKaiPlanet(player);
   const saiyanTraining = getSaiyanTrainingModifiers(player);
@@ -214,7 +220,11 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         allyMods.staminaCostMultiplier
     )
   );
-  const autoCyclePreview = computeDojoAutoCycleReward(player, autoTrainingFocus);
+  const autoCyclePreview = computeDojoAutoCycleReward(
+    player,
+    autoTrainingFocus,
+    activeGalaxyPlanet.powerMultiplier
+  );
   const nextGravityTier = getNextSequentialGravityTier(player);
   const maxGravityAcclimationPct = getGravityAcclimationPct(player, activeGravity.maxUnlocked);
   const manualStrain = computeGravityStrainRisk(
@@ -386,15 +396,20 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
 
         const hits = kiMasteryScoreRef.current;
         const formBoost = player.activeFormId === race.baseFormId ? 1 : 1.15;
-        const powerGain = Math.max(
+        const rawPowerGain = Math.max(
           10,
           Math.round(
             (65 + Math.min(12, hits) * 7.5) *
-              activeGravity.gainBoost *
               gearMultiplier *
               formBoost *
-              saiyanGainMult
+              saiyanGainMult *
+              speedDurationScale
           )
+        );
+        const powerGain = computeManualDrillFinalPL(
+          player,
+          rawPowerGain,
+          activeGalaxyPlanet.powerMultiplier
         );
         const kiGain = Math.max(
           1,
@@ -411,6 +426,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         setLastSummary(summary);
         onCompleteDrill({
           powerGain,
+          rawPowerGain,
           strengthGain: Math.max(1, Math.round(1 * saiyanGainMult)),
           kiGain,
           speedGain: Math.max(1, Math.round(1 * saiyanGainMult)),
@@ -456,21 +472,21 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         10,
         Math.round(
           78 *
-            activeGravity.gainBoost *
             gearMultiplier *
             qualityMultiplier *
             formBoost *
-            saiyanGainMult
+            saiyanGainMult *
+            speedDurationScale
         )
       );
       return rawPL;
     },
     [
-      activeGravity.gainBoost,
       gearMultiplier,
       player.activeFormId,
       race.baseFormId,
       saiyanGainMult,
+      speedDurationScale,
     ]
   );
 
@@ -538,7 +554,12 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       stopAllLoops();
       setDrillRunning(false);
       const quality = Math.max(0.5, 0.5 + nextHits * 0.1);
-      const powerGain = computeBaseYield(quality);
+      const rawPowerGain = computeBaseYield(quality);
+      const powerGain = computeManualDrillFinalPL(
+        player,
+        rawPowerGain,
+        activeGalaxyPlanet.powerMultiplier
+      );
       const strengthGain = Math.max(
         1,
         Math.round(
@@ -554,6 +575,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       setLastSummary(summary);
       onCompleteDrill({
         powerGain,
+        rawPowerGain,
         strengthGain,
         kiGain: Math.max(1, Math.round(1 * saiyanGainMult)),
         speedGain: Math.max(1, Math.round(1 * saiyanGainMult)),
@@ -565,6 +587,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       });
     }
   }, [
+    activeGalaxyPlanet.powerMultiplier,
     activeGravity.gainBoost,
     activeGravity.multiplier,
     computeBaseYield,
@@ -572,6 +595,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
     drillRunning,
     effectiveStaminaCost,
     onCompleteDrill,
+    player,
     saiyanGainMult,
     selectedDrill,
     stopAllLoops,
@@ -656,7 +680,12 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
     if (nextRound >= 5) {
       setDrillRunning(false);
       const quality = Math.max(0.5, 0.5 + nextScore * 0.09);
-      const powerGain = computeBaseYield(quality);
+      const rawPowerGain = computeBaseYield(quality);
+      const powerGain = computeManualDrillFinalPL(
+        player,
+        rawPowerGain,
+        activeGalaxyPlanet.powerMultiplier
+      );
       const kiGain = Math.max(
         1,
         Math.round(
@@ -672,6 +701,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       setLastSummary(summary);
       onCompleteDrill({
         powerGain,
+        rawPowerGain,
         strengthGain: Math.max(1, Math.round(1 * saiyanGainMult)),
         kiGain,
         speedGain: Math.max(1, Math.round(1 * saiyanGainMult)),
@@ -717,7 +747,12 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         setReflexTargets([]);
         const hits = reflexScoreRef.current;
         const quality = Math.max(0.5, 0.45 + hits * 0.08);
-        const powerGain = computeBaseYield(quality);
+        const rawPowerGain = computeBaseYield(quality);
+        const powerGain = computeManualDrillFinalPL(
+          player,
+          rawPowerGain,
+          activeGalaxyPlanet.powerMultiplier
+        );
         const speedGain = Math.max(
           1,
           Math.round(
@@ -733,6 +768,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         setLastSummary(summary);
         onCompleteDrill({
           powerGain,
+          rawPowerGain,
           strengthGain: Math.max(1, Math.round(1 * saiyanGainMult)),
           kiGain: Math.max(1, Math.round(1 * saiyanGainMult)),
           speedGain,
@@ -852,15 +888,19 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         setRepHeight(100);
         const weightScale = Math.min(2.6, Math.pow(selectedWeightLbs / 25, 0.25));
         const formBoost = player.activeFormId === race.baseFormId ? 1 : 1.15;
-        const powerGain = Math.max(
+        const rawPowerGain = Math.max(
           14,
           Math.round(
             (115 + weightScale * 40) *
-              activeGravity.gainBoost *
               gearMultiplier *
               formBoost *
               saiyanGainMult
           )
+        );
+        const powerGain = computeManualDrillFinalPL(
+          player,
+          rawPowerGain,
+          activeGalaxyPlanet.powerMultiplier
         );
         const strengthGain = Math.max(
           1,
@@ -888,6 +928,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         setLiftFeedback(`Set complete! ${selectedWeightLbs.toLocaleString()} lbs mastered.`);
         onCompleteDrill({
           powerGain,
+          rawPowerGain,
           strengthGain,
           kiGain: 0,
           speedGain: Math.max(1, Math.round(1 * saiyanGainMult)),
@@ -911,13 +952,14 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
     repHeightRef.current = next;
     setRepHeight(next);
   }, [
+    activeGalaxyPlanet.powerMultiplier,
     activeGravity.gainBoost,
     activeGravity.multiplier,
     drillRunning,
     effectiveStaminaCost,
     gearMultiplier,
     onCompleteDrill,
-    player.activeFormId,
+    player,
     race.baseFormId,
     saiyanGainMult,
     selectedDrill,
@@ -960,15 +1002,20 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         setSpeedTargets([]);
         const hits = speedScoreRef.current;
         const formBoost = player.activeFormId === race.baseFormId ? 1 : 1.15;
-        const powerGain = Math.max(
+        const rawPowerGain = Math.max(
           10,
           Math.round(
             (65 + Math.min(12, hits) * 7.5) *
-              activeGravity.gainBoost *
               gearMultiplier *
               formBoost *
-              saiyanGainMult
+              saiyanGainMult *
+              speedDurationScale
           )
+        );
+        const powerGain = computeManualDrillFinalPL(
+          player,
+          rawPowerGain,
+          activeGalaxyPlanet.powerMultiplier
         );
         const speedGain = Math.max(
           1,
@@ -985,6 +1032,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         setLastSummary(summary);
         onCompleteDrill({
           powerGain,
+          rawPowerGain,
           strengthGain: Math.max(1, Math.round(1 * saiyanGainMult)),
           kiGain: Math.max(1, Math.round(1 * saiyanGainMult)),
           speedGain,
@@ -1031,15 +1079,19 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       stopAllLoops();
       setDrillRunning(false);
       const formBoost = player.activeFormId === race.baseFormId ? 1 : 1.15;
-      const powerGain = Math.max(
+      const rawPowerGain = Math.max(
         14,
         Math.round(
           165 *
-            activeGravity.gainBoost *
             gearMultiplier *
             formBoost *
             saiyanGainMult
         )
+      );
+      const powerGain = computeManualDrillFinalPL(
+        player,
+        rawPowerGain,
+        activeGalaxyPlanet.powerMultiplier
       );
       const strengthGain = Math.max(
         1,
@@ -1055,6 +1107,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       setBodyweightFeedback('100 Pushups set complete! Grueling upper-body conditioning.');
       onCompleteDrill({
         powerGain,
+        rawPowerGain,
         strengthGain,
         kiGain: 0,
         speedGain: Math.max(1, Math.round(1 * saiyanGainMult)),
@@ -1067,13 +1120,14 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       });
     }
   }, [
+    activeGalaxyPlanet.powerMultiplier,
     activeGravity.gainBoost,
     activeGravity.multiplier,
     drillRunning,
     effectiveStaminaCost,
     gearMultiplier,
     onCompleteDrill,
-    player.activeFormId,
+    player,
     race.baseFormId,
     saiyanGainMult,
     selectedDrill,
@@ -1102,15 +1156,19 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       stopAllLoops();
       setDrillRunning(false);
       const formBoost = player.activeFormId === race.baseFormId ? 1 : 1.15;
-      const powerGain = Math.max(
+      const rawPowerGain = Math.max(
         14,
         Math.round(
           165 *
-            activeGravity.gainBoost *
             gearMultiplier *
             formBoost *
             saiyanGainMult
         )
+      );
+      const powerGain = computeManualDrillFinalPL(
+        player,
+        rawPowerGain,
+        activeGalaxyPlanet.powerMultiplier
       );
       const kiGain = Math.max(
         1,
@@ -1126,6 +1184,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       setBodyweightFeedback(`100 Situps set complete! Iron-clad ${race.shortName} core forged.`);
       onCompleteDrill({
         powerGain,
+        rawPowerGain,
         strengthGain: Math.max(1, Math.round(1 * saiyanGainMult)),
         kiGain,
         speedGain: Math.max(1, Math.round(1 * saiyanGainMult)),
@@ -1138,13 +1197,14 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       });
     }
   }, [
+    activeGalaxyPlanet.powerMultiplier,
     activeGravity.gainBoost,
     activeGravity.multiplier,
     drillRunning,
     effectiveStaminaCost,
     gearMultiplier,
     onCompleteDrill,
-    player.activeFormId,
+    player,
     race.baseFormId,
     race.shortName,
     saiyanGainMult,
@@ -1215,12 +1275,12 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl tracking-wide text-white">
-              Gravity Chamber Training
+              {isInGravityChamber ? 'Gravity Chamber Training' : activeStage.name}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               <span>{activeGravity.name}</span>
               <span aria-hidden="true"> · </span>
-              <span>{activeGravity.gainBoost}x Gravity Yield</span>
+              <span>{activeGravity.multiplier}x Gravity (Stats &amp; Acclimation)</span>
               <span aria-hidden="true"> · </span>
               <span>
                 Body Used:{' '}
@@ -1392,9 +1452,9 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
             <div className="rounded-lg border border-slate-800 bg-[#070B14] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-white">Gravity Chamber Locker</h3>
+                  <h3 className="text-sm font-bold text-white">Training Stage Wardrobe</h3>
                   <p className="text-[11px] text-slate-400">
-                    Add or remove upper outfit, battle armor, training shorts, wristbands, boots, and scouter.
+                    Add or remove upper outfit, battle armor, training shorts, wristbands, boots, and scouter across all training stages.
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -1438,6 +1498,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                           shortsMode: false,
                           wristbands: true,
                           boots: true,
+                          scouter: Boolean(prev.scouterStyle && prev.scouterStyle !== 'none'),
                         },
                       }));
                     }}
@@ -1800,7 +1861,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
               <div>
                 <h3 className="font-display text-lg text-white">Automatic Gravity Chamber Loop</h3>
                 <p className="text-xs text-slate-400">
-                  Ticks every {dojoCycleSecLabel} at {activeGravity.multiplier}x Gravity ({activeGravity.multiplier} PL/sec — 1x = 1 PL/sec up to 500x = 500 PL/sec), and automatically recovers stamina ({autoRestMode === 'SLEEP' ? 'Sleep' : 'Meditate'}) without stalling.
+                  Ticks every {dojoCycleSecLabel} at {activeGravity.multiplier}x Gravity (+{formatPowerNumber(autoCyclePreview.powerGain)} PL/sec, balanced below normal training at any speed), and automatically recovers stamina ({autoRestMode === 'SLEEP' ? 'Sleep' : 'Meditate'}) without stalling.
                 </p>
               </div>
               <button
@@ -2549,47 +2610,77 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
               Gravity Training (1x – {MAX_GRAVITY_MULTIPLIER}x)
             </h3>
             <p className="text-xs text-slate-400">
-              Revamped linear Gravity output: 1x = 1 PL/sec, 2x = 2 PL/sec ... all the way up to 500x = 500 PL/sec. Reach 100% body acclimation at your current gravity before advancing higher.
+              Balanced Gravity training: boosts Body Acclimation, Zenkai, and Stat growth up to 500x while capping Gravity Chamber PL gains below normal training regardless of training speed. Reach 100% body acclimation at your current gravity before advancing higher.
             </p>
           </div>
+
+          {!isInGravityChamber && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs">
+              <div className="flex items-start gap-2 text-amber-200">
+                <Lock className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
+                <span>
+                  Locked outside the Gravity Chamber ({activeStage.name} is fixed at{' '}
+                  <strong className="font-mono-tabular text-white">{activeGravity.multiplier}x</strong>{' '}
+                  gravity; chamber dial saved at{' '}
+                  <strong className="font-mono-tabular text-amber-300">{activeGravity.chamberMultiplier}x</strong>).
+                </span>
+              </div>
+              {onUpdateChamberClothing && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onUpdateChamberClothing(() => ({ activeTrainingLocationId: 'gravity_chamber' }));
+                  }}
+                  className="rounded-md border border-amber-400/50 bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Go Inside Chamber
+                </button>
+              )}
+            </div>
+          )}
 
           {/* 1x to 500x Precision Dial */}
           <div className="rounded-lg border border-amber-500/30 bg-[#070B14] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
-                <span className="text-xs text-slate-400">Active Gravity:</span>
+                <span className="text-xs text-slate-400">
+                  {isInGravityChamber ? 'Active Gravity:' : 'Stage Gravity:'}
+                </span>
                 <span className="font-mono-tabular text-lg font-bold text-amber-300">
                   {activeGravity.multiplier}x
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  (Unlocked: {activeGravity.maxUnlocked}x / {MAX_GRAVITY_MULTIPLIER}x)
+                  {isInGravityChamber
+                    ? `(Unlocked: ${activeGravity.maxUnlocked}x / ${MAX_GRAVITY_MULTIPLIER}x)`
+                    : `(Fixed · Chamber: ${activeGravity.chamberMultiplier}x)`}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  disabled={isDead || activeGravity.multiplier <= 1}
+                  disabled={gravityControlsDisabled || activeGravity.multiplier <= 1}
                   onClick={() => {
                     soundEngine.playClick();
                     onSetCustomGravity(activeGravity.multiplier - 1);
                   }}
-                  className="rounded border border-slate-700 bg-slate-800 px-2 py-1 font-mono-tabular text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-40 whitespace-nowrap"
+                  className="rounded border border-slate-700 bg-slate-800 px-2 py-1 font-mono-tabular text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   -1x
                 </button>
                 <button
                   type="button"
-                  disabled={isDead || activeGravity.multiplier >= activeGravity.maxUnlocked}
+                  disabled={gravityControlsDisabled || activeGravity.multiplier >= activeGravity.maxUnlocked}
                   onClick={() => {
                     soundEngine.playClick();
                     onSetCustomGravity(activeGravity.multiplier + 1);
                   }}
-                  className="rounded border border-slate-700 bg-slate-800 px-2 py-1 font-mono-tabular text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-40 whitespace-nowrap"
+                  className="rounded border border-slate-700 bg-slate-800 px-2 py-1 font-mono-tabular text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   +1x
                 </button>
                 <span className="font-mono-tabular text-xs text-emerald-300 ml-1">
-                  {activeGravity.multiplier} PL/sec · {activeGravity.staminaCost} Stam
+                  +{formatPowerNumber(autoCyclePreview.powerGain)} PL/s Auto · {activeGravity.staminaCost} Stam
                 </span>
               </div>
             </div>
@@ -2598,7 +2689,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
               type="range"
               min={1}
               max={MAX_GRAVITY_MULTIPLIER}
-              disabled={isDead}
+              disabled={gravityControlsDisabled}
               value={activeGravity.multiplier}
               onChange={(e) => onSetCustomGravity(Number(e.target.value))}
               aria-label={`Gravity multiplier from 1x to ${MAX_GRAVITY_MULTIPLIER}x`}
@@ -2607,7 +2698,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
 
             <div className="flex flex-wrap gap-1.5">
               {[1, 2, 5, 10, 25, 50, 75, 100, 150, 200, 300, 400, 500].map((gVal) => {
-                const locked = isDead || gVal > activeGravity.maxUnlocked;
+                const locked = gravityControlsDisabled || gVal > activeGravity.maxUnlocked;
                 const active = activeGravity.multiplier === gVal;
                 return (
                   <button
@@ -2682,13 +2773,13 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                     Next Step: {nextGravityTier.multiplier}x Gravity
                   </p>
                   <p className="text-xs text-slate-400">
-                    {nextGravityTier.gainBoost}x Yield · {nextGravityTier.staminaCost} Stamina · Sequential Progression Only
+                    {nextGravityTier.multiplier}x Gravity · {nextGravityTier.staminaCost} Stamina · Sequential Progression Only
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={
-                    isDead ||
+                    gravityControlsDisabled ||
                     maxGravityAcclimationPct < 100 ||
                     player.basePowerLevel < nextGravityTier.requiredBasePL ||
                     player.zeni < nextGravityTier.costZeni
@@ -2701,6 +2792,8 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 >
                   {isDead
                     ? 'Locked Until Revived'
+                    : !isInGravityChamber
+                    ? 'Inside Gravity Chamber Only'
                     : `Advance to ${nextGravityTier.multiplier}x (${nextGravityTier.costZeni.toLocaleString()} Z)`}
                 </button>
               </div>
@@ -2762,7 +2855,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                   <button
                     key={tier.id}
                     type="button"
-                    disabled={isDead}
+                    disabled={gravityControlsDisabled}
                     onClick={() => {
                       soundEngine.playClick();
                       onSelectGravity(tier.id);

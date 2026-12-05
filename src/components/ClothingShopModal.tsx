@@ -11,7 +11,11 @@ import {
   WRISTBAND_STYLE_OPTIONS,
   buildOutfitSwitchPatch,
 } from '../data/characterCreationData';
-import { getEffectiveChamberClothing } from '../data/gameData';
+import {
+  getEffectiveAfterlifeClothing,
+  getEffectiveBattleClothing,
+  getEffectiveChamberClothing,
+} from '../data/gameData';
 import { PlayerProgress } from '../types/game';
 import { soundEngine } from '../utils/sound';
 
@@ -142,7 +146,16 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
         scouter: false,
       },
       battleClothing: {
-        ...(prev.battleClothing ?? getEffectiveChamberClothing(prev)),
+        ...getEffectiveBattleClothing(prev),
+        shirt: false,
+        armor: false,
+        shortsMode: true,
+        wristbands: false,
+        boots: false,
+        scouter: false,
+      },
+      afterlifeClothing: {
+        ...getEffectiveAfterlifeClothing(prev),
         shirt: false,
         armor: false,
         shortsMode: true,
@@ -343,7 +356,8 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                               soundEngine.playClick();
                               onUpdatePlayer((prev) => ({
                                 chamberClothing: { ...getEffectiveChamberClothing(prev), shirt: false },
-                                battleClothing: { ...(prev.battleClothing ?? getEffectiveChamberClothing(prev)), shirt: false },
+                                battleClothing: { ...getEffectiveBattleClothing(prev), shirt: false },
+                                afterlifeClothing: { ...getEffectiveAfterlifeClothing(prev), shirt: false },
                               }));
                               setNotice(`Took off ${opt.label} top.`);
                             }}
@@ -404,7 +418,8 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                           saiyanArmorColor: isNone ? prev.saiyanArmorColor : ar.defaultColor,
                           ownedArmorIds: Array.from(new Set([...(prev.ownedArmorIds ?? ['none']), ar.id])),
                           chamberClothing: { ...getEffectiveChamberClothing(prev), armor: !isNone },
-                          battleClothing: { ...(prev.battleClothing ?? getEffectiveChamberClothing(prev)), armor: !isNone },
+                          battleClothing: { ...getEffectiveBattleClothing(prev), armor: !isNone },
+                          afterlifeClothing: { ...getEffectiveAfterlifeClothing(prev), armor: !isNone },
                         }));
                         setNotice(isNone ? 'Armor unequipped.' : `Equipped ${ar.label}!`);
                       }}
@@ -453,7 +468,8 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                           wristbandColor: isNone ? prev.wristbandColor : wb.defaultColor,
                           ownedWristbandIds: Array.from(new Set([...(prev.ownedWristbandIds ?? ['none']), wb.id])),
                           chamberClothing: { ...getEffectiveChamberClothing(prev), wristbands: !isNone },
-                          battleClothing: { ...(prev.battleClothing ?? getEffectiveChamberClothing(prev)), wristbands: !isNone },
+                          battleClothing: { ...getEffectiveBattleClothing(prev), wristbands: !isNone },
+                          afterlifeClothing: { ...getEffectiveAfterlifeClothing(prev), wristbands: !isNone },
                         }));
                       }}
                       className={`rounded-lg px-3.5 py-2 text-xs font-bold whitespace-nowrap ${
@@ -501,7 +517,8 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                           bootColor: isNone ? prev.bootColor : bo.defaultColor,
                           ownedBootIds: Array.from(new Set([...(prev.ownedBootIds ?? ['none']), bo.id])),
                           chamberClothing: { ...getEffectiveChamberClothing(prev), boots: !isNone },
-                          battleClothing: { ...(prev.battleClothing ?? getEffectiveChamberClothing(prev)), boots: !isNone },
+                          battleClothing: { ...getEffectiveBattleClothing(prev), boots: !isNone },
+                          afterlifeClothing: { ...getEffectiveAfterlifeClothing(prev), boots: !isNone },
                         }));
                       }}
                       className={`rounded-lg px-3.5 py-2 text-xs font-bold whitespace-nowrap ${
@@ -549,7 +566,8 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                           scouterColor: isNone ? prev.scouterColor : sc.defaultColor,
                           ownedScouterIds: Array.from(new Set([...(prev.ownedScouterIds ?? ['none']), sc.id])),
                           chamberClothing: { ...getEffectiveChamberClothing(prev), scouter: !isNone },
-                          battleClothing: { ...(prev.battleClothing ?? getEffectiveChamberClothing(prev)), scouter: !isNone },
+                          battleClothing: { ...getEffectiveBattleClothing(prev), scouter: !isNone },
+                          afterlifeClothing: { ...getEffectiveAfterlifeClothing(prev), scouter: !isNone },
                         }));
                       }}
                       className={`rounded-lg px-3.5 py-2 text-xs font-bold whitespace-nowrap ${

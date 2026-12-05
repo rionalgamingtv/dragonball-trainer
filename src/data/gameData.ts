@@ -209,7 +209,13 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.12,
     unlockPowerLevel: 3000000,
-    unlockStat: { stat: 'strength', value: 32, label: '32 Strength' },
+    unlockRequiredGravity: 100,
+    unlockStats: [
+      { stat: 'strength', value: 300, label: '300+ Strength' },
+      { stat: 'speed', value: 250, label: '250+ Speed' },
+      { stat: 'kiControl', value: 500, label: '500+ Ki Control' },
+      { stat: 'endurance', value: 1000, label: '1,000+ Endurance' },
+    ],
     auraColor: '#FACC15',
     auraSecondary: '#FEF08A',
     accentText: 'text-amber-300',
@@ -217,8 +223,8 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'none',
     hasLightning: false,
-    description: 'The legendary 50x golden awakening (3M Base → 150M PL) triggered by intense training and Saiyan fury.',
-    perkSummary: '50x Power · Blazing golden Ki surge',
+    description: 'The legendary 50x golden awakening (3M Base → 150M PL) requiring 100x gravity acclimation and tempered combat stats.',
+    perkSummary: '50x Power · 100x Gravity Acclimated · Blazing golden Ki surge',
   },
   {
     id: 'lssj',
@@ -251,8 +257,14 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.14,
     unlockPowerLevel: 5500000,
-    unlockStat: { stat: 'strength', value: 48, label: '48 Strength' },
+    unlockRequiredGravity: 200,
     unlockPriorFormMastery: { formId: 'ssj1', level: 1, label: 'SSJ Mastery Lv. 1' },
+    unlockStats: [
+      { stat: 'strength', value: 700, label: '700+ Strength' },
+      { stat: 'speed', value: 650, label: '650+ Speed' },
+      { stat: 'kiControl', value: 1500, label: '1,500+ Ki Control' },
+      { stat: 'endurance', value: 2000, label: '2,000+ Endurance' },
+    ],
     auraColor: '#FACC15',
     auraSecondary: '#60A5FA',
     accentText: 'text-amber-200',
@@ -260,8 +272,8 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'contrast(1.15) brightness(1.08) drop-shadow(0 0 18px rgba(250,204,21,0.65))',
     hasLightning: false,
-    description: 'Super Vegeta’s Grade 2 ascended state balancing increased power and speed.',
-    perkSummary: '75x Power · Balanced power & speed · +14% Evade',
+    description: 'Super Vegeta’s Grade 2 ascended state balancing increased power and speed at 200x gravity acclimation.',
+    perkSummary: '75x Power · 200x Gravity Acclimated · +14% Evade',
   },
   {
     id: 'ussj',
@@ -272,8 +284,14 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.04,
     unlockPowerLevel: 8500000,
-    unlockStat: { stat: 'endurance', value: 65, label: '65 Endurance' },
+    unlockRequiredGravity: 300,
     unlockPriorFormMastery: { formId: 'ussj2', level: 1, label: 'SSJ Grade 2 Lv. 1' },
+    unlockStats: [
+      { stat: 'strength', value: 1000, label: '1,000+ Strength' },
+      { stat: 'speed', value: 950, label: '950+ Speed' },
+      { stat: 'kiControl', value: 3000, label: '3,000+ Ki Control' },
+      { stat: 'endurance', value: 3500, label: '3,500+ Endurance' },
+    ],
     auraColor: '#EAB308',
     auraSecondary: '#FEF08A',
     accentText: 'text-yellow-400',
@@ -281,8 +299,8 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'contrast(1.2) brightness(0.95) drop-shadow(0 0 20px rgba(234,179,8,0.7))',
     hasLightning: false,
-    description: 'Grade 3 muscular bulk-up pushing raw physical strength to its limit at the cost of agility.',
-    perkSummary: '90x Power · Massive Strike damage · Lowered evade',
+    description: 'Grade 3 muscular bulk-up pushing raw physical strength to its limit under 300x gravity acclimation.',
+    perkSummary: '90x Power · 300x Gravity Acclimated · Massive Strike damage',
   },
   {
     id: 'ssj2',
@@ -293,8 +311,14 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.16,
     unlockPowerLevel: 15000000,
-    unlockStat: { stat: 'speed', value: 75, label: '75 Speed' },
+    unlockRequiredGravity: 500,
     unlockPriorFormMastery: { formId: 'ussj', level: 1, label: 'SSJ Grade 3 Lv. 1' },
+    unlockStats: [
+      { stat: 'strength', value: 1400, label: '1,400+ Strength' },
+      { stat: 'speed', value: 1650, label: '1,650+ Speed' },
+      { stat: 'kiControl', value: 6000, label: '6,000+ Ki Control' },
+      { stat: 'endurance', value: 5000, label: '5,000+ Endurance' },
+    ],
     auraColor: '#FDE047',
     auraSecondary: '#60A5FA',
     accentText: 'text-yellow-300',
@@ -302,8 +326,8 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'contrast(1.12) brightness(1.06) drop-shadow(0 0 18px rgba(96,165,250,0.55))',
     hasLightning: true,
-    description: 'Ascended 100x state (15M Base → 1.5B PL) with crackling bio-electric lightning and razor reflexes.',
-    perkSummary: '100x Power · Electric counter arcs · 16% Evade',
+    description: 'Ascended 100x state (15M Base → 1.5B PL) unlocked after enduring 500x gravity acclimation, crackling with bio-electric lightning.',
+    perkSummary: '100x Power · 500x Max Gravity Acclimated · 16% Evade',
   },
   {
     id: 'ssj3',
@@ -314,8 +338,14 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.18,
     unlockPowerLevel: 45000000,
-    unlockStat: { stat: 'endurance', value: 140, label: '140 Endurance' },
+    requiresOtherworld: true,
     unlockPriorFormMastery: { formId: 'ssj2', level: 2, label: 'SSJ2 Mastery Lv. 2' },
+    unlockStats: [
+      { stat: 'strength', value: 3000, label: '3,000+ Strength' },
+      { stat: 'speed', value: 4400, label: '4,400+ Speed' },
+      { stat: 'kiControl', value: 12000, label: '12,000+ Ki Control' },
+      { stat: 'endurance', value: 20000, label: '20,000+ Endurance' },
+    ],
     auraColor: '#F59E0B',
     auraSecondary: '#FEF08A',
     accentText: 'text-amber-400',
@@ -323,8 +353,34 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'saturate(1.3) contrast(1.15) hue-rotate(-6deg)',
     hasLightning: true,
-    description: 'Draws out every drop of latent Saiyan blood (45M Base → 18B PL), unleashing earth-shaking strikes.',
-    perkSummary: '400x Power · Massive Kamehameha surge',
+    description: 'Draws out every drop of latent Saiyan blood (45M Base → 18B PL). Can only be achieved in Otherworld where mortal stamina constraints are transcended.',
+    perkSummary: '400x Power · Otherworld Exclusive Awakening · Massive Kamehameha surge',
+  },
+  {
+    id: 'golden_oozaru',
+    name: 'Golden Great Ape (Golden Oozaru)',
+    shortName: 'Golden Oozaru',
+    multiplier: 1200,
+    kiDrainPerTurn: 28,
+    hpDrainPerTurn: 0,
+    evadeBonus: 0.08,
+    unlockPowerLevel: 50000000,
+    unlockPriorFormMastery: { formId: 'ssj3', level: 1, label: 'SSJ3 Mastery Lv. 1' },
+    unlockStats: [
+      { stat: 'strength', value: 5000, label: '5,000+ Strength' },
+      { stat: 'speed', value: 6000, label: '6,000+ Speed' },
+      { stat: 'kiControl', value: 20000, label: '20,000+ Ki Control' },
+      { stat: 'endurance', value: 30000, label: '30,000+ Endurance' },
+    ],
+    auraColor: '#F59E0B',
+    auraSecondary: '#DC2626',
+    accentText: 'text-amber-400',
+    borderGlow: 'border-amber-500/80',
+    imageSrc: ASSETS.ssjFighter,
+    imageFilter: 'saturate(2) contrast(1.3) hue-rotate(-12deg) drop-shadow(0 0 24px rgba(245,158,11,0.8))',
+    hasLightning: true,
+    description: 'Rampaging Golden Great Ape form triggered when a Super Saiyan absorbs Blutz waves. Achieving rational control over this monstrous power unlocks Super Saiyan 4.',
+    perkSummary: '1,200x Power · Primal Great Ape Berserker · Prerequisite for SSJ4',
   },
   {
     id: 'ssj4',
@@ -335,8 +391,14 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.22,
     unlockPowerLevel: 60000000,
-    unlockStat: { stat: 'strength', value: 200, label: '200 Strength' },
-    unlockPriorFormMastery: { formId: 'ssj3', level: 2, label: 'SSJ3 Mastery Lv. 2' },
+    requiresGoldenOozaru: true,
+    unlockPriorFormMastery: { formId: 'golden_oozaru', level: 1, label: 'Golden Oozaru Form Achieved' },
+    unlockStats: [
+      { stat: 'strength', value: 10000, label: '10,000+ Strength' },
+      { stat: 'speed', value: 12000, label: '12,000+ Speed' },
+      { stat: 'kiControl', value: 40000, label: '40,000+ Ki Control' },
+      { stat: 'endurance', value: 60000, label: '60,000+ Endurance' },
+    ],
     auraColor: '#DC2626',
     auraSecondary: '#F59E0B',
     accentText: 'text-red-500',
@@ -344,8 +406,8 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'saturate(1.8) contrast(1.25) hue-rotate(-22deg) drop-shadow(0 0 22px rgba(220,38,38,0.75))',
     hasLightning: true,
-    description: 'Primal Golden Oozaru power mastered in human form (60M Base → 240B PL) with crimson fur and ferocity.',
-    perkSummary: '4,000x Power · Primal fury · +22% Evade',
+    description: 'Primal Golden Oozaru compressed and mastered in human form (60M Base → 240B PL) with crimson fur, razor reflexes, and 10x Kamehameha.',
+    perkSummary: '4,000x Power · Golden Oozaru Mastered · Primal fury · +22% Evade',
   },
   {
     id: 'ssg',
@@ -516,7 +578,13 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.12,
     unlockPowerLevel: 2500000,
-    unlockStat: { stat: 'strength', value: 30, label: '30 Strength' },
+    unlockRequiredGravity: 100,
+    unlockStats: [
+      { stat: 'strength', value: 350, label: '350+ Strength' },
+      { stat: 'speed', value: 350, label: '350+ Speed' },
+      { stat: 'kiControl', value: 700, label: '700+ Ki Control' },
+      { stat: 'endurance', value: 2000, label: '2,000+ Endurance' },
+    ],
     auraColor: '#FACC15',
     auraSecondary: '#FEF08A',
     accentText: 'text-amber-300',
@@ -524,8 +592,8 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'none',
     hasLightning: false,
-    description: 'The legendary golden awakening unlocked by hybrid fury and emotion.',
-    perkSummary: '50x Power · Golden hybrid aura',
+    description: 'The legendary golden awakening unlocked by hybrid fury, 100x gravity acclimation, and deep hybrid endurance.',
+    perkSummary: '50x Power · 100x Gravity Acclimated · Golden hybrid aura',
   },
   {
     id: 'half_lssj',
@@ -557,8 +625,15 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.14,
     unlockPowerLevel: 5500000,
-    unlockStat: { stat: 'strength', value: 46, label: '46 Strength' },
+    lockedForHalfBreeds: true,
+    unlockRequiredGravity: 300,
     unlockPriorFormMastery: { formId: 'half_ssj1', level: 1, label: 'SSJ Mastery Lv. 1' },
+    unlockStats: [
+      { stat: 'strength', value: 1700, label: '1,700+ Strength' },
+      { stat: 'speed', value: 1650, label: '1,650+ Speed' },
+      { stat: 'kiControl', value: 3500, label: '3,500+ Ki Control' },
+      { stat: 'endurance', value: 5000, label: '5,000+ Endurance' },
+    ],
     auraColor: '#FACC15',
     auraSecondary: '#60A5FA',
     accentText: 'text-amber-200',
@@ -566,8 +641,8 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'contrast(1.15) brightness(1.08) drop-shadow(0 0 18px rgba(250,204,21,0.65))',
     hasLightning: false,
-    description: 'Grade 2 balanced hybrid power and speed expansion.',
-    perkSummary: '75x Power · Balanced bulk & speed · +14% Evade',
+    description: 'Grade 2 muscular expansion — sealed for Half-Breeds, who bypass bloated Grade states straight toward SSJ2.',
+    perkSummary: 'Locked for Half-Breeds · 300x Gravity Gate',
   },
   {
     id: 'half_ussj',
@@ -578,8 +653,15 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.04,
     unlockPowerLevel: 8500000,
-    unlockStat: { stat: 'endurance', value: 65, label: '65 Endurance' },
+    lockedForHalfBreeds: true,
+    unlockRequiredGravity: 300,
     unlockPriorFormMastery: { formId: 'half_ussj2', level: 1, label: 'SSJ Grade 2 Lv. 1' },
+    unlockStats: [
+      { stat: 'strength', value: 3000, label: '3,000+ Strength' },
+      { stat: 'speed', value: 2950, label: '2,950+ Speed' },
+      { stat: 'kiControl', value: 6000, label: '6,000+ Ki Control' },
+      { stat: 'endurance', value: 6500, label: '6,500+ Endurance' },
+    ],
     auraColor: '#EAB308',
     auraSecondary: '#FEF08A',
     accentText: 'text-yellow-400',
@@ -587,8 +669,8 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'contrast(1.2) brightness(0.95) drop-shadow(0 0 20px rgba(234,179,8,0.7))',
     hasLightning: false,
-    description: 'Grade 3 muscular bulk-up pushing raw hybrid strength to its peak.',
-    perkSummary: '90x Power · Massive Strike damage · Lowered evade',
+    description: 'Grade 3 extreme bulk-up — sealed for Half-Breeds, who channel hybrid rage cleanly into SSJ2 instead.',
+    perkSummary: 'Locked for Half-Breeds · 300x Gravity Gate',
   },
   {
     id: 'half_ssj2',
@@ -599,8 +681,14 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.18,
     unlockPowerLevel: 14000000,
-    unlockStat: { stat: 'speed', value: 70, label: '70 Speed' },
-    unlockPriorFormMastery: { formId: 'half_ussj', level: 1, label: 'SSJ Grade 3 Lv. 1' },
+    unlockRequiredGravity: 500,
+    unlockPriorFormMastery: { formId: 'half_ssj1', level: 1, label: 'SSJ Mastery Lv. 1' },
+    unlockStats: [
+      { stat: 'strength', value: 5400, label: '5,400+ Strength' },
+      { stat: 'speed', value: 6650, label: '6,650+ Speed' },
+      { stat: 'kiControl', value: 12000, label: '12,000+ Ki Control' },
+      { stat: 'endurance', value: 15000, label: '15,000+ Endurance' },
+    ],
     auraColor: '#FDE047',
     auraSecondary: '#60A5FA',
     accentText: 'text-yellow-300',
@@ -608,8 +696,8 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     imageSrc: ASSETS.ssjFighter,
     imageFilter: 'contrast(1.12) brightness(1.06) drop-shadow(0 0 18px rgba(96,165,250,0.55))',
     hasLightning: true,
-    description: 'Sparkling bio-electric SSJ2 state awakened by protective hybrid rage (120x multiplier).',
-    perkSummary: '120x Power · Electric counter arcs · +18% Evade',
+    description: 'Sparkling bio-electric SSJ2 state awakened beyond 500x gravity acclimation by protective hybrid rage (120x multiplier).',
+    perkSummary: '120x Power · 500x Max Gravity Acclimated · Electric counter arcs · +18% Evade',
   },
   {
     id: 'half_mystic',
@@ -3224,6 +3312,68 @@ export function getGravityAcclimationPct(
   return Math.max(0, Math.min(100, Math.round(raw)));
 }
 
+export function isGravityAcclimated(
+  player: Pick<PlayerProgress, 'gravityAcclimation'>,
+  targetMult: number
+): boolean {
+  if (targetMult <= 1) return true;
+  if (getGravityAcclimationPct(player, targetMult) >= 100) return true;
+  const acclimations = player.gravityAcclimation ?? {};
+  for (const [multStr, pct] of Object.entries(acclimations)) {
+    if (Number(multStr) >= targetMult && typeof pct === 'number' && pct >= 100) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function getPlayerAcclimationForTarget(
+  player: Pick<PlayerProgress, 'gravityAcclimation'>,
+  targetMult: number
+): number {
+  if (targetMult <= 1) return 100;
+  const exact = getGravityAcclimationPct(player, targetMult);
+  if (exact >= 100) return 100;
+  let maxFound = exact;
+  const acclimations = player.gravityAcclimation ?? {};
+  for (const [multStr, pct] of Object.entries(acclimations)) {
+    if (Number(multStr) >= targetMult && typeof pct === 'number') {
+      if (pct > maxFound) maxFound = pct;
+    }
+  }
+  return Math.min(100, Math.round(maxFound));
+}
+
+export function isCharacterInOtherworld(
+  player: Pick<
+    PlayerProgress,
+    | 'isDead'
+    | 'yemmaVerdict'
+    | 'hasGodhood'
+    | 'hasImmortality'
+    | 'afterlifeLocation'
+    | 'afterlifeTraining'
+  >
+): boolean {
+  if (player.isDead && (player.yemmaVerdict === 'OTHERWORLD' || player.hasGodhood || player.hasImmortality)) {
+    return true;
+  }
+  if (player.yemmaVerdict === 'OTHERWORLD') {
+    return true;
+  }
+  if (
+    player.afterlifeLocation === 'GRAND_KAI_PALACE' ||
+    player.afterlifeLocation === 'KAI_REALM' ||
+    player.afterlifeLocation === 'TRAINING_GROUNDS'
+  ) {
+    return true;
+  }
+  if (player.afterlifeTraining?.enabled) {
+    return true;
+  }
+  return false;
+}
+
 export function getNextSequentialGravityTier(player: PlayerProgress): GravityTier | null {
   const maxUnlocked = getMaxUnlockedGravity(player);
   if (maxUnlocked >= MAX_GRAVITY_MULTIPLIER) return null;
@@ -3316,13 +3466,19 @@ export function computeGravityStrainRisk(
   };
 }
 
+export function isInsideGravityChamber(player: PlayerProgress): boolean {
+  return (player.activeTrainingLocationId ?? 'gravity_chamber') === 'gravity_chamber';
+}
+
 export function getEffectiveGravityConfig(player: PlayerProgress): {
   multiplier: number;
+  chamberMultiplier: number;
   maxUnlocked: number;
   gainBoost: number;
   staminaCost: number;
   name: string;
   acclimationPct: number;
+  inGravityChamber: boolean;
 } {
   const maxUnlocked = Math.min(MAX_GRAVITY_MULTIPLIER, getMaxUnlockedGravity(player));
   const activeTier =
@@ -3331,17 +3487,31 @@ export function getEffectiveGravityConfig(player: PlayerProgress): {
     typeof player.customGravityMultiplier === 'number' && !Number.isNaN(player.customGravityMultiplier)
       ? player.customGravityMultiplier
       : activeTier.multiplier;
-  const multiplier = Math.max(1, Math.min(maxUnlocked, Math.round(rawMult)));
+  const chamberMultiplier = Math.max(1, Math.min(maxUnlocked, Math.round(rawMult)));
+  const inGravityChamber = isInsideGravityChamber(player);
+  const activeStage = getTrainingStageLocation(player.activeTrainingLocationId);
+  const multiplier = inGravityChamber
+    ? chamberMultiplier
+    : activeStage.id === 'planet_vegeta'
+    ? 10
+    : 1;
   const { gainBoost, staminaCost, chamberLabel } = computeGravityTierMetrics(multiplier);
   const acclimationPct = getGravityAcclimationPct(player, multiplier);
+  const name = inGravityChamber
+    ? `${multiplier}x ${chamberLabel}`
+    : multiplier === 10
+    ? `10x Natural Gravity (${activeStage.name})`
+    : `1x Natural Gravity (${activeStage.name})`;
 
   return {
     multiplier,
+    chamberMultiplier,
     maxUnlocked,
     gainBoost,
     staminaCost,
-    name: `${multiplier}x ${chamberLabel}`,
+    name,
     acclimationPct,
+    inGravityChamber,
   };
 }
 
@@ -3365,7 +3535,97 @@ export function computeTrainingMomentumMultiplier(
 
 export type AutoTrainFocus = 'BALANCED' | 'STRENGTH' | 'KI' | 'SPEED' | 'ENDURANCE';
 
-export function computeDojoAutoCycleReward(player: PlayerProgress, focus: AutoTrainFocus) {
+export function computeManualDrillFinalPL(
+  player: PlayerProgress,
+  rawDrillPL: number,
+  galaxyPowerMultiplier: number = 1
+): number {
+  const androidPowerBonus = player.raceId === 'android' ? 1.12 : 1;
+  const momentumScale = computeTrainingMomentumMultiplier(
+    player.basePowerLevel,
+    player.divineRank,
+    player.hasGodhood
+  );
+  const activeKai = getActiveKaiPlanet(player);
+  const mentorMods = getActiveMentorModifiers(player);
+  const allyMods = getActiveAllyBonuses(player);
+  const potentialBonuses = getPotentialBonuses(player);
+  const worldBonus =
+    1 +
+    Math.max(0, galaxyPowerMultiplier - 1) * 0.25 +
+    Math.max(0, activeKai.powerMultiplier - 1) * 0.16;
+
+  const isGravityChamber =
+    (player.activeTrainingLocationId ?? 'gravity_chamber') === 'gravity_chamber';
+  // Normal training stages earn full 1.25x training bonus;
+  // Gravity Chamber is capped at 0.85x regardless of gravity tier (1x-500x)
+  // so Gravity Chamber training NEVER outpaces Normal Training.
+  const stageTrainingFactor = isGravityChamber ? 0.85 : 1.25;
+  const minFloor = isGravityChamber ? 11 : 16;
+
+  return Math.max(
+    minFloor,
+    Math.round(
+      rawDrillPL *
+        0.75 *
+        androidPowerBonus *
+        momentumScale *
+        worldBonus *
+        stageTrainingFactor *
+        mentorMods.drillPLMultiplier *
+        allyMods.plMultiplier *
+        potentialBonuses.basePLMult
+    )
+  );
+}
+
+export function estimateNormalTrainingPLPerSec(
+  player: PlayerProgress,
+  galaxyPowerMultiplier: number = 1
+): number {
+  const race = getRaceById(player.raceId);
+  const gearMultiplier = player.ownedGearIds.reduce((acc, gearId) => {
+    const item = TRAINING_GEAR.find((g) => g.id === gearId);
+    return acc + (item ? item.gainMultiplierBonus : 0);
+  }, 1);
+  const formBoost = player.activeFormId === race.baseFormId ? 1 : 1.15;
+  const saiyanGainMult = getSaiyanTrainingModifiers(player).gainMultiplier;
+  const androidPowerBonus = player.raceId === 'android' ? 1.12 : 1;
+  const momentumScale = computeTrainingMomentumMultiplier(
+    player.basePowerLevel,
+    player.divineRank,
+    player.hasGodhood
+  );
+  const activeKai = getActiveKaiPlanet(player);
+  const mentorMods = getActiveMentorModifiers(player);
+  const allyMods = getActiveAllyBonuses(player);
+  const potentialBonuses = getPotentialBonuses(player);
+  const worldBonus =
+    1 +
+    Math.max(0, galaxyPowerMultiplier - 1) * 0.25 +
+    Math.max(0, activeKai.powerMultiplier - 1) * 0.16;
+
+  const avgNormalDrillRawPL = 100 * gearMultiplier * formBoost * saiyanGainMult;
+  const normalDrillFinalPL = Math.max(
+    16,
+    avgNormalDrillRawPL *
+      0.75 *
+      androidPowerBonus *
+      momentumScale *
+      worldBonus *
+      1.25 *
+      mentorMods.drillPLMultiplier *
+      allyMods.plMultiplier *
+      potentialBonuses.basePLMult
+  );
+  return normalDrillFinalPL / 8;
+}
+
+export function computeDojoAutoCycleReward(
+  player: PlayerProgress,
+  focus: AutoTrainFocus,
+  galaxyPowerMultiplier: number = 1
+) {
   const activeGravity = getEffectiveGravityConfig(player);
   const saiyanTraining = getSaiyanTrainingModifiers(player);
   const majinStaminaFactor = player.raceId === 'majin' ? 0.85 : 1;
@@ -3390,8 +3650,14 @@ export function computeDojoAutoCycleReward(player: PlayerProgress, focus: AutoTr
   const humanKiSpdBonus = player.raceId === 'human' ? 1.15 : 1;
   const namekEndBonus = player.raceId === 'namekian' ? 1.15 : 1;
 
-  // Revamped Gravity Auto-Training: 1x = 1 PL/sec, 2x = 2 PL/sec, ... up to 500x = 500 PL/sec
-  const powerGain = Math.max(1, Math.min(MAX_GRAVITY_MULTIPLIER, Math.round(activeGravity.multiplier)));
+  // Gravity Chamber Auto-Training is capped at 70% of Normal Training PL/sec
+  // so Gravity Chamber training NEVER outpaces Normal Training at any gravity tier or speed.
+  const normalPLPerSec = estimateNormalTrainingPLPerSec(player, galaxyPowerMultiplier);
+  const gravityAutoCap = Math.max(1, Math.floor(normalPLPerSec * 0.7));
+  const powerGain = Math.max(
+    1,
+    Math.min(MAX_GRAVITY_MULTIPLIER, Math.round(activeGravity.multiplier), gravityAutoCap)
+  );
   const zeniGain = Math.round(
     (25 + activeGravity.multiplier * 1.4) *
       androidPowerBonus *
@@ -3767,6 +4033,10 @@ export function meetsFormPowerAndStatRequirements(
   meetsAge: boolean;
   meetsBloodline: boolean;
   meetsSuperSaiyanAccess: boolean;
+  meetsGravity: boolean;
+  meetsOtherworld: boolean;
+  meetsGoldenOozaru: boolean;
+  meetsHalfBreedLock: boolean;
   meetsAll: boolean;
   missingSummary: string;
 } {
@@ -3777,6 +4047,10 @@ export function meetsFormPowerAndStatRequirements(
       meetsAge: true,
       meetsBloodline: true,
       meetsSuperSaiyanAccess: true,
+      meetsGravity: true,
+      meetsOtherworld: true,
+      meetsGoldenOozaru: true,
+      meetsHalfBreedLock: true,
       meetsAll: true,
       missingSummary: '',
     };
@@ -3787,6 +4061,12 @@ export function meetsFormPowerAndStatRequirements(
   const isSaiyanBloodline = player.raceId === 'saiyan' || player.raceId === 'half_saiyan';
   const isSuperSaiyanGateway = form.id === 'ssj1' || form.id === 'half_ssj1';
   const meetsSuperSaiyanAccess = !isSaiyanBloodline || player.canAccessSuperSaiyan !== false || !isSuperSaiyanGateway;
+  const meetsHalfBreedLock = !(form.lockedForHalfBreeds && player.raceId === 'half_saiyan');
+
+  const alreadyUnlocked = player.unlockedForms.includes(form.id);
+  const meetsGravity = !form.unlockRequiredGravity || isGravityAcclimated(player, form.unlockRequiredGravity);
+  const meetsOtherworld = !form.requiresOtherworld || alreadyUnlocked || isCharacterInOtherworld(player);
+  const meetsGoldenOozaru = !form.requiresGoldenOozaru || player.unlockedForms.includes('golden_oozaru');
 
   const meetsPL = player.basePowerLevel >= form.unlockPowerLevel;
   const statReqs = form.unlockStats ?? (form.unlockStat ? [form.unlockStat] : []);
@@ -3795,6 +4075,9 @@ export function meetsFormPowerAndStatRequirements(
   );
   const meetsStat = unmetStats.length === 0;
   const missingParts: string[] = [];
+  if (!meetsHalfBreedLock) {
+    missingParts.push('Locked for Half-Breeds');
+  }
   if (!meetsBloodline) {
     missingParts.push('Legendary Super Saiyan Bloodline');
   }
@@ -3803,6 +4086,15 @@ export function meetsFormPowerAndStatRequirements(
   }
   if (!meetsAge) {
     missingParts.push(`Age ${AGE_TRANSFORMATION_LOCK_AGE} or younger`);
+  }
+  if (!meetsGravity && form.unlockRequiredGravity) {
+    missingParts.push(`Acclimated to ${form.unlockRequiredGravity}x Gravity (100%)`);
+  }
+  if (!meetsOtherworld) {
+    missingParts.push('Must be in Otherworld / Afterlife');
+  }
+  if (!meetsGoldenOozaru) {
+    missingParts.push('Must achieve Golden Oozaru Form');
   }
   if (!meetsPL) {
     missingParts.push(`${formatPowerNumber(form.unlockPowerLevel)} Base PL`);
@@ -3814,7 +4106,20 @@ export function meetsFormPowerAndStatRequirements(
     meetsAge,
     meetsBloodline,
     meetsSuperSaiyanAccess,
-    meetsAll: meetsBloodline && meetsAge && meetsPL && meetsStat && meetsSuperSaiyanAccess,
+    meetsGravity,
+    meetsOtherworld,
+    meetsGoldenOozaru,
+    meetsHalfBreedLock,
+    meetsAll:
+      meetsHalfBreedLock &&
+      meetsBloodline &&
+      meetsAge &&
+      meetsPL &&
+      meetsStat &&
+      meetsSuperSaiyanAccess &&
+      meetsGravity &&
+      meetsOtherworld &&
+      meetsGoldenOozaru,
     missingSummary: missingParts.join(', '),
   };
 }

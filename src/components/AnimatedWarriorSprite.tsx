@@ -207,6 +207,19 @@ export function getFormVisualProfile(
       auraIntensity: 1.1,
     };
   }
+  if (id === 'golden_oozaru') {
+    return {
+      ...baseProfile,
+      hairColor: '#F59E0B',
+      hairHighlight: '#FEF08A',
+      eyeColor: '#DC2626',
+      hairVariant: 'SSJ4_WILD',
+      ssj4Fur: true,
+      tailColor: '#F59E0B',
+      bulkBoost: 1.25,
+      auraIntensity: 1.2,
+    };
+  }
   if (id === 'ssj4') {
     return {
       ...baseProfile,
@@ -1378,7 +1391,7 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
         ) : (
           <path
             d={`M 132 ${y0 + 72} L 188 ${y0 + 72} L 194 ${y0 + 98} L 126 ${y0 + 98} Z`}
-            fill={pantsFill}
+            fill={showShorts ? outfit.primary : pantsFill}
             stroke={ink}
             strokeWidth="2.1"
             strokeLinejoin="round"
@@ -2254,7 +2267,7 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               strokeWidth="2"
               strokeLinejoin="round"
             />
-            {(isGravityPhysique || useBareUpperBody) && (
+            {useBareUpperBody && (
               <g>
                 <path
                   d="M 134 221 Q 168 226 205 215 L 206 226 Q 170 235 134 234 Z"
@@ -2363,7 +2376,7 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               strokeWidth="2"
               strokeLinejoin="round"
             />
-            {(isGravityPhysique || useBareUpperBody) && (
+            {useBareUpperBody && (
               <g>
                 {/* Right-flank cel shadow */}
                 <path d="M 149 183 Q 162 186 162 200 L 160 266 L 147 266 Z" fill={armShade} opacity="0.48" />
@@ -2512,7 +2525,9 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
             {showArmor && (
               <rect x="106" y="223" width="14" height="10" rx="2" fill="#FACC15" stroke={ink} strokeWidth="1.2" />
             )}
-            <path d="M 114 232 Q 134 236 154 234 M 120 244 L 158 244" stroke={muscleStroke} strokeWidth="1.35" opacity="0.52" strokeLinecap="round" />
+            {useBareUpperBody && (
+              <path d="M 114 232 Q 134 236 154 234 M 120 244 L 158 244" stroke={muscleStroke} strokeWidth="1.35" opacity="0.52" strokeLinecap="round" />
+            )}
 
             {/* Rear arm tucked behind head, attached at shoulder */}
             <path d="M 108 223 L 82 212 L 66 224 L 74 232 L 88 224 L 106 234 Z" fill={armSkin} stroke={ink} strokeWidth="1.9" strokeLinejoin="round" />
@@ -2640,6 +2655,7 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
           fid === 'lssj_fp' ||
           fid === 'half_lssj' ||
           fid === 'half_lssj_fp' ||
+          fid === 'golden_oozaru' ||
           fid === 'ssj3';
         const hasStardust =
           isBlueForm ||
