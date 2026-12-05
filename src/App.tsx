@@ -51,6 +51,7 @@ import {
   Windows11InstallerModal,
 } from './components/Windows11InstallerModal';
 import { QuickJumpModal, QuickJumpTarget } from './components/QuickJumpModal';
+import { SagaBossSprite } from './components/SagaBossSprite';
 import { CharacterCreatorScreen } from './components/CharacterCreatorScreen';
 import {
   CharacterDraft,
@@ -82,6 +83,8 @@ import {
   EarthLocationMeta,
   GRAND_PRIEST_EXILE_MS,
   GRAVITY_TIERS,
+  GRAVITY_CHAMBER_RUN_DURATION_MS,
+  GRAVITY_CHAMBER_MAINTENANCE_DURATION_MS,
   IMMUTABLE_DIVINE_CHARACTER_IDS,
   INITIAL_AFTERLIFE_TRAINING,
   INITIAL_PLAYER_PROGRESS,
@@ -90,6 +93,7 @@ import {
   MAX_POWER_LEVEL,
   MAX_TRAINING_ACTIVITY_LOG,
   NAMEK_DB_STONE_LIMIT,
+  OMEGA_UNIVERSE_DOOM_DURATION_MS,
   RACE_FORMS,
   SAGA_BOSSES,
   SUPER_DB_ZALAMA_LIMIT,
@@ -437,6 +441,8 @@ function createFreshWarriorProgress(
     dragonBallsCollected: [],
     namekDragonBallsCollected: [],
     superDragonBallsCollected: [],
+    omegaShenronActive: false,
+    omegaShenronDoomEndsAt: null,
     wishHistory: [],
     learnedTechniques: ['kamehameha'],
     equippedTechniques: ['kamehameha'],
@@ -1276,6 +1282,16 @@ function loadSavedProgress(): { progress: PlayerProgress; hasSave: boolean } {
         Math.min(EARTH_DB_NEGATIVE_ENERGY_LIMIT, sanitizeFiniteNumber(parsed.earthNegativeEnergy, 0, 0))
       ),
       omegaShenronActive: Boolean(parsed.omegaShenronActive),
+      omegaShenronDoomEndsAt: (() => {
+        if (!parsed.omegaShenronActive) return null;
+        if (
+          typeof parsed.omegaShenronDoomEndsAt === 'number' &&
+          Number.isFinite(parsed.omegaShenronDoomEndsAt)
+        ) {
+          return Math.min(parsed.omegaShenronDoomEndsAt, now + OMEGA_UNIVERSE_DOOM_DURATION_MS);
+        }
+        return now + OMEGA_UNIVERSE_DOOM_DURATION_MS;
+      })(),
       dragonBallsStoneUntil: rawStoneUntil,
       namekDragonBallUses: Math.max(
         0,
@@ -1380,6 +1396,17 @@ function loadSavedProgress(): { progress: PlayerProgress; hasSave: boolean } {
       activeMentorId,
       unlockedMentorIds,
       mentorBondLevels,
+      gravityChamberMaintenanceUntil:
+        typeof parsed.gravityChamberMaintenanceUntil === 'number' &&
+        Number.isFinite(parsed.gravityChamberMaintenanceUntil) &&
+        parsed.gravityChamberMaintenanceUntil > now
+          ? parsed.gravityChamberMaintenanceUntil
+          : null,
+      nextGravityMaintenanceAt:
+        typeof parsed.nextGravityMaintenanceAt === 'number' &&
+        Number.isFinite(parsed.nextGravityMaintenanceAt)
+          ? parsed.nextGravityMaintenanceAt
+          : now + GRAVITY_CHAMBER_RUN_DURATION_MS,
       activeFusionMode,
       fusionEndsAt: rawFusionEndsAt,
       fusionCooldownUntil,
@@ -1506,6 +1533,9 @@ export default function App() {
   } | null>(null);
   const [zalamaDeathModalOpen, setZalamaDeathModalOpen] = useState<boolean>(false);
   const [omegaModalOpen, setOmegaModalOpen] = useState<boolean>(false);
+  const [grandPriestRestoreEvent, setGrandPriestRestoreEvent] = useState<{
+    restoredPlanetsCount: number;
+  } | null>(null);
   const [blackStarExplodedPlanetName, setBlackStarExplodedPlanetName] = useState<string | null>(null);
   const [win11InstallerOpen, setWin11InstallerOpen] = useState<boolean>(false);
   const [activeFlight, setActiveFlight] = useState<ActiveShipFlight | null>(null);
@@ -1720,6 +1750,94 @@ export default function App() {
           soundEngine.playTransform();
           showTemporaryBanner(
             `${doomPlanetName} exploded after the 1-year Black Star limit expired! Only Namekian Porunga, Black Star, or Super Shenron can restore it.`
+          );
+        }
+
+        if (
+          next.omegaShenronActive &&
+          next.omegaShenronDoomEndsAt &&
+          t >= next.omegaShenronDoomEndsAt
+        ) {
+          changed = true;
+          const restoredPlanetsCount = next.destroyedGalaxyPlanetIds?.length ?? 0;
+          const gpWishEntry: WishHistoryEntry = {
+            wishTitle: 'Super Shenron (Grand Priest): Restore the Entire Universe',
+            grantedAt: new Date().toLocaleTimeString(),
+            dragonType: 'SUPER',
+            outcomeSummary:
+              'Omega Shenron destroyed the entire universe after 30 minutes! The Grand Priest appeared, killed Omega Shenron, and used the Super Dragon Balls to restore the entire universe.',
+          };
+
+          next = {
+            ...next,
+            omegaShenronActive: false,
+            omegaShenronDoomEndsAt: null,
+            earthNegativeEnergy: 0,
+            earthDragonBallUses: 0,
+            dragonBallsStoneUntil: null,
+            destroyedGalaxyPlanetIds: [],
+            blackStarDoomEndsAt: null,
+            blackStarDoomPlanetId: null,
+            namekDragonBallsPermanentlyStone: false,
+            namekDragonBallUses: 0,
+            stamina: next.maxStamina,
+            wishHistory: [gpWishEntry, ...next.wishHistory].slice(0, 20),
+            trainingActivityLog: recordTrainingActivity(next.trainingActivityLog, {
+              title: 'Universe Destroyed & Restored by Grand Priest!',
+              detail:
+                'Omega Shenron destroyed the universe after 30m — Grand Priest slew Omega & restored the entire universe with the Super Dragon Balls.',
+              category: 'WISH',
+            }),
+          };
+
+          setOmegaModalOpen(false);
+          setBlackStarExplodedPlanetName(null);
+          setShakeKey((k) => k + 1);
+          setGrandPriestRestoreEvent({ restoredPlanetsCount });
+          soundEngine.playKiBlast();
+          soundEngine.playTransform();
+          showTemporaryBanner(
+            'Omega Shenron destroyed the universe after 30 minutes! The Grand Priest slew Omega Shenron and used the Super Dragon Balls to restore the entire universe!'
+          );
+        }
+
+        if (next.gravityChamberMaintenanceUntil && t >= next.gravityChamberMaintenanceUntil) {
+          changed = true;
+          next = {
+            ...next,
+            gravityChamberMaintenanceUntil: null,
+            nextGravityMaintenanceAt: t + GRAVITY_CHAMBER_RUN_DURATION_MS,
+            trainingActivityLog: recordTrainingActivity(next.trainingActivityLog, {
+              title: 'Gravity Chamber Reopened',
+              detail: 'Repairs & cleaning complete · Capsule Gravity Chamber is back online',
+              category: 'REALM',
+            }),
+          };
+          showTemporaryBanner('Capsule Gravity Chamber repairs and cleaning are complete! Chamber is back online.');
+        } else if (
+          !next.gravityChamberMaintenanceUntil &&
+          next.nextGravityMaintenanceAt &&
+          t >= next.nextGravityMaintenanceAt
+        ) {
+          changed = true;
+          const maintenanceUntil = t + GRAVITY_CHAMBER_MAINTENANCE_DURATION_MS;
+          const isInChamber = (next.activeTrainingLocationId ?? 'gravity_chamber') === 'gravity_chamber';
+          next = {
+            ...next,
+            gravityChamberMaintenanceUntil: maintenanceUntil,
+            nextGravityMaintenanceAt: null,
+            activeTrainingLocationId: isInChamber ? 'kamis_lookout' : next.activeTrainingLocationId,
+            trainingActivityLog: recordTrainingActivity(next.trainingActivityLog, {
+              title: 'Gravity Chamber Closed for Repairs',
+              detail: 'Scheduled 10-minute maintenance & cleaning · Training temporarily relocated to Kami’s Lookout',
+              category: 'REALM',
+            }),
+          };
+          soundEngine.playKiBlast();
+          showTemporaryBanner(
+            isInChamber
+              ? 'Capsule Gravity Chamber closed for scheduled repairs & cleaning (10 minutes)! You have been temporarily relocated to Kami’s Lookout.'
+              : 'Capsule Gravity Chamber is now closed for scheduled repairs & cleaning (10 minutes).'
           );
         }
 
@@ -1972,6 +2090,7 @@ export default function App() {
         shopModalOpen ||
         zalamaDeathModalOpen ||
         omegaModalOpen ||
+        Boolean(grandPriestRestoreEvent) ||
         win11InstallerOpen
       ) {
         return;
@@ -2010,6 +2129,7 @@ export default function App() {
     shopModalOpen,
     zalamaDeathModalOpen,
     omegaModalOpen,
+    grandPriestRestoreEvent,
     win11InstallerOpen,
   ]);
 
@@ -4932,6 +5052,7 @@ export default function App() {
         zenoRematchEndsAt: nextZenoRematchEndsAt,
         zenoReadyToChallenge: nextZenoReadyToChallenge,
         omegaShenronActive: defeatedOmega ? false : prev.omegaShenronActive,
+        omegaShenronDoomEndsAt: defeatedOmega ? null : prev.omegaShenronDoomEndsAt,
         earthNegativeEnergy: defeatedOmega ? 0 : prev.earthNegativeEnergy,
         earthDragonBallUses: defeatedOmega ? 0 : prev.earthDragonBallUses,
         dragonBallsStoneUntil: defeatedOmega ? null : prev.dragonBallsStoneUntil,
@@ -6153,6 +6274,9 @@ export default function App() {
           : prev.earthDragonBallUses,
         earthNegativeEnergy: triggeredOmega ? EARTH_DB_NEGATIVE_ENERGY_LIMIT : nextEarthNeg,
         omegaShenronActive: triggeredOmega ? true : prev.omegaShenronActive,
+        omegaShenronDoomEndsAt: triggeredOmega
+          ? Date.now() + OMEGA_UNIVERSE_DOOM_DURATION_MS
+          : prev.omegaShenronDoomEndsAt,
         dragonBallsStoneUntil: turnedToStone
           ? Date.now() + EARTH_DRAGON_BALL_STONE_DURATION_MS
           : prev.dragonBallsStoneUntil,
@@ -6191,7 +6315,9 @@ export default function App() {
     } else if (omegaSpawned) {
       setOmegaModalOpen(true);
       soundEngine.playStrike(true);
-      showTemporaryBanner('NEGATIVE ENERGY OVERFLOW! Omega Shenron emerged — only SSJ4 can defeat him!');
+      showTemporaryBanner(
+        'NEGATIVE ENERGY OVERFLOW! Omega Shenron emerged — defeat him with SSJ4 within 30 minutes or he destroys the entire universe!'
+      );
     } else if (isBlackStar) {
       showTemporaryBanner(
         `Ultimate Shenron granted your wish! Recover all 7 Black Star Dragon Balls within 1 year (10:00) or ${
@@ -6836,6 +6962,10 @@ export default function App() {
     player.blackStarDoomEndsAt
       ? Math.max(0, Math.ceil((player.blackStarDoomEndsAt - nowMs) / 1000))
       : 0;
+  const omegaDoomSecRemaining =
+    player.omegaShenronActive && player.omegaShenronDoomEndsAt
+      ? Math.max(0, Math.ceil((player.omegaShenronDoomEndsAt - nowMs) / 1000))
+      : 0;
   const formerGpSecRemaining =
     player.isGrandPriest && player.formerGrandPriestOtherworldEndsAt
       ? Math.max(0, Math.ceil((player.formerGrandPriestOtherworldEndsAt - nowMs) / 1000))
@@ -6942,6 +7072,14 @@ export default function App() {
                   <span aria-hidden="true" className="text-slate-700">|</span>
                   <span className="font-semibold font-mono-tabular text-rose-300 whitespace-nowrap">
                     Black Star: {formatDurationClock(blackStarDoomSecRemaining)} ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
+                  </span>
+                </>
+              )}
+              {player.omegaShenronActive && player.omegaShenronDoomEndsAt && (
+                <>
+                  <span aria-hidden="true" className="text-slate-700">|</span>
+                  <span className="font-semibold font-mono-tabular text-purple-300 whitespace-nowrap">
+                    Omega Doom: {formatDurationClock(omegaDoomSecRemaining)}
                   </span>
                 </>
               )}
@@ -7542,6 +7680,11 @@ export default function App() {
                   Black Star {formatDurationClock(blackStarDoomSecRemaining)} ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
                 </span>
               )}
+              {player.omegaShenronActive && player.omegaShenronDoomEndsAt && (
+                <span className="font-mono-tabular font-semibold text-purple-300">
+                  Omega {formatDurationClock(omegaDoomSecRemaining)}
+                </span>
+              )}
             </div>
 
             <nav
@@ -8021,8 +8164,12 @@ export default function App() {
             </div>
             <p className="text-sm leading-relaxed text-slate-200">
               Overusing the <strong className="text-emerald-300">Earth Dragon Balls</strong> flooded them with negative energy!{' '}
-              <strong className="text-rose-300">Omega Shenron</strong> has emerged — and he can{' '}
-              <strong className="text-amber-300">ONLY be defeated while transformed into Super Saiyan 4 (SSJ4)</strong>!
+              <strong className="text-rose-300">Omega Shenron</strong> has emerged — defeat him while transformed into{' '}
+              <strong className="text-amber-300">Super Saiyan 4 (SSJ4)</strong> within{' '}
+              <strong className="font-mono-tabular text-white">
+                {omegaDoomSecRemaining > 0 ? formatDurationClock(omegaDoomSecRemaining) : '30:00'}
+              </strong>{' '}
+              or he will destroy the entire universe!
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <button
@@ -8051,6 +8198,81 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {grandPriestRestoreEvent && (() => {
+        const omegaBoss =
+          SAGA_BOSSES.find((b) => b.id === 'omega_shenron') ?? SAGA_BOSSES[0];
+        const gpBoss =
+          SAGA_BOSSES.find((b) => b.id === 'grand_priest') ?? SAGA_BOSSES[SAGA_BOSSES.length - 2];
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Grand Priest Restores the Universe"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+          >
+            <div className="animate-panel-reveal w-full max-w-2xl overflow-hidden rounded-3xl border border-cyan-400/70 bg-[#080D1A] shadow-2xl">
+              <div className="relative h-56 sm:h-64 w-full overflow-hidden bg-gradient-to-b from-indigo-950 via-[#070B14] to-amber-950/35 p-4 flex items-end justify-between">
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-75"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 28% 65%, rgba(56, 189, 248, 0.32) 0%, transparent 45%), radial-gradient(circle at 74% 70%, rgba(168, 85, 247, 0.25) 0%, transparent 45%)',
+                  }}
+                />
+                <div className="relative z-10 h-44 w-36 sm:h-52 sm:w-44 scale-x-[-1]">
+                  <SagaBossSprite boss={gpBoss} pose="CHARGE" />
+                </div>
+                <div className="pointer-events-none absolute inset-x-[24%] top-[48%] z-20 -translate-y-1/2">
+                  <div
+                    className="h-5 w-full rounded-full animate-battle-beam-right"
+                    style={{
+                      background: 'linear-gradient(90deg, #38BDF8, #FFFFFF, #FACC15)',
+                      boxShadow: '0 0 24px #38BDF8, 0 0 12px #FFFFFF',
+                    }}
+                  />
+                </div>
+                <div className="relative z-10 h-44 w-36 sm:h-52 sm:w-44">
+                  <SagaBossSprite boss={omegaBoss} pose="DEFEATED" />
+                </div>
+              </div>
+
+              <div className="p-6 space-y-4">
+                <div className="flex items-center gap-2 text-cyan-300">
+                  <Sparkles className="h-5 w-5 text-amber-300" />
+                  <h3 className="font-display text-2xl sm:text-3xl tracking-wide text-white">
+                    Universe Destroyed &amp; Restored by the Grand Priest!
+                  </h3>
+                </div>
+                <p className="text-sm leading-relaxed text-slate-200">
+                  The 30-minute deadline expired before <strong className="text-purple-300">Omega Shenron</strong> was defeated, and his Negative Karma wiped out the entire universe. Descending from the Omni-King&apos;s Realm, the{' '}
+                  <strong className="text-cyan-300">Grand Priest</strong> instantly obliterated Omega Shenron and summoned{' '}
+                  <strong className="text-amber-300">Super Shenron</strong> with the{' '}
+                  <strong className="text-amber-300">Super Dragon Balls</strong> to restore the entire universe
+                  {grandPriestRestoreEvent.restoredPlanetsCount > 0
+                    ? ` (bringing back all ${grandPriestRestoreEvent.restoredPlanetsCount} destroyed planets)`
+                    : ''}!
+                </p>
+                <p className="text-xs text-slate-400">
+                  Earth&apos;s Negative Energy, stone seals, and all planetary destruction across the galaxy have been completely purified and restored.
+                </p>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setGrandPriestRestoreEvent(null);
+                    }}
+                    className="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
+                  >
+                    Return to Restored Universe
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {blackStarExplodedPlanetName && (
         <div

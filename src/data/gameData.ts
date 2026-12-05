@@ -1814,6 +1814,9 @@ export const ZENO_REMATCH_DELAY_MS = 5 * 60 * 1000; // 5 minutes before Zeno ret
 export const EARTH_DRAGON_BALL_MAX_USES_BEFORE_STONE = 5;
 export const EARTH_DRAGON_BALL_STONE_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 export const EARTH_DB_NEGATIVE_ENERGY_LIMIT = 5; // Triggers Omega Shenron
+export const OMEGA_UNIVERSE_DOOM_DURATION_MS = 30 * 60 * 1000; // 30 minutes before Omega destroys the universe
+export const GRAVITY_CHAMBER_RUN_DURATION_MS = 20 * 60 * 1000; // 20 minutes of operation before cleaning
+export const GRAVITY_CHAMBER_MAINTENANCE_DURATION_MS = 10 * 60 * 1000; // 10 minutes closure for repairs and cleaning
 export const NAMEK_DB_STONE_LIMIT = 4; // Namek DBs turn to stone permanently until wished back
 export const SUPER_DB_ZALAMA_LIMIT = 3; // Zalama appears and kills you outright
 export const MAX_POWER_LEVEL = 5_000_000_000_000_000; // 5 Quadrillion cap
@@ -3210,6 +3213,7 @@ export const INITIAL_PLAYER_PROGRESS: PlayerProgress = {
   earthDragonBallUses: 0,
   earthNegativeEnergy: 0,
   omegaShenronActive: false,
+  omegaShenronDoomEndsAt: null,
   dragonBallsStoneUntil: null,
   namekDragonBallUses: 0,
   namekDragonBallsPermanentlyStone: false,
@@ -3244,6 +3248,8 @@ export const INITIAL_PLAYER_PROGRESS: PlayerProgress = {
   activeFusionMode: null,
   fusionEndsAt: null,
   fusionCooldownUntil: null,
+  gravityChamberMaintenanceUntil: null,
+  nextGravityMaintenanceAt: Date.now() + 20 * 60 * 1000,
   ownedCapsuleTechIds: [],
   ownedSpaceshipIds: ['saiyan_pod'],
   activeSpaceshipId: 'saiyan_pod',

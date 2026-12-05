@@ -16,6 +16,7 @@ import {
   EARTH_DB_NEGATIVE_ENERGY_LIMIT,
   IMMUTABLE_DIVINE_CHARACTER_IDS,
   NAMEK_DB_STONE_LIMIT,
+  SAGA_BOSSES,
   SUPER_DB_ZALAMA_LIMIT,
   ZENO_BOSS_POWER_LEVEL,
   formatDurationClock,
@@ -684,10 +685,18 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
             <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-bold text-rose-200">
-                Omega Shenron Unleashed from Negative Energy!
+                Omega Shenron Unleashed!{' '}
+                {player.omegaShenronDoomEndsAt && (
+                  <span className="font-mono-tabular text-white">
+                    · Universe Ends in{' '}
+                    {formatDurationClock(
+                      Math.max(0, Math.ceil((player.omegaShenronDoomEndsAt - nowMs) / 1000))
+                    )}
+                  </span>
+                )}
               </p>
               <p className="text-xs text-rose-100/90">
-                Overusing Earth&apos;s Dragon Balls unleashed Omega Shenron in Saga Battles. He is extraordinarily fierce and can ONLY be defeated while transformed into Super Saiyan 4 (SSJ4)!
+                Overusing Earth&apos;s Dragon Balls unleashed Omega Shenron in Saga Battles. Defeat him with Super Saiyan 4 (SSJ4) within 30 minutes or he will destroy the entire universe—forcing the Grand Priest to slay him and restore the universe with the Super Dragon Balls!
               </p>
             </div>
           </div>
@@ -1088,15 +1097,15 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
         </div>
       </section>
 
-      {/* Other Fighters: Canonical Divine Beings + Immortal / Godhood Ascension */}
+      {/* Other Fighters: Canonical Divine Beings + Saga Battle Arena Bosses + Immortal / Godhood Ascension */}
       <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-xl tracking-wide text-white">
-              Divine Hierarchy &amp; Other Fighters&apos; Immortality / Godhood
+              Saga Battle Arena Fighters &amp; Divine Ascension (Super Dragon Balls)
             </h3>
             <p className="text-xs text-slate-400">
-              Beerus, Whis, Grand Priest, and Grand Zeno hold fixed canonical statuses. You can wish Immortality (Namekian or Super) or Godhood (Super only) for your allies &amp; mentors.
+              Beerus, Whis, Grand Priest, and Grand Zeno hold fixed canonical statuses. You can use the Super Dragon Balls to grant Immortality or Godhood to any Saga Battle Arena fighter (or relinquish them back to mortal status).
             </p>
           </div>
           {ascensionFeedback && (
@@ -1130,10 +1139,17 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
           ))}
         </div>
 
-        {/* Ascendable Allies & Mentors */}
+        {/* Saga Battle Arena Bosses & Allies Ascendable via Super Dragon Balls */}
         {onAscendFighter && (
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 pt-1">
-            {mortalRoster.map((fighter) => {
+            {[
+              ...mortalRoster,
+              ...SAGA_BOSSES.filter((b) => !IMMUTABLE_DIVINE_CHARACTER_IDS.has(b.id)).map((b) => ({
+                id: `boss_${b.id}`,
+                name: b.name,
+                role: b.title || b.saga,
+              })),
+            ].map((fighter) => {
               const status: FighterAscensionState =
                 player.fighterAscensions?.[fighter.id] ?? 'MORTAL';
               return (
@@ -1142,9 +1158,9 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                   className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3.5 flex flex-col justify-between gap-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold text-white">{fighter.name}</p>
-                      <p className="text-[11px] text-slate-400">{fighter.role}</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{fighter.name}</p>
+                      <p className="text-[11px] text-slate-400 truncate">{fighter.role}</p>
                     </div>
                     <span
                       className={`font-mono-tabular text-[11px] font-bold whitespace-nowrap ${
@@ -1164,40 +1180,56 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      disabled={
-                        status === 'IMMORTAL' ||
-                        status === 'GODHOOD' ||
-                        (!namekReady && !superReady)
-                      }
-                      onClick={() =>
-                        handleFighterAscend(
-                          fighter.id,
-                          fighter.name,
-                          'IMMORTAL',
-                          namekReady ? 'NAMEK' : 'SUPER'
-                        )
-                      }
-                      className="flex-1 rounded-xl border border-teal-500/40 bg-teal-500/15 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 hover:bg-teal-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
-                    >
-                      Grant Immortal ({namekReady ? 'Porunga' : 'Super'})
-                    </button>
-                    <button
-                      type="button"
-                      disabled={status === 'GODHOOD' || !superReady}
-                      onClick={() =>
-                        handleFighterAscend(
-                          fighter.id,
-                          fighter.name,
-                          'GODHOOD',
-                          'SUPER'
-                        )
-                      }
-                      className="flex-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
-                    >
-                      Grant Godhood (Super)
-                    </button>
+                    {status === 'MORTAL' ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={!namekReady && !superReady}
+                          onClick={() =>
+                            handleFighterAscend(
+                              fighter.id,
+                              fighter.name,
+                              'IMMORTAL',
+                              namekReady ? 'NAMEK' : 'SUPER'
+                            )
+                          }
+                          className="flex-1 rounded-xl border border-teal-500/40 bg-teal-500/15 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 hover:bg-teal-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                        >
+                          Grant Immortal ({namekReady ? 'Porunga' : 'Super'})
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!superReady}
+                          onClick={() =>
+                            handleFighterAscend(
+                              fighter.id,
+                              fighter.name,
+                              'GODHOOD',
+                              'SUPER'
+                            )
+                          }
+                          className="flex-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                        >
+                          Grant Godhood (Super)
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!superReady}
+                        onClick={() =>
+                          handleFighterAscend(
+                            fighter.id,
+                            fighter.name,
+                            'MORTAL',
+                            'SUPER'
+                          )
+                        }
+                        className="w-full rounded-xl border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                      >
+                        Relinquish {status === 'GODHOOD' ? 'Godhood' : 'Immortality'} (Super DB)
+                      </button>
+                    )}
                   </div>
                 </div>
               );

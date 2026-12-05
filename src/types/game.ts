@@ -644,6 +644,7 @@ export interface PlayerProgress {
   earthDragonBallUses: number;
   earthNegativeEnergy?: number;
   omegaShenronActive?: boolean;
+  omegaShenronDoomEndsAt?: number | null;
   dragonBallsStoneUntil: number | null;
   namekDragonBallUses?: number;
   namekDragonBallsPermanentlyStone?: boolean;
@@ -678,6 +679,8 @@ export interface PlayerProgress {
   activeFusionMode?: FusionModeId | null;
   fusionEndsAt?: number | null;
   fusionCooldownUntil?: number | null;
+  gravityChamberMaintenanceUntil?: number | null;
+  nextGravityMaintenanceAt?: number | null;
   ownedCapsuleTechIds?: CapsuleTechId[];
   ownedSpaceshipIds?: SpaceshipId[];
   activeSpaceshipId?: SpaceshipId;

@@ -180,11 +180,20 @@ export function getPlayerReadinessItems(
   }
 
   if (player.omegaShenronActive) {
+    const omegaSec = player.omegaShenronDoomEndsAt
+      ? Math.max(0, Math.ceil((player.omegaShenronDoomEndsAt - nowMs) / 1000))
+      : 0;
     items.push({
       id: 'omega-shenron-active',
       tone: 'warn',
-      label: 'Omega Shenron Unleashed!',
-      detail: 'Overusing Earth Dragon Balls spawned Omega Shenron — only SSJ4 can defeat him!',
+      label:
+        omegaSec > 0
+          ? `Omega Shenron: ${formatDurationClock(omegaSec)} Left`
+          : 'Omega Shenron Unleashed!',
+      detail:
+        omegaSec > 0
+          ? 'Defeat Omega Shenron with SSJ4 before the 30m limit or he destroys the entire universe!'
+          : 'Overusing Earth Dragon Balls spawned Omega Shenron — only SSJ4 can defeat him!',
       actionLabel: 'Battle Omega',
       targetTab: 'BATTLES',
     });

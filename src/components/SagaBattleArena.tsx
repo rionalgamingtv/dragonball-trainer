@@ -296,6 +296,15 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (battle && battle.boss.id === 'omega_shenron' && !player.omegaShenronActive) {
+      clearCombatTimers();
+      setIsAnimatingTurn(false);
+      setCombatVisual(INITIAL_COMBAT_VISUAL);
+      setBattle(null);
+    }
+  }, [battle, player.omegaShenronActive]);
+
   const effectivePL = getEffectivePowerLevel(player);
   const effectiveStats = getEffectiveStats(player);
   const activeForm = getActivePlayerForm(player);
@@ -1425,10 +1434,18 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
         <section className="rounded-3xl border border-purple-500/60 bg-purple-950/35 p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-sm font-bold text-purple-200">
-              Omega Shenron Released — Negative Energy Crisis!
+              Omega Shenron Released — Negative Energy Crisis!{' '}
+              {player.omegaShenronDoomEndsAt && (
+                <span className="font-mono-tabular text-rose-300">
+                  · Universe Ends in{' '}
+                  {formatDurationClock(
+                    Math.max(0, Math.ceil((player.omegaShenronDoomEndsAt - nowMs) / 1000))
+                  )}
+                </span>
+              )}
             </p>
             <p className="text-xs text-purple-100/90">
-              Earth&apos;s Dragon Balls spawned Omega Shenron. Transform into Super Saiyan 4 (SSJ4) to finish him off!
+              Earth&apos;s Dragon Balls spawned Omega Shenron. Transform into Super Saiyan 4 (SSJ4) to finish him off within 30 minutes before he destroys the universe!
             </p>
           </div>
           <button
