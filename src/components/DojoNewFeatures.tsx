@@ -112,7 +112,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
       {/* Hyperbolic Time Chamber (Room of Spirit & Time) */}
       <section
         id="dojo-time-chamber"
-        className="scroll-mt-24 rounded-xl border border-cyan-500/35 bg-[#0D1320] p-5 space-y-4"
+        className="scroll-mt-24 rounded-3xl border border-cyan-500/35 bg-[#0D1424] p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
@@ -140,9 +140,9 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
               const res = onEnterTimeChamber();
               if (res?.summary) setChamberFeedback(res.summary);
             }}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
               canEnterChamber
-                ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300'
+                ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300 active:scale-[0.98]'
                 : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
             }`}
           >
@@ -154,25 +154,25 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-4 text-xs">
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] p-3">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
             <p className="text-slate-400">Compressed PL Gain</p>
             <p className="font-mono-tabular text-sm font-bold text-amber-300">
               +{formatPowerNumber(chamberYieldPreview.powerGain)} PL
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] p-3">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
             <p className="text-slate-400">All Stats &amp; Mastery</p>
             <p className="font-mono-tabular text-sm font-bold text-cyan-300">
               +{chamberYieldPreview.statGainEach} Stats · +{chamberYieldPreview.masteryGain}% XP
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] p-3">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
             <p className="text-slate-400">Session Cost</p>
             <p className="font-mono-tabular text-sm font-bold text-slate-100">
               {chamberYieldPreview.staminaCost} Stam · {chamberYieldPreview.zeniCost.toLocaleString()} Z
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] p-3">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
             <p className="text-slate-400">Chamber Visits &amp; Streak</p>
             <p className="font-mono-tabular text-sm font-bold text-emerald-300">
               {player.timeChamberVisits ?? 0} yrs · Streak {chamberStreak} / 2
@@ -181,7 +181,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
         </div>
 
         {chamberFeedback && (
-          <div className="flex items-center gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3.5 py-2 text-xs font-medium text-cyan-100">
+          <div className="flex items-center gap-2 rounded-2xl border border-cyan-500/35 bg-cyan-500/10 px-4 py-2.5 text-xs font-medium text-cyan-100">
             <Sparkles className="h-4 w-4 text-cyan-300 shrink-0" />
             <span>{chamberFeedback}</span>
           </div>
@@ -191,7 +191,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
       {/* Signature Ki Techniques Arsenal */}
       <section
         id="dojo-techniques"
-        className="scroll-mt-24 rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4"
+        className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -219,7 +219,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
             return (
               <div
                 key={slotIdx}
-                className="rounded-lg border border-amber-500/35 bg-[#070B14] px-3.5 py-2.5 flex items-center justify-between gap-2"
+                className="rounded-2xl border border-amber-500/35 bg-[#080D1A] px-4 py-3 flex items-center justify-between gap-2"
               >
                 {tech ? (
                   <>
@@ -239,7 +239,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
                         soundEngine.playClick();
                         onToggleEquipTechnique(tech.id);
                       }}
-                      className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:text-white disabled:opacity-40 whitespace-nowrap shrink-0"
+                      className="rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white disabled:opacity-40 whitespace-nowrap shrink-0"
                     >
                       Remove
                     </button>
@@ -268,10 +268,10 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
             return (
               <div
                 key={tech.id}
-                className={`rounded-lg border p-3.5 flex flex-col justify-between gap-3 ${
+                className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                   isEquipped
                     ? 'border-amber-400/60 bg-[#131C2E]'
-                    : 'border-slate-800 bg-[#070B14]'
+                    : 'border-slate-800/80 bg-[#080D1A] hover:border-slate-700'
                 }`}
               >
                 <div className="space-y-1">
@@ -309,9 +309,9 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
                         soundEngine.playVictory();
                         onLearnTechnique(tech.id);
                       }}
-                      className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+                      className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all whitespace-nowrap ${
                         canLearn
-                          ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                          ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
                           : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
                       }`}
                     >
@@ -340,7 +340,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
                           soundEngine.playClick();
                           onToggleEquipTechnique(tech.id);
                         }}
-                        className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                        className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
                           isEquipped
                             ? 'border border-amber-400/60 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30'
                             : 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 disabled:opacity-45'
@@ -362,7 +362,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
                             soundEngine.playTransform();
                             onUpgradeTechnique(tech.id);
                           }}
-                          className="inline-flex items-center justify-center gap-1 rounded-lg border border-sky-500/45 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 disabled:opacity-45 transition-colors whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 disabled:opacity-45 transition-all whitespace-nowrap"
                         >
                           <Flame className="h-3.5 w-3.5" />
                           Rank Up ({upgradeCost.toLocaleString()} Z)
@@ -384,7 +384,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
       {/* Warrior Milestones & Bounties */}
       <section
         id="dojo-milestones"
-        className="scroll-mt-24 rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4"
+        className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -399,7 +399,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#070B14] p-1">
+          <div className="flex items-center gap-1 rounded-2xl border border-slate-800 bg-[#080D1A] p-1">
             {(
               [
                 { id: 'ALL', label: `All (${WARRIOR_MILESTONES.length})` },
@@ -414,7 +414,7 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
                   soundEngine.playClick();
                   setMilestoneFilter(tab.id);
                 }}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   milestoneFilter === tab.id
                     ? 'bg-amber-500 text-slate-950'
                     : 'text-slate-300 hover:text-white'
@@ -428,17 +428,17 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
 
         <div className="grid gap-2.5 md:grid-cols-2">
           {visibleMilestones.length === 0 ? (
-            <div className="md:col-span-2 rounded-lg border border-dashed border-slate-800 bg-[#070B14] px-4 py-6 text-center text-xs text-slate-400">
+            <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-800 bg-[#080D1A] px-4 py-6 text-center text-xs text-slate-400">
               No milestones match this filter yet. Keep training and conquering battles!
             </div>
           ) : (
             visibleMilestones.map(({ milestone, claimed, readyToClaim, progressLabel, progressPct }) => (
               <div
                 key={milestone.id}
-                className={`rounded-lg border p-3.5 flex flex-col justify-between gap-2.5 ${
+                className={`rounded-2xl border p-4 flex flex-col justify-between gap-2.5 transition-colors ${
                   readyToClaim
                     ? 'border-amber-400/70 bg-[#131C2E]'
-                    : 'border-slate-800 bg-[#070B14]'
+                    : 'border-slate-800/80 bg-[#080D1A]'
                 }`}
               >
                 <div className="space-y-1.5">
@@ -493,9 +493,9 @@ export const DojoNewFeatures: React.FC<DojoNewFeaturesProps> = ({
                         soundEngine.playVictory();
                         onClaimMilestone(milestone.id);
                       }}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                         readyToClaim
-                          ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                          ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
                           : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
                       }`}
                     >

@@ -495,7 +495,7 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
   const shipOrbitBobPx = activeFlight ? Math.sin(flightProgress * Math.PI * 6) * 4 : 0;
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-4 space-y-4">
+    <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
       {/* Telemetry Ribbon */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -535,7 +535,7 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
       </div>
 
       {/* Live Space Viewport Stage */}
-      <div className="relative h-[184px] sm:h-[220px] w-full overflow-hidden rounded-xl border border-slate-800 bg-[#050810]">
+      <div className="relative h-[184px] sm:h-[220px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#050810]">
         <canvas
           ref={canvasRef}
           width={960}
@@ -549,31 +549,44 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_22%_35%,rgba(14,165,233,0.14),transparent_52%),radial-gradient(ellipse_at_78%_55%,rgba(168,85,247,0.14),transparent_50%)]"
         />
 
-        {/* Super Dragon Ball Cosmic Scanner Strip */}
+        {/* Super & Black Star Dragon Ball Cosmic Scanner Strip */}
         <div className="pointer-events-none absolute top-2.5 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 rounded-lg border border-amber-400/40 bg-[#070B14]/85 px-2.5 py-1 text-[11px]">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
-            <span className="font-semibold text-amber-200">
-              {activeFlight ? 'Scanning Deep Space for Super Dragon Balls...' : 'Super Dragon Ball Space Radar'}
-            </span>
-            <span className="font-mono-tabular font-bold text-white">
-              {player.superDragonBallsCollected?.length ?? 0}/7
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1">
-              {[1, 2, 3, 4, 5, 6, 7].map((s) => {
-                const found = player.superDragonBallsCollected?.includes(s);
-                return (
-                  <span
-                    key={s}
-                    className={`h-2 w-2 rounded-full border ${
-                      found
-                        ? 'border-amber-200 bg-amber-400'
-                        : 'border-slate-600 bg-slate-900'
-                    }`}
-                  />
-                );
-              })}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 rounded-lg border border-amber-400/40 bg-[#070B14]/85 px-2.5 py-1 text-[11px]">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+              <span className="font-semibold text-amber-200">
+                {activeFlight ? 'Scanning Deep Space for Super Dragon Balls...' : 'Super Dragon Ball Space Radar'}
+              </span>
+              <span className="font-mono-tabular font-bold text-white">
+                {player.superDragonBallsCollected?.length ?? 0}/7
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1">
+                {[1, 2, 3, 4, 5, 6, 7].map((s) => {
+                  const found = player.superDragonBallsCollected?.includes(s);
+                  return (
+                    <span
+                      key={s}
+                      className={`h-2 w-2 rounded-full border ${
+                        found
+                          ? 'border-amber-200 bg-amber-400'
+                          : 'border-slate-600 bg-slate-900'
+                      }`}
+                    />
+                  );
+                })}
+              </span>
+            </div>
+
+            {player.blackStarDoomEndsAt && (
+              <div className="inline-flex items-center gap-2 rounded-lg border border-rose-500/65 bg-rose-950/90 px-2.5 py-1 text-[11px]">
+                <span className="font-semibold text-rose-200">
+                  Black Star Recovery ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
+                </span>
+                <span className="font-mono-tabular font-bold text-white">
+                  {formatDurationClock(Math.max(0, Math.ceil((player.blackStarDoomEndsAt - nowMs) / 1000)))}
+                </span>
+              </div>
+            )}
           </div>
 
           {typeof player.lastSuperDragonBallDiscoveryAt === 'number' &&
@@ -668,7 +681,7 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
                     soundEngine.playClick();
                     onCompleteFlightNow();
                   }}
-                  className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+                  className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-700 transition-all whitespace-nowrap shrink-0"
                 >
                   Arrive Now
                 </button>
@@ -703,9 +716,9 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
                   soundEngine.playTransform();
                   onLaunchShipFlight(selectedPlanet.id);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                   canLaunchSelected
-                    ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                    ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
                     : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
                 }`}
               >
@@ -760,14 +773,14 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
             return (
               <div
                 key={ship.id}
-                className={`rounded-lg border p-3 flex flex-col justify-between gap-2.5 ${
+                className={`rounded-2xl border p-3.5 flex flex-col justify-between gap-2.5 transition-colors ${
                   active
                     ? 'border-sky-400/70 bg-[#131C2E]'
-                    : 'border-slate-800 bg-[#070B14]'
+                    : 'border-slate-800/80 bg-[#080D1A] hover:border-slate-700'
                 }`}
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-center rounded-md bg-[#0B101D] py-2 border border-slate-800/80">
+                  <div className="flex items-center justify-center rounded-xl bg-[#0B101D] py-2 border border-slate-800/80">
                     <ShipVectorGraphic shipId={ship.id} size={74} engineActive={active} />
                   </div>
                   <div>
@@ -788,7 +801,7 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
                       soundEngine.playClick();
                       onBuyOrSelectSpaceship(ship.id);
                     }}
-                    className={`inline-flex w-full items-center justify-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                    className={`inline-flex w-full items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-all whitespace-nowrap ${
                       active
                         ? 'border border-sky-400/50 bg-sky-500/15 text-sky-200 cursor-default'
                         : 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 disabled:opacity-45'
@@ -805,9 +818,9 @@ export const SpaceFlightViewport: React.FC<SpaceFlightViewportProps> = ({
                       soundEngine.playVictory();
                       onBuyOrSelectSpaceship(ship.id);
                     }}
-                    className={`inline-flex w-full items-center justify-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                    className={`inline-flex w-full items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-all whitespace-nowrap ${
                       canBuy
-                        ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                        ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
                         : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
                     }`}
                   >

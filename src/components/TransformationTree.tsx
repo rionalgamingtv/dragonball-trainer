@@ -120,7 +120,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
 
   return (
     <section className="space-y-5">
-      <div className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4">
+      <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -168,7 +168,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                 soundEngine.playClick();
                 onNavigateTab('DOJO');
               }}
-              className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition-all whitespace-nowrap shrink-0"
             >
               Train in Dojo
             </button>
@@ -178,7 +178,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                 soundEngine.playClick();
                 onNavigateTab('RACES');
               }}
-              className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition-all whitespace-nowrap shrink-0"
             >
               Switch Race &amp; Age
             </button>
@@ -188,7 +188,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
 
       {ageVitality.isStatDeclining && (
         <div
-          className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs ${
+          className={`rounded-3xl border px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs ${
             ageVitality.isTransformLockedByAge
               ? 'border-rose-500/50 bg-rose-950/25 text-rose-200'
               : 'border-amber-500/40 bg-amber-950/20 text-amber-200'
@@ -221,7 +221,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                 soundEngine.playClick();
                 onNavigateTab('RACES');
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               Adjust Age in Races
               <ArrowRight className="h-3.5 w-3.5" />
@@ -231,7 +231,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
       )}
 
       {isSaiyanBloodline && !player.canAccessSuperSaiyan && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200">
+        <div className="rounded-3xl border border-amber-500/40 bg-amber-950/20 px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200">
           <div>
             <strong className="font-semibold text-amber-300">Kaioken Locked (Super Saiyan Potential Locked):</strong>{' '}
             This warrior&apos;s lineage cannot naturally awaken Super Saiyan. You are locked to Kaioken (up to x20) and must gather the Dragon Balls to wish for the <strong className="text-white">&apos;Unlock Super Saiyan Awakening&apos;</strong> potential!
@@ -243,7 +243,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                 soundEngine.playClick();
                 onNavigateTab('DRAGON_BALLS');
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               Go to Dragon Balls
               <ArrowRight className="h-3.5 w-3.5" />
@@ -253,7 +253,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0D1320] p-1.5 w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800/90 bg-[#0D1424] p-1.5 w-fit">
         {(
           [
             { id: 'ALL', label: `All Forms (${raceForms.length})` },
@@ -271,7 +271,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                 soundEngine.playClick();
                 setFilter(tab.id);
               }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                 active ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -282,7 +282,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
       </div>
 
       {filteredForms.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-[#0D1320] p-8 text-center text-xs text-slate-400">
+        <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-8 text-center text-xs text-slate-400">
           No transformations match this filter yet.
         </div>
       ) : (
@@ -315,20 +315,20 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
             return (
               <article
                 key={form.id}
-                className={`flex flex-col justify-between rounded-xl border p-4 transition-colors ${
+                className={`flex flex-col justify-between rounded-2xl border p-4 sm:p-5 transition-colors ${
                   isActive
                     ? `${form.borderGlow} bg-[#131C2E]`
                     : isUnlocked
-                    ? 'border-slate-700/80 bg-[#0D1320]'
+                    ? 'border-slate-700/80 bg-[#0D1424]'
                     : reqs.allMet
                     ? 'border-amber-500/60 bg-[#131C2E]'
-                    : 'border-slate-800/80 bg-[#070B14]'
+                    : 'border-slate-800/80 bg-[#080D1A]'
                 }`}
               >
                 <div className="space-y-3">
                   {/* Header with Visual Transformation Preview */}
                   <div className="flex items-start gap-3">
-                    <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-800 bg-[#070B14] p-1">
+                    <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-800 bg-[#080D1A] p-1">
                       <AnimatedWarriorSprite
                         player={player}
                         form={form}
@@ -572,12 +572,12 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                         type="button"
                         disabled={isActive || !attempt.meetsReqs}
                         onClick={() => onActivateForm(form.id)}
-                        className={`w-full rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        className={`w-full rounded-xl px-4 py-2.5 text-xs font-semibold transition-all whitespace-nowrap ${
                           isActive
                             ? 'bg-slate-800 text-slate-400 cursor-default'
                             : !attempt.meetsReqs
                             ? 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
-                            : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                            : 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
                         }`}
                       >
                         {isActive
@@ -593,9 +593,9 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                         type="button"
                         disabled={!reqs.allMet}
                         onClick={() => onUnlockForm(form.id)}
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all whitespace-nowrap ${
                           reqs.allMet
-                            ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                            ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
                             : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
                         }`}
                       >
@@ -619,7 +619,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                             soundEngine.playClick();
                             onNavigateTab(lockedAction.tab);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-semibold text-amber-300 hover:border-amber-400/60 hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-semibold text-amber-300 hover:border-amber-400/60 hover:bg-slate-700 transition-all whitespace-nowrap shrink-0"
                         >
                           {lockedAction.label}
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -635,7 +635,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
       )}
 
       {isSaiyanBloodline && !player.hasLegendaryBloodline && (
-        <div className="rounded-xl border border-lime-500/30 bg-[#101A17] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-3xl border border-lime-500/30 bg-[#101A17] p-5 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1 max-w-2xl">
             <p className="text-xs font-bold text-lime-300">
               Bloodline Exclusive: Broly&apos;s Legendary Super Saiyan (125x &amp; 650,000x)
@@ -649,7 +649,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
               <button
                 type="button"
                 onClick={onCreateRandomSaiyan}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-lime-500/50 bg-lime-500/15 px-3.5 py-2 text-xs font-semibold text-lime-200 hover:bg-lime-500/25 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-lime-500/50 bg-lime-500/15 px-3.5 py-2 text-xs font-semibold text-lime-200 hover:bg-lime-500/25 transition-all whitespace-nowrap shrink-0"
               >
                 <Dices className="h-3.5 w-3.5 text-lime-300" />
                 New Random Saiyan
@@ -662,7 +662,7 @@ export const TransformationTree: React.FC<TransformationTreeProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('RACES');
                 }}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:text-white transition-all whitespace-nowrap shrink-0"
               >
                 Open Races
               </button>

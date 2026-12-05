@@ -11,6 +11,7 @@ import {
   Lock,
   MapPin,
   Orbit,
+  Search,
   ShoppingBag,
   Skull,
   SlidersHorizontal,
@@ -31,6 +32,15 @@ import { EarthMapView } from './components/EarthMapView';
 import { AfterlifeView } from './components/AfterlifeView';
 import { TournamentsView } from './components/TournamentsView';
 import { DragonBallsView, DragonWishId } from './components/DragonBallsView';
+import {
+  GeneratedRivalClash,
+  advanceDragonBallHuntTick,
+  applyBulmaWishToState,
+  buildRivalVisualClash,
+  createInitialDragonBallRivalryState,
+  pickBulmaRidiculousWish,
+  sanitizeDragonBallRivalryState,
+} from './data/dragonBallRivals';
 import { VolumeSettingsModal } from './components/VolumeSettingsModal';
 import { ProfileModal } from './components/ProfileModal';
 import { AccessibilityModal } from './components/AccessibilityModal';
@@ -40,6 +50,7 @@ import {
   Windows11InstallButton,
   Windows11InstallerModal,
 } from './components/Windows11InstallerModal';
+import { QuickJumpModal, QuickJumpTarget } from './components/QuickJumpModal';
 import { CharacterCreatorScreen } from './components/CharacterCreatorScreen';
 import {
   CharacterDraft,
@@ -61,6 +72,7 @@ import {
   AGE_TRANSFORMATION_LOCK_AGE,
   ASSETS,
   AutoTrainFocus,
+  BLACK_STAR_DOOM_DURATION_MS,
   CANONICAL_DIVINE_CHARACTERS,
   DEFAULT_PLAYER_BIRTH_YEAR,
   DEFAULT_UNLOCKED_KAI_PLANETS,
@@ -271,6 +283,55 @@ function appendPowerHistory(
   return [...cleaned, snapshot].slice(-60);
 }
 
+function collectBlackStarBallStep(
+  prev: PlayerProgress,
+  sourceDetail: string,
+  baseLog: PlayerProgress['trainingActivityLog']
+): {
+  blackStarBalls: number[];
+  pickedStar: number;
+  savedPlanetName: string | null;
+  doomEndsAt: number | null;
+  doomPlanetId: string | null;
+  nextLog: TrainingActivityEntry[];
+} | null {
+  const curr = prev.blackStarDragonBallsCollected ?? [];
+  if (curr.length >= 7) return null;
+  const missing = [1, 2, 3, 4, 5, 6, 7].filter((b) => !curr.includes(b));
+  if (missing.length === 0) return null;
+  const pickedStar = missing[Math.floor(Math.random() * missing.length)];
+  const blackStarBalls = [...curr, pickedStar].sort((a, b) => a - b);
+  let doomEndsAt = prev.blackStarDoomEndsAt ?? null;
+  let doomPlanetId = prev.blackStarDoomPlanetId ?? null;
+  let savedPlanetName: string | null = null;
+
+  let nextLog = recordTrainingActivity(baseLog, {
+    title: `Found Black Star ${pickedStar}-Star Ball`,
+    detail: `${sourceDetail} (${blackStarBalls.length}/7)`,
+    category: 'WISH',
+  });
+
+  if (doomEndsAt && blackStarBalls.length >= 7) {
+    savedPlanetName = getGalaxyPlanetById(doomPlanetId ?? 'dbz_earth').name.split(' (')[0];
+    doomEndsAt = null;
+    doomPlanetId = null;
+    nextLog = recordTrainingActivity(nextLog, {
+      title: `Saved ${savedPlanetName}!`,
+      detail: 'Recovered all 7 Black Star Dragon Balls within the 1-year deadline',
+      category: 'WISH',
+    });
+  }
+
+  return {
+    blackStarBalls,
+    pickedStar,
+    savedPlanetName,
+    doomEndsAt,
+    doomPlanetId,
+    nextLog,
+  };
+}
+
 function createFreshWarriorProgress(
   warriorName = INITIAL_PLAYER_PROGRESS.warriorName,
   raceId: WarriorRaceId = 'saiyan',
@@ -410,6 +471,7 @@ function createFreshWarriorProgress(
         effectivePL: startBasePL,
       },
     ],
+    dragonBallRivalry: createInitialDragonBallRivalryState(),
   };
 
   return fresh;
@@ -650,7 +712,7 @@ function loadSavedProgress(): { progress: PlayerProgress; hasSave: boolean } {
     const hasGodhood = Boolean(parsed.hasGodhood);
     const isDivineOrImmortal = hasImmortality || hasGodhood;
 
-    // Afterlife & King Yemma sanitization: HFIL & PENDING souls stay dead until Dragon Balls revive them; only GOOD Otherworld spirits auto-revive after 30m.
+    // Afterlife & King Yemma sanitization: HFIL & PENDING souls stay dead until Dragon Balls revive them; only GOOD Otherworld spirits auto-revive after 5m.
     // Gods and Immortals cannot be judged by King Yemma or forced into HFIL.
     const rawCandidateYemma: KingYemmaVerdict =
       parsed.yemmaVerdict === 'PENDING' ||
@@ -1207,7 +1269,7 @@ function loadSavedProgress(): { progress: PlayerProgress; hasSave: boolean } {
       dragonBallsCollected: sanitizeBallArray(parsed.dragonBallsCollected),
       namekDragonBallsCollected: sanitizeBallArray(parsed.namekDragonBallsCollected),
       superDragonBallsCollected: sanitizeBallArray(parsed.superDragonBallsCollected),
-      blackStarDragonBallsCollected: [],
+      blackStarDragonBallsCollected: sanitizeBallArray(parsed.blackStarDragonBallsCollected),
       earthDragonBallUses,
       earthNegativeEnergy: Math.max(
         0,
@@ -1246,6 +1308,33 @@ function loadSavedProgress(): { progress: PlayerProgress; hasSave: boolean } {
       wishesGrantedCount: sanitizeFiniteNumber(parsed.wishesGrantedCount, 0, 0),
       porungaWishesCount: sanitizeFiniteNumber(parsed.porungaWishesCount, 0, 0),
       superShenronWishesCount: sanitizeFiniteNumber(parsed.superShenronWishesCount, 0, 0),
+      blackStarWishesCount: sanitizeFiniteNumber(parsed.blackStarWishesCount, 0, 0),
+      blackStarDoomPlanetId: (() => {
+        const collectedBS = sanitizeBallArray(parsed.blackStarDragonBallsCollected);
+        if (collectedBS.length >= 7) return null;
+        if (
+          typeof parsed.blackStarDoomEndsAt === 'number' &&
+          Number.isFinite(parsed.blackStarDoomEndsAt)
+        ) {
+          return typeof parsed.blackStarDoomPlanetId === 'string' &&
+            validGalaxySet.has(parsed.blackStarDoomPlanetId) &&
+            canDestroyGalaxyPlanet(parsed.blackStarDoomPlanetId)
+            ? parsed.blackStarDoomPlanetId
+            : 'dbz_earth';
+        }
+        return null;
+      })(),
+      blackStarDoomEndsAt: (() => {
+        const collectedBS = sanitizeBallArray(parsed.blackStarDragonBallsCollected);
+        if (collectedBS.length >= 7) return null;
+        if (
+          typeof parsed.blackStarDoomEndsAt === 'number' &&
+          Number.isFinite(parsed.blackStarDoomEndsAt)
+        ) {
+          return Math.min(parsed.blackStarDoomEndsAt, now + BLACK_STAR_DOOM_DURATION_MS);
+        }
+        return null;
+      })(),
       wishHistory: Array.isArray(parsed.wishHistory)
         ? (parsed.wishHistory as WishHistoryEntry[]).slice(0, 20)
         : [],
@@ -1325,6 +1414,7 @@ function loadSavedProgress(): { progress: PlayerProgress; hasSave: boolean } {
       totalGauntletWavesCleared: sanitizeFiniteNumber(parsed.totalGauntletWavesCleared, 0, 0),
       trainingActivityLog,
       powerHistory: [],
+      dragonBallRivalry: sanitizeDragonBallRivalryState(parsed.dragonBallRivalry),
     };
 
     const currentActiveForm = getFormById(
@@ -1409,16 +1499,25 @@ export default function App() {
   );
   const [a11yModalOpen, setA11yModalOpen] = useState<boolean>(false);
   const [shopModalOpen, setShopModalOpen] = useState<boolean>(false);
+  const [quickJumpOpen, setQuickJumpOpen] = useState<boolean>(false);
+  const [requestedDojoSection, setRequestedDojoSection] = useState<{
+    sectionId: string;
+    nonce: number;
+  } | null>(null);
   const [zalamaDeathModalOpen, setZalamaDeathModalOpen] = useState<boolean>(false);
   const [omegaModalOpen, setOmegaModalOpen] = useState<boolean>(false);
+  const [blackStarExplodedPlanetName, setBlackStarExplodedPlanetName] = useState<string | null>(null);
   const [win11InstallerOpen, setWin11InstallerOpen] = useState<boolean>(false);
   const [activeFlight, setActiveFlight] = useState<ActiveShipFlight | null>(null);
+  const activeFlightRef = useRef<ActiveShipFlight | null>(activeFlight);
+  activeFlightRef.current = activeFlight;
   const lastCompletedFlightKeyRef = useRef<number | null>(null);
   const [transformFlashKey, setTransformFlashKey] = useState<number>(0);
   const [shakeKey, setShakeKey] = useState<number>(0);
   const [visualAction, setVisualAction] = useState<WarriorVisualAction | null>(null);
   const visualActionTimerRef = useRef<number | null>(null);
   const autoPoseCycleRef = useRef<number>(0);
+  const [latestRivalClash, setLatestRivalClash] = useState<GeneratedRivalClash | null>(null);
   const latestPlayerRef = useRef<PlayerProgress>(player);
   latestPlayerRef.current = player;
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
@@ -1550,6 +1649,78 @@ export default function App() {
             earthDragonBallUses: 0,
           };
           showTemporaryBanner('Earth Dragon Balls have recovered from stone and scattered!');
+        }
+
+        if (next.blackStarDoomEndsAt && t >= next.blackStarDoomEndsAt) {
+          changed = true;
+          const doomPlanetId =
+            next.blackStarDoomPlanetId && canDestroyGalaxyPlanet(next.blackStarDoomPlanetId)
+              ? next.blackStarDoomPlanetId
+              : 'dbz_earth';
+          const doomPlanetName = getGalaxyPlanetById(doomPlanetId).name.split(' (')[0];
+          const currDestroyed = next.destroyedGalaxyPlanetIds ?? [];
+          const nextDestroyed = currDestroyed.includes(doomPlanetId)
+            ? currDestroyed
+            : [...currDestroyed, doomPlanetId];
+          const nextUnlocked = [...next.unlockedGalaxyPlanetIds];
+          const wasDockedOnDoomedPlanet =
+            next.activeGalaxyPlanetId === doomPlanetId && !activeFlightRef.current;
+          let nextActivePlanetId = next.activeGalaxyPlanetId;
+          if (nextActivePlanetId === doomPlanetId) {
+            const surviving = nextUnlocked.find((id) => !nextDestroyed.includes(id));
+            if (surviving) {
+              nextActivePlanetId = surviving;
+            } else {
+              nextActivePlanetId = 'dbz_king_kai';
+              if (!nextUnlocked.includes('dbz_king_kai')) {
+                nextUnlocked.push('dbz_king_kai');
+              }
+            }
+          }
+
+          const mortalCaughtInBlast =
+            wasDockedOnDoomedPlanet &&
+            !next.hasGodhood &&
+            !next.hasImmortality &&
+            !next.isDead;
+          const isEvil = next.alignment === 'EVIL';
+
+          next = {
+            ...next,
+            blackStarDoomEndsAt: null,
+            blackStarDoomPlanetId: null,
+            destroyedGalaxyPlanetIds: nextDestroyed,
+            unlockedGalaxyPlanetIds: nextUnlocked,
+            activeGalaxyPlanetId: nextActivePlanetId,
+            ...(mortalCaughtInBlast
+              ? {
+                  isDead: true,
+                  deathCause: 'BATTLE' as const,
+                  afterlifeDeathsCount: next.afterlifeDeathsCount + 1,
+                  afterlifeFallenTo: `Black Star Explosion (${doomPlanetName})`,
+                  yemmaVerdict: (isEvil ? 'HFIL' : 'OTHERWORLD') as KingYemmaVerdict,
+                  afterlifeLocation: (isEvil ? 'HFIL' : 'CHECK_IN') as AfterlifeRealmZone,
+                  afterlifeEndsAt: isEvil ? null : t + AFTERLIFE_DURATION_MS,
+                  snakeWayProgress: 0,
+                  afterlifeTraining: { ...INITIAL_AFTERLIFE_TRAINING },
+                  stamina: next.maxStamina,
+                }
+              : {}),
+            trainingActivityLog: recordTrainingActivity(next.trainingActivityLog, {
+              title: `${doomPlanetName} Exploded!`,
+              detail:
+                'Failed to recover all 7 Black Star Dragon Balls within 1 year · Restore with Porunga or Super Shenron',
+              category: 'SPACE',
+            }),
+          };
+
+          setShakeKey((k) => k + 1);
+          setBlackStarExplodedPlanetName(doomPlanetName);
+          soundEngine.playKiBlast();
+          soundEngine.playTransform();
+          showTemporaryBanner(
+            `${doomPlanetName} exploded after the 1-year Black Star limit expired! Only Namekian Porunga, Black Star, or Super Shenron can restore it.`
+          );
         }
 
         if (
@@ -1697,6 +1868,44 @@ export default function App() {
 
         return changed ? next : prev;
       });
+
+      if (screen === 'PLAYING') {
+        const currPlayer = latestPlayerRef.current;
+        const currRivalry =
+          currPlayer.dragonBallRivalry ?? createInitialDragonBallRivalryState();
+        if (t - currRivalry.lastHuntTickAt >= 22000) {
+          const huntResult = advanceDragonBallHuntTick(currRivalry, {
+            earthBlocked: isEarthDragonBallsStone(currPlayer),
+            namekBlocked: Boolean(currPlayer.namekDragonBallsPermanentlyStone),
+          });
+          setPlayer((prev) => {
+            let nextLog = prev.trainingActivityLog;
+            for (const note of huntResult.activityNotes) {
+              nextLog = recordTrainingActivity(nextLog, {
+                title: note.title,
+                detail: note.detail,
+                category: 'WISH',
+              });
+            }
+            return {
+              ...prev,
+              dragonBallRivalry: huntResult.nextState,
+              trainingActivityLog: nextLog,
+            };
+          });
+          if (huntResult.latestClash) {
+            setLatestRivalClash(huntResult.latestClash);
+          }
+          if (huntResult.bulmaWishEvent) {
+            soundEngine.playTransform();
+            showTemporaryBanner(
+              `Bulma summoned Shenron: ${huntResult.bulmaWishEvent.wishTitle} — ${huntResult.bulmaWishEvent.quote}`
+            );
+          } else if (huntResult.rivalWishNotice) {
+            showTemporaryBanner(huntResult.rivalWishNotice);
+          }
+        }
+      }
     }, 1000);
 
     return () => window.clearInterval(ticker);
@@ -1744,12 +1953,19 @@ export default function App() {
     showTemporaryBanner,
   ]);
 
-  // Keyboard shortcuts 1-8
+  // Keyboard shortcuts 1-9 and Ctrl+K / / Quick Jump
   useEffect(() => {
     if (screen !== 'PLAYING') return;
     const handleShortcutKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        soundEngine.playClick();
+        setQuickJumpOpen((open) => !open);
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (
+        quickJumpOpen ||
         profileModalOpen ||
         volumeModalOpen ||
         a11yModalOpen ||
@@ -1770,6 +1986,12 @@ export default function App() {
       ) {
         return;
       }
+      if (e.key === '/') {
+        e.preventDefault();
+        soundEngine.playClick();
+        setQuickJumpOpen(true);
+        return;
+      }
       const matched = GAME_NAV_DESTINATIONS.find((dest) => dest.shortcut === e.key);
       if (matched) {
         e.preventDefault();
@@ -1781,6 +2003,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleShortcutKey);
   }, [
     screen,
+    quickJumpOpen,
     profileModalOpen,
     volumeModalOpen,
     a11yModalOpen,
@@ -2347,6 +2570,45 @@ export default function App() {
           }
         }
 
+        let blackStarBalls = prev.blackStarDragonBallsCollected ?? [];
+        let nextBlackStarDoomEndsAt = prev.blackStarDoomEndsAt ?? null;
+        let nextBlackStarDoomPlanetId = prev.blackStarDoomPlanetId ?? null;
+        const shouldRollBlackStarAuto =
+          blackStarBalls.length < 7 &&
+          (nextBlackStarDoomEndsAt
+            ? Math.random() < 0.08
+            : stageLoc === 'kamis_lookout' && Math.random() < 0.05);
+        if (shouldRollBlackStarAuto) {
+          const bsRes = collectBlackStarBallStep(
+            {
+              ...prev,
+              blackStarDragonBallsCollected: blackStarBalls,
+              blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+              blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
+            },
+            nextBlackStarDoomEndsAt
+              ? 'Recovered during 1-year countdown via Dojo Auto-Training'
+              : 'Discovered passively at Kami’s Lookout',
+            nextLog
+          );
+          if (bsRes) {
+            blackStarBalls = bsRes.blackStarBalls;
+            nextBlackStarDoomEndsAt = bsRes.doomEndsAt;
+            nextBlackStarDoomPlanetId = bsRes.doomPlanetId;
+            nextLog = bsRes.nextLog;
+            if (bsRes.savedPlanetName) {
+              soundEngine.playVictory();
+              showTemporaryBanner(
+                `Found the ${bsRes.pickedStar}-Star Black Star Dragon Ball (7/7)! ${bsRes.savedPlanetName} was saved from explosion!`
+              );
+            } else {
+              showTemporaryBanner(
+                `Found the ${bsRes.pickedStar}-Star Black Star Dragon Ball while training (${blackStarBalls.length}/7)!`
+              );
+            }
+          }
+        }
+
         const nextFormMastery = {
           ...prev.formMastery,
           [prev.activeFormId]: nextMasteryXp,
@@ -2367,6 +2629,9 @@ export default function App() {
           gravityAcclimation: nextGravityAcclimation,
           dragonBallsCollected: earthBalls,
           namekDragonBallsCollected: namekBalls,
+          blackStarDragonBallsCollected: blackStarBalls,
+          blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+          blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
           totalDrillsCompleted: nextDrillsTotal,
           activeBounties: advanceBounties(prev.activeBounties, 'DRILLS', 1),
           trainingActivityLog: nextLog,
@@ -3063,6 +3328,45 @@ export default function App() {
         }
       }
 
+      let blackStarBalls = prev.blackStarDragonBallsCollected ?? [];
+      let nextBlackStarDoomEndsAt = prev.blackStarDoomEndsAt ?? null;
+      let nextBlackStarDoomPlanetId = prev.blackStarDoomPlanetId ?? null;
+      const shouldRollBlackStarManual =
+        blackStarBalls.length < 7 &&
+        (nextBlackStarDoomEndsAt
+          ? Math.random() < (stageLoc === 'kamis_lookout' ? 0.3 : 0.2)
+          : stageLoc === 'kamis_lookout' && Math.random() < 0.12);
+      if (shouldRollBlackStarManual) {
+        const bsRes = collectBlackStarBallStep(
+          {
+            ...prev,
+            blackStarDragonBallsCollected: blackStarBalls,
+            blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+            blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
+          },
+          nextBlackStarDoomEndsAt
+            ? 'Recovered during 1-year countdown via Dojo Drill'
+            : 'Discovered while training at Kami’s Lookout',
+          nextLog
+        );
+        if (bsRes) {
+          blackStarBalls = bsRes.blackStarBalls;
+          nextBlackStarDoomEndsAt = bsRes.doomEndsAt;
+          nextBlackStarDoomPlanetId = bsRes.doomPlanetId;
+          nextLog = bsRes.nextLog;
+          if (bsRes.savedPlanetName) {
+            soundEngine.playVictory();
+            showTemporaryBanner(
+              `Found the ${bsRes.pickedStar}-Star Black Star Dragon Ball (7/7)! ${bsRes.savedPlanetName} was saved from explosion!`
+            );
+          } else {
+            showTemporaryBanner(
+              `Found the ${bsRes.pickedStar}-Star Black Star Dragon Ball while training (${blackStarBalls.length}/7)!`
+            );
+          }
+        }
+      }
+
       const nextState: PlayerProgress = {
         ...prev,
         basePowerLevel: nextBasePL,
@@ -3078,6 +3382,9 @@ export default function App() {
         gravityAcclimation: nextGravityAcclimation,
         dragonBallsCollected: earthBalls,
         namekDragonBallsCollected: namekBalls,
+        blackStarDragonBallsCollected: blackStarBalls,
+        blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+        blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
         totalDrillsCompleted: nextDrillsTotal,
         maxWeightLifted: Math.max(prev.maxWeightLifted ?? 0, reward.weightLiftedLbs ?? 0),
         maxPushups: Math.max(prev.maxPushups ?? 0, reward.pushupsCount ?? 0),
@@ -3385,6 +3692,37 @@ export default function App() {
           });
         }
 
+        let nextBlackStarBalls = prev.blackStarDragonBallsCollected ?? [];
+        let nextBlackStarDoomEndsAt = prev.blackStarDoomEndsAt ?? null;
+        let nextBlackStarDoomPlanetId = prev.blackStarDoomPlanetId ?? null;
+        let foundBlackStarNum: number | null = null;
+        let savedPlanetName: string | null = null;
+        if (nextBlackStarBalls.length < 7) {
+          const blackStarChance = nextBlackStarDoomEndsAt
+            ? 1
+            : Math.min(0.75, 0.35 + ship.radarBonusPct / 100);
+          if (Math.random() < blackStarChance) {
+            const bsRes = collectBlackStarBallStep(
+              {
+                ...prev,
+                blackStarDragonBallsCollected: nextBlackStarBalls,
+                blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+                blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
+              },
+              `Cosmic Space Radar (${ship.name})`,
+              nextLog
+            );
+            if (bsRes) {
+              nextBlackStarBalls = bsRes.blackStarBalls;
+              nextBlackStarDoomEndsAt = bsRes.doomEndsAt;
+              nextBlackStarDoomPlanetId = bsRes.doomPlanetId;
+              foundBlackStarNum = bsRes.pickedStar;
+              savedPlanetName = bsRes.savedPlanetName;
+              nextLog = bsRes.nextLog;
+            }
+          }
+        }
+
         const nextState: PlayerProgress = {
           ...prev,
           activeGalaxyPlanetId: destination.id,
@@ -3398,6 +3736,9 @@ export default function App() {
           spaceFlightsCompleted: nextFlightsCompleted,
           lightYearsTraveled: (prev.lightYearsTraveled ?? 0) + flightToComplete.distanceLy,
           superDragonBallsCollected: nextSuperBalls,
+          blackStarDragonBallsCollected: nextBlackStarBalls,
+          blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+          blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
           lastSuperDragonBallDiscoveryAt:
             foundSuperNum !== null ? now : prev.lastSuperDragonBallDiscoveryAt ?? null,
           lastSuperDragonBallNumber:
@@ -3411,6 +3752,16 @@ export default function App() {
           effectivePL: getEffectivePowerLevel(nextState),
         });
 
+        if (savedPlanetName) {
+          soundEngine.playVictory();
+        }
+        const blackStarNote =
+          foundBlackStarNum !== null
+            ? savedPlanetName
+              ? ` · Recovered ${foundBlackStarNum}-Star Black Star Ball (7/7) — ${savedPlanetName} Saved!`
+              : ` · Recovered ${foundBlackStarNum}-Star Black Star Ball (${nextBlackStarBalls.length}/7)!`
+            : '';
+
         const evalRes = evaluatePlanetStorylineTriggers(nextState, now);
         if (evalRes.changed && evalRes.triggeredAlerts.length > 0) {
           const alert = evalRes.triggeredAlerts[0];
@@ -3419,7 +3770,7 @@ export default function App() {
               foundSuperNum !== null
                 ? ` · Discovered ${foundSuperNum}-Star Super Dragon Ball (${nextSuperBalls.length}/7)!`
                 : ''
-            }`
+            }${blackStarNote}`
           );
           return {
             ...nextState,
@@ -3441,8 +3792,8 @@ export default function App() {
             : '';
         showTemporaryBanner(
           inWastes
-            ? `Landed in the Wastes of Vegeta via ${ship.name} (+${formatPowerNumber(bonus.powerGain)} Flight PL).${superNote}`
-            : `Docked at ${destination.name.split(' (')[0]} via ${ship.name} (+${formatPowerNumber(bonus.powerGain)} Flight PL)!${superNote}`
+            ? `Landed in the Wastes of Vegeta via ${ship.name} (+${formatPowerNumber(bonus.powerGain)} Flight PL).${superNote}${blackStarNote}`
+            : `Docked at ${destination.name.split(' (')[0]} via ${ship.name} (+${formatPowerNumber(bonus.powerGain)} Flight PL)!${superNote}${blackStarNote}`
         );
         return nextState;
       });
@@ -3723,7 +4074,13 @@ export default function App() {
     const shipRadarBonus = getSpaceshipById(player.activeSpaceshipId).radarBonusPct / 100;
     const dropRoll = Math.random();
     let dropSet: DragonType | null = null;
-    if (dropRoll < planet.dragonDropBonus + shipRadarBonus) {
+    if (
+      player.blackStarDoomEndsAt &&
+      (player.blackStarDragonBallsCollected?.length ?? 0) < 7 &&
+      dropRoll < Math.min(0.68, 0.4 + shipRadarBonus)
+    ) {
+      dropSet = 'BLACK_STAR';
+    } else if (dropRoll < planet.dragonDropBonus + shipRadarBonus) {
       if (
         (planet.id === 'dbz_namek' || planet.id === 'dbz_new_namek') &&
         !player.namekDragonBallsPermanentlyStone &&
@@ -3731,12 +4088,21 @@ export default function App() {
       ) {
         dropSet = 'NAMEK';
       } else if (
+        (planet.era === 'DBGT' || planet.era === 'DBS') &&
+        (player.blackStarDragonBallsCollected?.length ?? 0) < 7
+      ) {
+        dropSet = 'BLACK_STAR';
+      } else if (
         (planet.id === 'dbz_earth' || planet.era === 'DBZ') &&
         !isEarthDragonBallsStone(player) &&
         !player.omegaShenronActive &&
         player.dragonBallsCollected.length < 7
       ) {
         dropSet = 'EARTH';
+      } else if (
+        (player.blackStarDragonBallsCollected?.length ?? 0) < 7
+      ) {
+        dropSet = 'BLACK_STAR';
       }
     }
 
@@ -3761,6 +4127,9 @@ export default function App() {
 
       let earthBalls = prev.dragonBallsCollected;
       let namekBalls = prev.namekDragonBallsCollected;
+      let blackStarBalls = prev.blackStarDragonBallsCollected ?? [];
+      let nextBlackStarDoomEndsAt = prev.blackStarDoomEndsAt ?? null;
+      let nextBlackStarDoomPlanetId = prev.blackStarDoomPlanetId ?? null;
 
       if (dropSet === 'EARTH') {
         const missing = [1, 2, 3, 4, 5, 6, 7].filter((b) => !earthBalls.includes(b));
@@ -3776,9 +4145,32 @@ export default function App() {
           namekBalls = [...namekBalls, picked].sort((a, b) => a - b);
           discoveredBallNote = `Found Namek ${picked}-Star Ball!`;
         }
+      } else if (dropSet === 'BLACK_STAR') {
+        const bsRes = collectBlackStarBallStep(
+          {
+            ...prev,
+            blackStarDragonBallsCollected: blackStarBalls,
+            blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+            blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
+          },
+          `Discovered while training on ${planet.name.split(' (')[0]}`,
+          nextLog
+        );
+        if (bsRes) {
+          blackStarBalls = bsRes.blackStarBalls;
+          nextBlackStarDoomEndsAt = bsRes.doomEndsAt;
+          nextBlackStarDoomPlanetId = bsRes.doomPlanetId;
+          nextLog = bsRes.nextLog;
+          discoveredBallNote = bsRes.savedPlanetName
+            ? `Found Black Star ${bsRes.pickedStar}-Star Ball (7/7) — ${bsRes.savedPlanetName} Saved!`
+            : `Found Black Star ${bsRes.pickedStar}-Star Ball (${blackStarBalls.length}/7)!`;
+          if (bsRes.savedPlanetName) {
+            soundEngine.playVictory();
+          }
+        }
       }
 
-      if (discoveredBallNote) {
+      if (discoveredBallNote && dropSet !== 'BLACK_STAR') {
         nextLog = recordTrainingActivity(nextLog, {
           title: discoveredBallNote,
           detail: `Discovered while training on ${planet.name}`,
@@ -3816,6 +4208,9 @@ export default function App() {
         totalDrillsCompleted: prev.totalDrillsCompleted + 1,
         dragonBallsCollected: earthBalls,
         namekDragonBallsCollected: namekBalls,
+        blackStarDragonBallsCollected: blackStarBalls,
+        blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+        blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
         activeBounties: advanceBounties(prev.activeBounties, 'PLANET_OR_SPAR', 1),
         trainingActivityLog: nextLog,
         otherworldTraining: nextOw,
@@ -3942,7 +4337,7 @@ export default function App() {
         snakeWayProgress: 0,
         trainingActivityLog: recordTrainingActivity(prev.trainingActivityLog, {
           title: 'King Yemma Verdict: Allowed into Otherworld',
-          detail: 'Snake Way & Grand Kai Palace unlocked (30m Spirit stay)',
+          detail: 'Snake Way & Grand Kai Palace unlocked (5m Spirit stay)',
           category: 'REALM',
         }),
       };
@@ -5415,7 +5810,10 @@ export default function App() {
   // ----- Dragon Ball Handlers -----
   const handleSearchDragonBalls = (dragonType: DragonType): { summary: string } => {
     if (dragonType === 'BLACK_STAR') {
-      return { summary: 'Black Star Dragon Balls are currently INACTIVE.' };
+      return {
+        summary:
+          'Black Star Dragon Balls drop from Space Flights, outer Galaxy planets, and Kami’s Lookout training. During a 1-year countdown, every Space Flight guarantees one!',
+      };
     }
     if (dragonType === 'SUPER') {
       return { summary: 'Super Dragon Balls are discovered exclusively via Space Travel in the Galaxy Map!' };
@@ -5429,13 +5827,10 @@ export default function App() {
   };
 
   const handleGrantWish = (dragonType: DragonType, wishId: DragonWishId) => {
-    if (dragonType === 'BLACK_STAR') {
-      showTemporaryBanner('Black Star Dragon Balls are INACTIVE and cannot grant wishes.');
-      return;
-    }
     const isEarth = dragonType === 'EARTH';
     const isNamek = dragonType === 'NAMEK';
     const isSuper = dragonType === 'SUPER';
+    const isBlackStar = dragonType === 'BLACK_STAR';
 
     if (isEarth && (player.dragonBallsCollected.length < 7 || isEarthDragonBallsStone(player) || player.omegaShenronActive)) {
       return;
@@ -5444,6 +5839,7 @@ export default function App() {
       return;
     }
     if (isSuper && player.superDragonBallsCollected.length < 7) return;
+    if (isBlackStar && (player.blackStarDragonBallsCollected?.length ?? 0) < 7) return;
 
     if (isEarth && (wishId === 'IMMORTALITY' || wishId === 'GODHOOD')) {
       showTemporaryBanner('Shenron: It is beyond the power of the Earth Dragon Balls to grant such a wish.');
@@ -5453,14 +5849,25 @@ export default function App() {
       showTemporaryBanner('Porunga: Godhood is beyond the power of the Namekian Dragon Balls.');
       return;
     }
+    if (isBlackStar && wishId === 'GODHOOD') {
+      showTemporaryBanner('Ultimate Shenron: Even the Black Star Dragon Balls cannot grant Divine Godhood.');
+      return;
+    }
     if (wishId === 'RESTORE_DESTROYED_PLANETS' && isEarth) {
-      showTemporaryBanner('Only Namekian Porunga or Super Shenron can restore destroyed planets!');
+      showTemporaryBanner('Only Namekian Porunga, Black Star, or Super Shenron can restore destroyed planets!');
       return;
     }
 
-    const dragonLabel = isEarth ? 'Shenron' : isNamek ? 'Porunga' : 'Super Shenron';
+    const dragonLabel = isEarth
+      ? 'Shenron'
+      : isNamek
+      ? 'Porunga'
+      : isBlackStar
+      ? 'Ultimate Shenron'
+      : 'Super Shenron';
     let zalamaKilled = false;
     let omegaSpawned = false;
+    let blackStarDoomTargetLabel: string | null = null;
 
     setTransformFlashKey((k) => k + 1);
     setPlayer((prev) => {
@@ -5582,10 +5989,10 @@ export default function App() {
         wishTitle = 'Restore Youth (Age 18)';
         outcomeSummary = 'Biological age restored to prime 18 yrs; age seals cleared.';
       } else if (wishId === 'SURGE_POWER') {
-        const mult = isSuper ? 0.65 : isNamek ? 0.45 : 0.3;
-        const statAdd = isSuper ? 140 : isNamek ? 75 : 45;
-        const masteryAdd = isSuper ? 100 : isNamek ? 60 : 40;
-        const floorBoost = isSuper ? 250000 : isNamek ? 25000 : 5000;
+        const mult = isSuper ? 0.65 : isBlackStar ? 0.5 : isNamek ? 0.45 : 0.3;
+        const statAdd = isSuper ? 140 : isBlackStar ? 95 : isNamek ? 75 : 45;
+        const masteryAdd = isSuper ? 100 : isBlackStar ? 75 : isNamek ? 60 : 40;
+        const floorBoost = isSuper ? 250000 : isBlackStar ? 60000 : isNamek ? 25000 : 5000;
         const boost = Math.max(floorBoost, Math.round(prev.basePowerLevel * mult));
         nextBasePL = Math.min(MAX_POWER_LEVEL, nextBasePL + boost);
         nextStrength += statAdd;
@@ -5600,8 +6007,8 @@ export default function App() {
         wishTitle = 'Awaken Latent Power Surge';
         outcomeSummary = `+${formatPowerNumber(boost)} Base PL, +${statAdd} All Stats & +${masteryAdd} Form Mastery XP.`;
       } else if (wishId === 'FORTUNE_SENZU') {
-        const zeniAdd = isSuper ? 3000000 : isNamek ? 750000 : 250000;
-        const senzuAdd = isSuper ? 10 : isNamek ? 6 : 4;
+        const zeniAdd = isSuper ? 3000000 : isBlackStar ? 1250000 : isNamek ? 750000 : 250000;
+        const senzuAdd = isSuper ? 10 : isBlackStar ? 8 : isNamek ? 6 : 4;
         nextZeni += zeniAdd;
         nextSenzu += senzuAdd;
         wishTitle = 'Fortune & Senzu Cache';
@@ -5678,6 +6085,19 @@ export default function App() {
         nextStamina = nextMaxStamina;
       }
 
+      let nextBlackStarDoomEndsAt = prev.blackStarDoomEndsAt ?? null;
+      let nextBlackStarDoomPlanetId = prev.blackStarDoomPlanetId ?? null;
+      if (isBlackStar) {
+        const targetDoomPlanetId = canDestroyGalaxyPlanet(prev.activeGalaxyPlanetId)
+          ? prev.activeGalaxyPlanetId
+          : 'dbz_earth';
+        nextBlackStarDoomPlanetId = targetDoomPlanetId;
+        nextBlackStarDoomEndsAt = Date.now() + BLACK_STAR_DOOM_DURATION_MS;
+        const targetLabel = getGalaxyPlanetById(targetDoomPlanetId).name.split(' (')[0];
+        blackStarDoomTargetLabel = targetLabel;
+        outcomeSummary = `${outcomeSummary} · 1-year countdown started: recover all 7 Black Star Dragon Balls before ${targetLabel} explodes!`;
+      }
+
       const wishEntry: WishHistoryEntry = {
         wishTitle: zalamaKilled ? 'Zalama Execution (Super DB Overuse)' : wishTitle,
         grantedAt: new Date().toLocaleTimeString(),
@@ -5723,6 +6143,9 @@ export default function App() {
         dragonBallsCollected: isEarth ? [] : prev.dragonBallsCollected,
         namekDragonBallsCollected: isNamek ? [] : prev.namekDragonBallsCollected,
         superDragonBallsCollected: isSuper ? [] : prev.superDragonBallsCollected,
+        blackStarDragonBallsCollected: isBlackStar ? [] : (prev.blackStarDragonBallsCollected ?? []),
+        blackStarDoomEndsAt: nextBlackStarDoomEndsAt,
+        blackStarDoomPlanetId: nextBlackStarDoomPlanetId,
         earthDragonBallUses: isEarth
           ? turnedToStone
             ? EARTH_DRAGON_BALL_MAX_USES_BEFORE_STONE
@@ -5739,6 +6162,7 @@ export default function App() {
         wishesGrantedCount: prev.wishesGrantedCount + 1,
         porungaWishesCount: prev.porungaWishesCount + (isNamek ? 1 : 0),
         superShenronWishesCount: prev.superShenronWishesCount + (isSuper ? 1 : 0),
+        blackStarWishesCount: (prev.blackStarWishesCount ?? 0) + (isBlackStar ? 1 : 0),
         wishHistory: [wishEntry, ...prev.wishHistory].slice(0, 20),
         trainingActivityLog: recordTrainingActivity(prev.trainingActivityLog, {
           title: zalamaKilled
@@ -5768,6 +6192,12 @@ export default function App() {
       setOmegaModalOpen(true);
       soundEngine.playStrike(true);
       showTemporaryBanner('NEGATIVE ENERGY OVERFLOW! Omega Shenron emerged — only SSJ4 can defeat him!');
+    } else if (isBlackStar) {
+      showTemporaryBanner(
+        `Ultimate Shenron granted your wish! Recover all 7 Black Star Dragon Balls within 1 year (10:00) or ${
+          blackStarDoomTargetLabel ?? 'the planet'
+        } explodes!`
+      );
     } else {
       showTemporaryBanner(`${dragonLabel} granted your wish!`);
     }
@@ -5891,6 +6321,298 @@ export default function App() {
         `${fighterName} ascended to ${targetStatus === 'GODHOOD' ? 'Godhood' : 'Immortality'}!`
       );
     }
+  };
+
+  const handleAdvanceDragonBallHunt = (options?: {
+    boostBulma?: boolean;
+    triggerClashInSet?: 'EARTH' | 'NAMEK';
+  }) => {
+    const currPlayer = latestPlayerRef.current;
+    const currRivalry =
+      currPlayer.dragonBallRivalry ?? createInitialDragonBallRivalryState();
+    const huntResult = advanceDragonBallHuntTick(currRivalry, {
+      earthBlocked: isEarthDragonBallsStone(currPlayer),
+      namekBlocked: Boolean(currPlayer.namekDragonBallsPermanentlyStone),
+      boostBulma: options?.boostBulma,
+      triggerClashInSet: options?.triggerClashInSet ?? null,
+    });
+
+    setPlayer((prev) => {
+      let nextLog = prev.trainingActivityLog;
+      for (const note of huntResult.activityNotes) {
+        nextLog = recordTrainingActivity(nextLog, {
+          title: note.title,
+          detail: note.detail,
+          category: 'WISH',
+        });
+      }
+      return {
+        ...prev,
+        dragonBallRivalry: huntResult.nextState,
+        trainingActivityLog: nextLog,
+      };
+    });
+
+    if (huntResult.latestClash) {
+      setLatestRivalClash(huntResult.latestClash);
+    }
+
+    if (huntResult.bulmaWishEvent) {
+      soundEngine.playTransform();
+      showTemporaryBanner(
+        `Bulma summoned Shenron: ${huntResult.bulmaWishEvent.wishTitle} — ${huntResult.bulmaWishEvent.quote}`
+      );
+    } else if (huntResult.rivalWishNotice) {
+      soundEngine.playTransform();
+      showTemporaryBanner(huntResult.rivalWishNotice);
+    } else if (options?.boostBulma) {
+      const bulmaAfter = huntResult.nextState.earthHunters.find((h) => h.id === 'bulma');
+      showTemporaryBanner(
+        bulmaAfter?.lastAction ?? 'Bulma scanned Earth with her Capsule Dragon Radar!'
+      );
+    } else if (huntResult.latestClash) {
+      showTemporaryBanner(huntResult.latestClash.summary);
+    }
+  };
+
+  const handleTriggerCustomRivalClash = (
+    fighterAId: string,
+    fighterBId: string,
+    dragonSet: 'EARTH' | 'NAMEK'
+  ) => {
+    if (fighterAId === fighterBId) return;
+    const currPlayer = latestPlayerRef.current;
+    const currRivalry =
+      currPlayer.dragonBallRivalry ?? createInitialDragonBallRivalryState();
+    const list =
+      dragonSet === 'EARTH' ? currRivalry.earthHunters : currRivalry.namekHunters;
+    const fighterA = list.find((h) => h.id === fighterAId);
+    const fighterB = list.find((h) => h.id === fighterBId);
+    if (!fighterA || !fighterB) return;
+
+    const clash = buildRivalVisualClash(fighterA, fighterB, dragonSet);
+    let updatedList = list.map((h) => {
+      if (h.id === clash.winnerId) {
+        const mergedBalls = Array.from(
+          new Set([...h.heldBalls, ...clash.ballsTransferred])
+        ).sort((a, b) => a - b);
+        return {
+          ...h,
+          wins: h.wins + 1,
+          heldBalls: mergedBalls,
+          lastAction: clash.summary,
+        };
+      }
+      if (h.id === clash.loserId) {
+        return {
+          ...h,
+          losses: h.losses + 1,
+          heldBalls: h.heldBalls.filter((b) => !clash.ballsTransferred.includes(b)),
+          lastAction: `Lost clash vs ${clash.winnerId === fighterA.id ? fighterA.name : fighterB.name}`,
+        };
+      }
+      return h;
+    });
+
+    let nextBulma = currRivalry.bulma;
+    let nextControllerId = clash.winnerId;
+    let bulmaWishMsg: string | null = null;
+    let rivalWishMsg: string | null = null;
+    let extraNote: { title: string; detail: string } | null = null;
+
+    const sevenHolder = updatedList.find((h) => h.heldBalls.length >= 7);
+    if (sevenHolder) {
+      if (dragonSet === 'EARTH' && sevenHolder.id === 'bulma') {
+        const wishEntry = pickBulmaRidiculousWish(nextBulma);
+        nextBulma = applyBulmaWishToState(nextBulma, wishEntry);
+        bulmaWishMsg = `Bulma summoned Shenron: ${wishEntry.wishTitle} — ${wishEntry.quote}`;
+        extraNote = {
+          title: `Bulma Wished: ${wishEntry.wishTitle}`,
+          detail: wishEntry.quote,
+        };
+        updatedList = updatedList.map((h) => ({
+          ...h,
+          heldBalls: [],
+          lastAction:
+            h.id === 'bulma'
+              ? `Summoned Shenron: "${wishEntry.wishTitle}"`
+              : h.lastAction,
+        }));
+        nextControllerId = 'bulma';
+      } else {
+        rivalWishMsg = `${sevenHolder.name} collected all 7 ${
+          dragonSet === 'EARTH' ? 'Earth' : 'Namekian'
+        } Dragon Balls and boosted their Power Level by +15%!`;
+        extraNote = {
+          title: `${sevenHolder.name} Used ${dragonSet} Balls`,
+          detail: 'Gained +15% Power Level and scattered the 7 spheres',
+        };
+        updatedList = updatedList.map((h) => ({
+          ...h,
+          powerLevel:
+            h.id === sevenHolder.id ? Math.round(h.powerLevel * 1.15) : h.powerLevel,
+          wins: h.id === sevenHolder.id ? h.wins + 1 : h.wins,
+          heldBalls: [],
+          lastAction:
+            h.id === sevenHolder.id
+              ? `Summoned ${dragonSet === 'EARTH' ? 'Shenron' : 'Porunga'} for +15% Power Level!`
+              : h.lastAction,
+        }));
+        nextControllerId = sevenHolder.id;
+      }
+    }
+
+    const nextRivalry = {
+      ...currRivalry,
+      earthHunters: dragonSet === 'EARTH' ? updatedList : currRivalry.earthHunters,
+      namekHunters: dragonSet === 'NAMEK' ? updatedList : currRivalry.namekHunters,
+      earthControllerId:
+        dragonSet === 'EARTH' ? nextControllerId : currRivalry.earthControllerId,
+      namekControllerId:
+        dragonSet === 'NAMEK' ? nextControllerId : currRivalry.namekControllerId,
+      bulma: nextBulma,
+      recentFights: [clash.record, ...currRivalry.recentFights].slice(0, 12),
+      lastHuntTickAt: Date.now(),
+    };
+
+    setPlayer((prev) => {
+      let nextLog = recordTrainingActivity(prev.trainingActivityLog, {
+        title: `${dragonSet} DB Clash: ${clash.leftFighter.name} vs ${clash.rightFighter.name}`,
+        detail: clash.summary,
+        category: 'BATTLE',
+      });
+      if (extraNote) {
+        nextLog = recordTrainingActivity(nextLog, {
+          title: extraNote.title,
+          detail: extraNote.detail,
+          category: 'WISH',
+        });
+      }
+      return {
+        ...prev,
+        dragonBallRivalry: nextRivalry,
+        trainingActivityLog: nextLog,
+      };
+    });
+
+    setLatestRivalClash(clash);
+    if (bulmaWishMsg) {
+      soundEngine.playTransform();
+      showTemporaryBanner(bulmaWishMsg);
+    } else if (rivalWishMsg) {
+      soundEngine.playTransform();
+      showTemporaryBanner(rivalWishMsg);
+    } else {
+      showTemporaryBanner(clash.summary);
+    }
+  };
+
+  const handleResolveRivalPlayerFight = (
+    dragonSet: 'EARTH' | 'NAMEK',
+    hunterId: string,
+    playerWon: boolean,
+    ballsWon: number[]
+  ) => {
+    const currPlayer = latestPlayerRef.current;
+    const currRivalry =
+      currPlayer.dragonBallRivalry ?? createInitialDragonBallRivalryState();
+    const list =
+      dragonSet === 'EARTH' ? currRivalry.earthHunters : currRivalry.namekHunters;
+    const hunter = list.find((h) => h.id === hunterId);
+    if (!hunter) return;
+
+    const fightRecord = {
+      id: `player-clash-${Date.now()}`,
+      dragonSet,
+      attackerId: 'PLAYER',
+      attackerName: currPlayer.warriorName,
+      defenderId: hunter.id,
+      defenderName: hunter.name,
+      winnerId: playerWon ? 'PLAYER' : hunter.id,
+      winnerName: playerWon ? currPlayer.warriorName : hunter.name,
+      ballsWon: playerWon ? ballsWon : [],
+      summary: playerWon
+        ? `${currPlayer.warriorName} defeated ${hunter.name} and ${
+            ballsWon.length > 0
+              ? `seized ${ballsWon.map((b) => `${b}-Star`).join(', ')} Dragon Ball(s)`
+              : `took ${dragonSet === 'EARTH' ? 'Earth' : 'Namek'} control`
+          }!`
+        : `${hunter.name} defeated ${currPlayer.warriorName} and defended their Dragon Balls!`,
+      timestamp: new Date().toLocaleTimeString(),
+    };
+
+    const updatedList = list.map((h) => {
+      if (h.id !== hunter.id) return h;
+      if (playerWon) {
+        return {
+          ...h,
+          losses: h.losses + 1,
+          heldBalls: [],
+          lastAction: `Defeated by ${currPlayer.warriorName} — lost Dragon Balls`,
+        };
+      }
+      return {
+        ...h,
+        wins: h.wins + 1,
+        lastAction: `Defended control against ${currPlayer.warriorName}`,
+      };
+    });
+
+    setPlayer((prev) => {
+      const nextEarthBalls =
+        playerWon && dragonSet === 'EARTH'
+          ? Array.from(new Set([...prev.dragonBallsCollected, ...ballsWon])).sort(
+              (a, b) => a - b
+            )
+          : prev.dragonBallsCollected;
+      const nextNamekBalls =
+        playerWon && dragonSet === 'NAMEK'
+          ? Array.from(new Set([...prev.namekDragonBallsCollected, ...ballsWon])).sort(
+              (a, b) => a - b
+            )
+          : prev.namekDragonBallsCollected;
+
+      const zeniGain = playerWon ? Math.max(1500, Math.round(Math.sqrt(hunter.powerLevel) * 15)) : 0;
+      const plGain = playerWon ? Math.max(150, Math.round(Math.sqrt(hunter.powerLevel) * 5)) : 0;
+
+      return {
+        ...prev,
+        dragonBallsCollected: nextEarthBalls,
+        namekDragonBallsCollected: nextNamekBalls,
+        zeni: prev.zeni + zeniGain,
+        basePowerLevel: Math.min(MAX_POWER_LEVEL, prev.basePowerLevel + plGain),
+        dragonBallRivalry: {
+          ...currRivalry,
+          earthHunters: dragonSet === 'EARTH' ? updatedList : currRivalry.earthHunters,
+          namekHunters: dragonSet === 'NAMEK' ? updatedList : currRivalry.namekHunters,
+          earthControllerId:
+            dragonSet === 'EARTH'
+              ? playerWon
+                ? 'PLAYER'
+                : hunter.id
+              : currRivalry.earthControllerId,
+          namekControllerId:
+            dragonSet === 'NAMEK'
+              ? playerWon
+                ? 'PLAYER'
+                : hunter.id
+              : currRivalry.namekControllerId,
+          recentFights: [fightRecord, ...currRivalry.recentFights].slice(0, 12),
+        },
+        trainingActivityLog: recordTrainingActivity(prev.trainingActivityLog, {
+          title: playerWon
+            ? `Defeated ${hunter.name} (${dragonSet})`
+            : `Lost to ${hunter.name} (${dragonSet})`,
+          detail: fightRecord.summary,
+          category: 'BATTLE',
+        }),
+      };
+    });
+
+    if (playerWon) {
+      soundEngine.playVictory();
+    }
+    showTemporaryBanner(fightRecord.summary);
   };
 
   const handleSelectEarthLocation = (location: EarthLocationMeta) => {
@@ -6073,6 +6795,21 @@ export default function App() {
     setScreen('PLAYING');
   };
 
+  const handleQuickJumpSelect = useCallback((target: QuickJumpTarget) => {
+    if (target.kind === 'TAB') {
+      setActiveTab(target.tab);
+      if (target.sectionId) {
+        setRequestedDojoSection({ sectionId: target.sectionId, nonce: Date.now() });
+      }
+      return;
+    }
+    if (target.modal === 'SHOP') setShopModalOpen(true);
+    else if (target.modal === 'PROFILE') setProfileModalOpen(true);
+    else if (target.modal === 'DISPLAY') setA11yModalOpen(true);
+    else if (target.modal === 'VOLUME') setVolumeModalOpen(true);
+    else if (target.modal === 'CREATOR') setScreen('CHARACTER_CREATION');
+  }, []);
+
   const activeRace = getRaceById(player.raceId);
   const activeRaceForms = getAvailableFormsForPlayer(player);
   const saiyanClassMeta = isSaiyanBloodlineRace(player.raceId)
@@ -6095,6 +6832,10 @@ export default function App() {
     player.isDead && player.afterlifeEndsAt
       ? Math.max(0, Math.ceil((player.afterlifeEndsAt - nowMs) / 1000))
       : 0;
+  const blackStarDoomSecRemaining =
+    player.blackStarDoomEndsAt
+      ? Math.max(0, Math.ceil((player.blackStarDoomEndsAt - nowMs) / 1000))
+      : 0;
   const formerGpSecRemaining =
     player.isGrandPriest && player.formerGrandPriestOtherworldEndsAt
       ? Math.max(0, Math.ceil((player.formerGrandPriestOtherworldEndsAt - nowMs) / 1000))
@@ -6111,13 +6852,13 @@ export default function App() {
       </a>
 
       {/* Streamlined 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#070B14]/95 backdrop-blur">
-        <div className="mx-auto flex w-full app-shell-container items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 py-2 sm:py-2.5">
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070B14]/90 backdrop-blur-md">
+        <div className="mx-auto flex w-full app-shell-container items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 py-2.5">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => setScreen('TITLE_MENU')}
-            className="font-display text-lg sm:text-2xl font-bold tracking-wide text-amber-400 whitespace-nowrap shrink-0 rounded"
+            className="font-display text-lg sm:text-2xl font-bold tracking-wide text-amber-400 whitespace-nowrap shrink-0 rounded-xl px-1.5 py-0.5 hover:text-amber-300 transition-colors"
           >
             Saiyan Ascent
           </button>
@@ -6196,6 +6937,14 @@ export default function App() {
                   </span>
                 </>
               )}
+              {player.blackStarDoomEndsAt && (
+                <>
+                  <span aria-hidden="true" className="text-slate-700">|</span>
+                  <span className="font-semibold font-mono-tabular text-rose-300 whitespace-nowrap">
+                    Black Star: {formatDurationClock(blackStarDoomSecRemaining)} ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
+                  </span>
+                </>
+              )}
               {trainingMode === 'AUTO' && autoTrainingActive && (
                 <>
                   <span aria-hidden="true" className="text-slate-700">|</span>
@@ -6225,7 +6974,7 @@ export default function App() {
             </nav>
           )}
 
-          {/* Zone 3: Focused Header Controls */}
+          {/* Zone 3: Focused Rounded Utility Controls */}
           <div className="flex items-center gap-1.5 shrink-0">
             {screen === 'PLAYING' ? (
               <>
@@ -6233,13 +6982,25 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     soundEngine.playClick();
+                    setQuickJumpOpen(true);
+                  }}
+                  title="Quick Jump to any realm, Dojo section, or setting (Ctrl+K or /)"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-[#0D1424] px-3 py-1.5 text-xs font-semibold text-slate-100 hover:border-amber-400/60 hover:bg-slate-800/80 transition-all duration-150 whitespace-nowrap shrink-0"
+                >
+                  <Search className="h-3.5 w-3.5 text-amber-400" />
+                  <span className="hidden sm:inline">Quick Jump</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
                     setProfileModalOpen(true);
                   }}
                   title="Edit Warrior Profile"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0D1320] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   <User className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">Profile</span>
+                  <span className="hidden lg:inline">Profile</span>
                 </button>
                 <button
                   type="button"
@@ -6248,7 +7009,7 @@ export default function App() {
                     setShopModalOpen(true);
                   }}
                   title="West City Outfitter Clothing & Gear Shop"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   <ShoppingBag className="h-3.5 w-3.5 text-amber-400" />
                   <span className="hidden sm:inline">Shop</span>
@@ -6260,16 +7021,16 @@ export default function App() {
                     setA11yModalOpen(true);
                   }}
                   title="Display & Accessibility"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0D1320] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   <Eye className="h-3.5 w-3.5 text-cyan-400" />
-                  <span className="hidden sm:inline">Display</span>
+                  <span className="hidden lg:inline">Display</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSoundEnabled((s) => !s)}
                   title={soundEnabled ? 'Mute Audio' : 'Unmute Audio'}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0D1320] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] p-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   {soundEnabled ? (
                     <Volume2 className="h-3.5 w-3.5 text-amber-400" />
@@ -6284,7 +7045,7 @@ export default function App() {
                     setVolumeModalOpen(true);
                   }}
                   title="Audio Mixer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0D1320] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] p-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
                 </button>
@@ -6298,7 +7059,7 @@ export default function App() {
                     soundEngine.playClick();
                     setScreen('TITLE_MENU');
                   }}
-                  className="ml-1 rounded-lg border border-slate-700 bg-[#131C2E] px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                  className="ml-0.5 rounded-full border border-slate-700 bg-[#131C2E] px-3.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition-all duration-150 whitespace-nowrap shrink-0"
                 >
                   Menu
                 </button>
@@ -6310,7 +7071,7 @@ export default function App() {
                   soundEngine.playClick();
                   setScreen('TITLE_MENU');
                 }}
-                className="rounded-lg border border-slate-700 bg-[#131C2E] px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                className="rounded-full border border-slate-700 bg-[#131C2E] px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
               >
                 Back to Menu
               </button>
@@ -6318,7 +7079,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={startOrContinueGame}
-                className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                className="rounded-full bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
               >
                 {hasExistingSave ? 'Continue Training' : 'Start Training'}
               </button>
@@ -6337,9 +7098,9 @@ export default function App() {
           onCancel={() => setScreen('TITLE_MENU')}
         />
       ) : screen === 'TITLE_MENU' ? (
-        <main className="flex-1 mx-auto w-full app-shell-container px-3 sm:px-6 py-4 sm:py-8 space-y-6 sm:space-y-10">
-          <section className="grid gap-5 lg:gap-8 lg:grid-cols-12 items-stretch rounded-2xl border border-slate-800 bg-[#0D1320] overflow-hidden">
-            <div className="lg:col-span-6 p-4 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
+        <main className="flex-1 mx-auto w-full app-shell-container px-3 sm:px-6 py-4 sm:py-8 space-y-6 sm:space-y-10 animate-panel-reveal">
+          <section className="grid gap-5 lg:gap-8 lg:grid-cols-12 items-stretch rounded-3xl border border-slate-800/90 bg-[#0D1424] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+            <div className="lg:col-span-6 p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
               <div className="space-y-2.5 sm:space-y-3">
                 <p className="text-xs font-medium text-amber-400">
                   Galaxy · Afterlife · Tournaments · Saga Battles · Dragon Balls
@@ -6353,7 +7114,7 @@ export default function App() {
               </div>
 
               {/* Warrior Name, Age & Race Selector */}
-              <div className="rounded-xl border border-slate-800 bg-[#070B14] p-4 space-y-3">
+              <div className="rounded-2xl border border-slate-800/90 bg-[#080D1A] p-4 sm:p-5 space-y-3">
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <div className="flex-1">
                     <label
@@ -6579,11 +7340,11 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={startOrContinueGame}
-                    className="rounded-lg bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                    className="rounded-2xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400 transition-all duration-150 whitespace-nowrap shrink-0"
                   >
                     {hasExistingSave ? 'Continue Training' : 'Start Training'}
                   </button>
@@ -6593,7 +7354,7 @@ export default function App() {
                       soundEngine.playClick();
                       setScreen('CHARACTER_CREATION');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm font-semibold text-amber-200 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm font-semibold text-amber-200 hover:bg-amber-500/25 transition-all duration-150 whitespace-nowrap shrink-0"
                   >
                     <User className="h-4 w-4 text-amber-300" />
                     Character Creator
@@ -6601,7 +7362,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleCreateRandomSaiyan(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-lime-500/50 bg-lime-500/15 px-4 py-3 text-sm font-semibold text-lime-200 hover:bg-lime-500/25 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-2xl border border-lime-500/50 bg-lime-500/15 px-4 py-3 text-sm font-semibold text-lime-200 hover:bg-lime-500/25 transition-all duration-150 whitespace-nowrap shrink-0"
                   >
                     <Dices className="h-4 w-4 text-lime-300" />
                     Create Random Saiyan
@@ -6614,7 +7375,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleResetProgress}
-                      className="rounded-lg border border-slate-700 bg-slate-800/80 px-5 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                      className="rounded-2xl border border-slate-700 bg-slate-800/80 px-5 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-all duration-150 whitespace-nowrap shrink-0"
                     >
                       New Journey
                     </button>
@@ -6622,7 +7383,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSoundEnabled((s) => !s)}
-                    className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-slate-300 hover:text-white transition-all duration-150 whitespace-nowrap shrink-0"
                   >
                     {soundEnabled ? (
                       <Volume2 className="h-4 w-4 text-amber-400" />
@@ -6637,7 +7398,7 @@ export default function App() {
                       soundEngine.playClick();
                       setVolumeModalOpen(true);
                     }}
-                    className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-slate-300 hover:text-white transition-all duration-150 whitespace-nowrap shrink-0"
                   >
                     <SlidersHorizontal className="h-4 w-4 text-amber-400" />
                     Volume Settings
@@ -6680,31 +7441,31 @@ export default function App() {
                 }}
                 className="h-full w-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D1320] via-transparent to-transparent lg:block hidden" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D1424] via-transparent to-transparent lg:block hidden" />
             </div>
           </section>
 
           {/* Core Pillars Breakdown */}
           <section id="how-it-works" className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-2">
+            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
               <p className="font-display text-xl text-amber-400">01. Dojo &amp; Transformations</p>
               <p className="text-sm text-slate-300 leading-relaxed">
                 Train across 8 interactive drills or auto-chamber loops (1x–{MAX_GRAVITY_MULTIPLIER}x), unlock authentic racial transformations, and master 8 warrior classes &amp; species.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-2">
+            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
               <p className="font-display text-xl text-sky-400">02. Galaxy &amp; Afterlife Maps</p>
               <p className="text-sm text-slate-300 leading-relaxed">
                 Explore {GALAXY_PLANETS.length} DBZ, DBGT, and DBS planets or enter Otherworld’s Kai planets, Grand Kai Palace, and pick which Kai trains you upon death.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-2">
+            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
               <p className="font-display text-xl text-rose-400">03. Sagas, Grand Priest &amp; Zeno</p>
               <p className="text-sm text-slate-300 leading-relaxed">
                 Battle DB, DBZ (with the Ginyu Force), DBGT, and DBS foes. Defeat the Grand Priest to claim his title (1-week rematch), then topple Grand Zeno to become the New Omni-King!
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-2">
+            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
               <p className="font-display text-xl text-emerald-400">04. Tournaments &amp; Dragon Balls</p>
               <p className="text-sm text-slate-300 leading-relaxed">
                 Compete in the 5-year World Tournament, dead-only Otherworld Tournament, and Tournament of Power, or gather Earth, Namek &amp; Super Dragon Balls to reach the 990T Power ceiling.
@@ -6715,7 +7476,7 @@ export default function App() {
           {/* Transformation Showcase Strip */}
           <section
             id="transformations-preview"
-            className="rounded-xl border border-slate-800 bg-[#0D1320] p-6 space-y-4"
+            className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-2xl text-white">
@@ -6729,7 +7490,7 @@ export default function App() {
               {activeRaceForms.map((f) => (
                 <div
                   key={f.id}
-                  className="rounded-lg border border-slate-800 bg-[#070B14] p-3.5 space-y-1"
+                  className="rounded-2xl border border-slate-800/90 bg-[#080D1A] p-4 space-y-1"
                 >
                   <p className={`font-display text-lg ${f.accentText}`}>{f.name}</p>
                   <p className="font-mono-tabular text-xs text-slate-300">
@@ -6750,12 +7511,12 @@ export default function App() {
         /* Active Play Workspace */
         <main
           id="main-workspace"
-          className="flex-1 mx-auto w-full app-shell-container px-2.5 sm:px-5 py-3 sm:py-4 space-y-3 sm:space-y-4"
+          className="flex-1 mx-auto w-full app-shell-container px-2.5 sm:px-5 pt-3 sm:pt-4 pb-20 md:pb-6 space-y-4"
         >
-          {/* Unified Workspace Tab Bar & Readiness Strip */}
-          <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-2 sm:p-3 space-y-2">
+          {/* Unified Rounded Workspace Realm Dock & Readiness Strip */}
+          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424]/95 p-2.5 sm:p-3.5 space-y-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.3)]">
             {/* Compact Mobile Scouter Strip */}
-            <div className="flex md:hidden flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-800/80 pb-1.5 text-[11px]">
+            <div className="flex md:hidden flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-800/80 pb-2 text-[11px] px-1">
               <div className="flex items-center gap-2.5">
                 <span className="text-slate-400">
                   PL <strong className="font-mono-tabular text-amber-300">{formatPowerNumber(liveEffectivePL)}</strong>
@@ -6776,11 +7537,16 @@ export default function App() {
                     : `Afterlife ${formatDurationClock(afterlifeSecRemaining)}`}
                 </span>
               )}
+              {player.blackStarDoomEndsAt && (
+                <span className="font-mono-tabular font-semibold text-rose-300">
+                  Black Star {formatDurationClock(blackStarDoomSecRemaining)} ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
+                </span>
+              )}
             </div>
 
             <nav
               aria-label="Game Workspace"
-              className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-0.5"
+              className="flex items-center gap-1.5 sm:flex-wrap overflow-x-auto pb-0.5"
             >
               {GAME_NAV_DESTINATIONS.map((dest) => {
                 const isActive = activeTab === dest.id;
@@ -6794,17 +7560,17 @@ export default function App() {
                       setActiveTab(dest.id);
                     }}
                     title={dest.description}
-                    className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-lg border px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 rounded-2xl border px-3 sm:px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 ${
                       isActive
-                        ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-sm'
-                        : 'border-slate-800 bg-[#070B14] text-slate-300 hover:border-slate-600 hover:text-white'
+                        ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-[0_4px_16px_rgba(245,158,11,0.28)]'
+                        : 'border-slate-800/90 bg-[#080D1A] text-slate-300 hover:border-slate-600 hover:bg-slate-800/70 hover:text-white'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span>{dest.shortLabel}</span>
                     {a11ySettings.showKeyboardHints && (
                       <kbd
-                        className={`hidden sm:inline-block rounded px-1.5 py-0.5 font-mono-tabular text-[10px] ${
+                        className={`hidden sm:inline-block rounded-lg px-1.5 py-0.5 font-mono-tabular text-[10px] ${
                           isActive
                             ? 'bg-slate-950/20 text-slate-950'
                             : 'bg-slate-800/90 text-slate-400'
@@ -6820,12 +7586,12 @@ export default function App() {
 
             {/* Mobile Telemetry Fallback + Readiness Notices */}
             {(bannerMessage || readinessItems.length > 0) && (
-              <div className="flex flex-col gap-2 border-t border-slate-800/80 pt-2">
+              <div className="flex flex-col gap-2 border-t border-slate-800/80 pt-2.5">
                 {bannerMessage && (
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-lg border border-amber-500/40 bg-amber-950/35 px-3 py-1.5 text-xs font-medium text-amber-200"
+                    className="rounded-2xl border border-amber-500/40 bg-amber-950/35 px-4 py-2 text-xs font-medium text-amber-200"
                   >
                     {bannerMessage}
                   </div>
@@ -6841,7 +7607,7 @@ export default function App() {
                           soundEngine.playClick();
                           setActiveTab(item.targetTab);
                         }}
-                        className={`flex items-center gap-1.5 sm:gap-2 rounded-lg border px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs text-left transition-colors ${
+                        className={`flex items-center gap-1.5 sm:gap-2 rounded-2xl border px-3 py-1.5 text-[11px] sm:text-xs text-left transition-all duration-150 ${
                           item.tone === 'ready'
                             ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200 hover:bg-emerald-950/50'
                             : item.tone === 'warn'
@@ -6888,11 +7654,12 @@ export default function App() {
             </div>
 
             {/* Right Column: Active Game View */}
-            <div className="lg:col-span-8 min-w-0">
+            <div key={activeTab} className="lg:col-span-8 min-w-0 animate-panel-reveal">
               {activeTab === 'DOJO' && (
                 <TrainingDojo
                   player={player}
                   nowMs={nowMs}
+                  requestedSection={requestedDojoSection}
                   trainingMode={trainingMode}
                   autoTrainingActive={autoTrainingActive}
                   autoTrainingFocus={autoTrainingFocus}
@@ -7087,6 +7854,10 @@ export default function App() {
                   onSearchDragonBalls={handleSearchDragonBalls}
                   onGrantWish={handleGrantWish}
                   onAscendFighter={handleAscendFighter}
+                  latestRivalClash={latestRivalClash}
+                  onAdvanceDragonBallHunt={handleAdvanceDragonBallHunt}
+                  onTriggerCustomRivalClash={handleTriggerCustomRivalClash}
+                  onResolveRivalPlayerFight={handleResolveRivalPlayerFight}
                 />
               )}
             </div>
@@ -7094,10 +7865,59 @@ export default function App() {
         </main>
       )}
 
+      {/* Mobile Sticky Thumb Dock (compact <= 10% height) */}
+      {screen === 'PLAYING' && (
+        <nav
+          aria-label="Mobile Quick Navigation"
+          className="md:hidden fixed bottom-2.5 left-3 right-3 z-30 flex items-center justify-around gap-1 rounded-full border border-slate-700/80 bg-[#0D1424]/95 px-2 py-1.5 shadow-2xl backdrop-blur-md"
+        >
+          {(['DOJO', 'FORMS', 'BATTLES', 'PLANETS'] as ActiveTab[]).map((tabId) => {
+            const dest = GAME_NAV_DESTINATIONS.find((d) => d.id === tabId);
+            const Icon = TAB_ICON_MAP[tabId];
+            const active = activeTab === tabId;
+            return (
+              <button
+                key={tabId}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setActiveTab(tabId);
+                }}
+                className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-150 whitespace-nowrap ${
+                  active
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{dest?.shortLabel ?? tabId}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setQuickJumpOpen(true);
+            }}
+            className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-[11px] font-bold text-amber-300 whitespace-nowrap"
+          >
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <span>All</span>
+          </button>
+        </nav>
+      )}
+
       {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-[#070B14] py-4 text-center text-xs text-slate-500">
         Saiyan Ascent · Multiversal Training, Saga Battles, Tournaments &amp; Dragon Balls · Progress autosaved locally
       </footer>
+
+      <QuickJumpModal
+        isOpen={quickJumpOpen}
+        onSelect={handleQuickJumpSelect}
+        onClose={() => setQuickJumpOpen(false)}
+      />
 
       <VolumeSettingsModal
         isOpen={volumeModalOpen}
@@ -7146,14 +7966,14 @@ export default function App() {
           aria-label="Zalama Super Dragon Ball Execution"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-amber-400/60 bg-[#0D1320] shadow-2xl">
+          <div className="animate-panel-reveal w-full max-w-lg overflow-hidden rounded-3xl border border-amber-400/60 bg-[#0D1424] shadow-2xl">
             <div className="relative h-56 w-full bg-black">
               <img
                 src={ASSETS.zalamaDragonGod}
                 alt="Dragon God Zalama"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D1320] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0D1424] via-transparent to-transparent" />
             </div>
             <div className="p-6 space-y-4">
               <div className="flex items-center gap-2 text-rose-400">
@@ -7175,7 +7995,7 @@ export default function App() {
                     setZalamaDeathModalOpen(false);
                     setActiveTab('OTHERWORLD');
                   }}
-                  className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 transition-colors"
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 active:scale-[0.98] transition-all"
                 >
                   Enter Afterlife
                 </button>
@@ -7192,7 +8012,7 @@ export default function App() {
           aria-label="Omega Shenron Unleashed"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl border border-rose-500/60 bg-[#0D1320] p-6 space-y-4 shadow-2xl">
+          <div className="animate-panel-reveal w-full max-w-md rounded-3xl border border-rose-500/60 bg-[#0D1424] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-2 text-rose-400">
               <AlertTriangle className="h-5 w-5" />
               <h3 className="font-display text-2xl tracking-wide text-white">
@@ -7211,7 +8031,7 @@ export default function App() {
                   soundEngine.playClick();
                   setOmegaModalOpen(false);
                 }}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+                className="rounded-xl border border-slate-700/80 bg-[#080D1A] px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white active:scale-[0.98] transition-all"
               >
                 Dismiss
               </button>
@@ -7223,9 +8043,58 @@ export default function App() {
                   setPendingBattleBossId('omega_shenron');
                   setActiveTab('BATTLES');
                 }}
-                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500"
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 active:scale-[0.98] transition-all"
               >
                 Face Omega Shenron
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {blackStarExplodedPlanetName && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Black Star Planet Explosion"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+        >
+          <div className="animate-panel-reveal w-full max-w-md rounded-3xl border border-rose-500/70 bg-[#0D1424] p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-2 text-rose-400">
+              <AlertTriangle className="h-5 w-5" />
+              <h3 className="font-display text-2xl tracking-wide text-white">
+                {blackStarExplodedPlanetName} Exploded!
+              </h3>
+            </div>
+            <p className="text-sm leading-relaxed text-slate-200">
+              The 1-year deadline expired before all 7{' '}
+              <strong className="text-rose-300">Black Star Dragon Balls</strong> were recovered!{' '}
+              <strong className="text-white">{blackStarExplodedPlanetName}</strong> was obliterated by the cosmic backlash.
+              Only <strong className="text-teal-300">Namekian Porunga</strong>,{' '}
+              <strong className="text-rose-300">Ultimate Shenron</strong>, or{' '}
+              <strong className="text-amber-300">Super Shenron</strong> can wish destroyed planets back into orbit.
+            </p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setBlackStarExplodedPlanetName(null);
+                }}
+                className="rounded-xl border border-slate-700/80 bg-[#080D1A] px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white active:scale-[0.98] transition-all"
+              >
+                Dismiss
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setBlackStarExplodedPlanetName(null);
+                  setActiveTab('DRAGON_BALLS');
+                }}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 active:scale-[0.98] transition-all"
+              >
+                Open Dragon Balls
               </button>
             </div>
           </div>

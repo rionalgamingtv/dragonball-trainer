@@ -8,6 +8,7 @@ import {
   isEarthDragonBallsStone,
   meetsFormPowerAndStatRequirements,
 } from './gameData';
+import { getGalaxyPlanetById } from './galaxyPlanets';
 import { getOtherworldKaiMaster, sanitizeOtherworldTraining } from './otherworldTrainingData';
 
 export interface GameNavDestination {
@@ -211,16 +212,33 @@ export function getPlayerReadinessItems(
     });
   }
 
+  if (player.blackStarDoomEndsAt) {
+    const doomSec = Math.max(0, Math.ceil((player.blackStarDoomEndsAt - nowMs) / 1000));
+    const doomPlanet = getGalaxyPlanetById(player.blackStarDoomPlanetId ?? 'dbz_earth');
+    const doomPlanetLabel = doomPlanet.name.split(' (')[0];
+    const collectedCount = player.blackStarDragonBallsCollected?.length ?? 0;
+    items.push({
+      id: 'black-star-doom-countdown',
+      tone: 'warn',
+      label: `Black Star Crisis: ${formatDurationClock(doomSec)} (${collectedCount}/7)`,
+      detail: `Recover all 7 Black Star balls before ${doomPlanetLabel} explodes!`,
+      actionLabel: 'Galaxy Map',
+      targetTab: 'PLANETS',
+    });
+  }
+
   const earthReady =
     player.dragonBallsCollected.length >= 7 && !isEarthDragonBallsStone(player);
   const namekReady =
     player.namekDragonBallsCollected.length >= 7 && !player.namekDragonBallsPermanentlyStone;
   const superReady = player.superDragonBallsCollected.length >= 7;
-  if (earthReady || namekReady || superReady) {
+  const blackStarReady = (player.blackStarDragonBallsCollected?.length ?? 0) >= 7;
+  if (earthReady || namekReady || superReady || blackStarReady) {
     const readySets = [
       earthReady ? 'Shenron' : null,
       namekReady ? 'Porunga' : null,
       superReady ? 'Super Shenron' : null,
+      blackStarReady ? 'Ultimate Shenron' : null,
     ].filter(Boolean);
     items.push({
       id: 'dragon-balls-ready',

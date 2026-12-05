@@ -24,9 +24,15 @@ import {
   isEarthDragonBallsStone,
 } from '../data/gameData';
 import { Z_FIGHTER_ALLIES } from '../data/enhancementsData';
+import { canDestroyGalaxyPlanet, getGalaxyPlanetById } from '../data/galaxyPlanets';
 import { LIVING_MENTORS } from '../data/mentorsData';
+import {
+  GeneratedRivalClash,
+  createInitialDragonBallRivalryState,
+} from '../data/dragonBallRivals';
 import { DragonType, FighterAscensionState, PlayerProgress } from '../types/game';
 import { soundEngine } from '../utils/sound';
+import { DragonBallRivalryArena } from './DragonBallRivalryArena';
 
 export type DragonWishId =
   | 'STRONGER_THAN_ZENO'
@@ -53,6 +59,22 @@ interface DragonBallsViewProps {
     fighterName: string,
     targetStatus: FighterAscensionState,
     dragonType: 'NAMEK' | 'SUPER'
+  ) => void;
+  latestRivalClash?: GeneratedRivalClash | null;
+  onAdvanceDragonBallHunt?: (options?: {
+    boostBulma?: boolean;
+    triggerClashInSet?: 'EARTH' | 'NAMEK';
+  }) => void;
+  onTriggerCustomRivalClash?: (
+    fighterAId: string,
+    fighterBId: string,
+    dragonSet: 'EARTH' | 'NAMEK'
+  ) => void;
+  onResolveRivalPlayerFight?: (
+    dragonSet: 'EARTH' | 'NAMEK',
+    hunterId: string,
+    playerWon: boolean,
+    ballsWon: number[]
   ) => void;
 }
 
@@ -130,20 +152,21 @@ const DRAGON_SETS: DragonSetMeta[] = [
   },
   {
     type: 'BLACK_STAR',
-    shortTitle: 'Black Star (Inactive)',
+    shortTitle: 'Black Star',
     dragonName: 'Ultimate Shenron (Black Star Dragon Balls)',
-    dragonTitle: 'Crimson-Star Relic — INACTIVE',
+    dragonTitle: 'Crimson-Star Cosmic Dragon',
     subtitle:
-      'Dormant artifacts sealed inside Kami’s Lookout vault. Currently INACTIVE and cannot be gathered or summoned.',
-    summonQuote: 'Dormant crimson spheres sealed away.',
-    grantQuote: 'Inactive.',
+      'Found across Galaxy Space Flights, planetary drills, and Kami’s Lookout training. After wishing, you have 1 year (10m) to recover all 7 before the planet you used them on explodes!',
+    summonQuote:
+      'Speak your desire, warrior — though the cosmos demands all seven spheres return within one year.',
+    grantQuote:
+      'Your wish is granted! The Black Star Dragon Balls scatter — recover all 7 within 1 year or this planet explodes!',
     imageSrc: ASSETS.shenronDragon,
     accentText: 'text-rose-300',
-    borderColor: 'border-rose-500/40',
-    auraGradient: 'from-rose-950/80 via-slate-950 to-slate-950',
+    borderColor: 'border-rose-500/60',
+    auraGradient: 'from-rose-950/90 via-slate-950 to-red-950/60',
     orbColorA: '#FCA5A5',
-    orbColorB: '#7F1D1D',
-    inactive: true,
+    orbColorB: '#991B1B',
   },
 ];
 
@@ -203,7 +226,7 @@ const DragonBallOrb: React.FC<{
   return (
     <div
       className={`relative flex items-center justify-center rounded-full border transition-transform duration-200 ${
-        collected && !isStone && !isBlackStar ? 'scale-100' : 'opacity-65'
+        collected && !isStone ? 'scale-100' : 'opacity-65'
       }`}
       style={{
         width: sizePx,
@@ -211,20 +234,26 @@ const DragonBallOrb: React.FC<{
         borderColor: isStone
           ? '#475569'
           : isBlackStar
-          ? '#991B1B'
+          ? collected
+            ? '#EF4444'
+            : '#450A0A'
           : collected
           ? meta.orbColorA
           : '#1E293B',
         background: isStone
           ? 'radial-gradient(circle at 32% 28%, #94A3B8 0%, #475569 65%, #1E293B 100%)'
           : isBlackStar
-          ? 'radial-gradient(circle at 32% 28%, #FCA5A5 0%, #B91C1C 45%, #450A0A 100%)'
+          ? collected
+            ? 'radial-gradient(circle at 32% 28%, #FCA5A5 0%, #DC2626 42%, #450A0A 100%)'
+            : 'radial-gradient(circle at 32% 28%, #2A1215 0%, #17090B 70%, #050810 100%)'
           : collected
           ? `radial-gradient(circle at 32% 28%, #FFFBEB 0%, ${meta.orbColorA} 32%, ${meta.orbColorB} 88%, #7C2D12 100%)`
           : 'radial-gradient(circle at 32% 28%, #1E293B 0%, #0F172A 70%, #050810 100%)',
         boxShadow:
-          collected && !isStone && !isBlackStar
-            ? `0 0 18px ${meta.orbColorB}88`
+          collected && !isStone
+            ? isBlackStar
+              ? '0 0 18px rgba(220, 38, 38, 0.6)'
+              : `0 0 18px ${meta.orbColorB}88`
             : 'none',
       }}
     >
@@ -245,7 +274,9 @@ const DragonBallOrb: React.FC<{
             transform={`translate(${cx}, ${cy}) scale(${star >= 6 ? 0.92 : 1.05})`}
             fill={
               isBlackStar
-                ? '#020617'
+                ? collected
+                  ? '#020617'
+                  : '#3F1D20'
                 : isStone
                 ? '#334155'
                 : collected
@@ -347,13 +378,24 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
   nowMs,
   onGrantWish,
   onAscendFighter,
+  latestRivalClash = null,
+  onAdvanceDragonBallHunt,
+  onTriggerCustomRivalClash,
+  onResolveRivalPlayerFight,
 }) => {
   const [selectedSet, setSelectedSet] = useState<DragonType>('EARTH');
+  const [rivalryArenaSet, setRivalryArenaSet] = useState<'EARTH' | 'NAMEK'>('EARTH');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [summoningWish, setSummoningWish] = useState(false);
   const [activeSummonVisual, setActiveSummonVisual] = useState<ActiveSummonVisual | null>(null);
   const [refusalPopup, setRefusalPopup] = useState<RefusalPopupState | null>(null);
   const [ascensionFeedback, setAscensionFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedSet === 'EARTH' || selectedSet === 'NAMEK') {
+      setRivalryArenaSet(selectedSet);
+    }
+  }, [selectedSet]);
 
   useEffect(() => {
     if (!activeSummonVisual && !refusalPopup) return;
@@ -387,16 +429,28 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       : player.blackStarDragonBallsCollected ?? [];
 
   const currentMeta = DRAGON_SETS.find((d) => d.type === selectedSet) ?? DRAGON_SETS[0];
-  const isInactiveSet = Boolean(currentMeta.inactive || selectedSet === 'BLACK_STAR');
-  const allSevenCollected = !isInactiveSet && collectedBalls.length >= 7;
+  const allSevenCollected = collectedBalls.length >= 7;
   const isCurrentSetStone =
     (selectedSet === 'EARTH' && earthStone) ||
     (selectedSet === 'NAMEK' && namekPermanentStone);
-  const canSummon = !isInactiveSet && allSevenCollected && !isCurrentSetStone;
+  const canSummon = allSevenCollected && !isCurrentSetStone;
 
   const earthNegEnergy = player.earthNegativeEnergy ?? 0;
   const namekUses = player.namekDragonBallUses ?? 0;
   const superUses = player.superDragonBallUses ?? 0;
+  const blackStarDoomActive = Boolean(player.blackStarDoomEndsAt);
+  const blackStarDoomSecLeft =
+    blackStarDoomActive && player.blackStarDoomEndsAt
+      ? Math.max(0, Math.ceil((player.blackStarDoomEndsAt - nowMs) / 1000))
+      : 0;
+  const blackStarDoomPlanetLabel = getGalaxyPlanetById(
+    player.blackStarDoomPlanetId ?? 'dbz_earth'
+  ).name.split(' (')[0];
+  const currentTargetPlanetLabel = getGalaxyPlanetById(
+    canDestroyGalaxyPlanet(player.activeGalaxyPlanetId)
+      ? player.activeGalaxyPlanetId
+      : 'dbz_earth'
+  ).name.split(' (')[0];
 
   const namekReady = (player.namekDragonBallsCollected?.length ?? 0) >= 7 && !namekPermanentStone;
   const superReady = (player.superDragonBallsCollected?.length ?? 0) >= 7;
@@ -433,7 +487,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       description:
         selectedSet === 'SUPER'
           ? 'Only the Super Dragon Balls can elevate a warrior to true Divine Godhood — halts mortal aging forever, preserves all transformations past age 90, and surges Base PL by +35%.'
-          : 'Grants true Divine Godhood. Note: Earth and Namekian Dragon Balls do NOT hold the power to grant Godhood.',
+          : 'Grants true Divine Godhood. Note: Earth, Namekian, and Black Star Dragon Balls do NOT hold the power to grant Godhood.',
       disabled: player.hasGodhood,
       disabledReason: 'Godhood Already Attained',
     },
@@ -443,11 +497,11 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       description:
         selectedSet === 'EARTH'
           ? 'Grants ageless eternal youth. Note: Earth Shenron does NOT hold the power to grant Immortality.'
-          : 'Grants ageless eternal youth so age never weakens your body or stats (Namekian Porunga & Super Shenron).',
+          : 'Grants ageless eternal youth so age never weakens your body or stats (Namekian Porunga, Black Star & Super Shenron).',
       disabled: player.hasImmortality,
       disabledReason: 'Already Immortal',
     },
-    ...(namekPermanentStone && (selectedSet === 'EARTH' || selectedSet === 'SUPER')
+    ...(namekPermanentStone && (selectedSet === 'EARTH' || selectedSet === 'SUPER' || selectedSet === 'BLACK_STAR')
       ? [
           {
             id: 'REACTIVATE_NAMEK_DB' as DragonWishId,
@@ -480,7 +534,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       description:
         player.yemmaVerdict === 'HFIL'
           ? 'The ONLY way out of HFIL! Resurrects your condemned soul directly back to the living world.'
-          : 'Immediately resurrects you to the mortal world (skipping the 30-minute Afterlife wait) and removes Otherworld Spirit.',
+          : 'Immediately resurrects you to the mortal world (skipping the 5-minute Afterlife wait) and removes Otherworld Spirit.',
       disabled: !player.isDead,
       disabledReason: 'Only Needed When Dead',
       highlight: player.isDead,
@@ -511,6 +565,8 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       description:
         selectedSet === 'SUPER'
           ? '+65% Base PL, +140 all stats & +100 Form Mastery XP.'
+          : selectedSet === 'BLACK_STAR'
+          ? '+50% Base PL, +95 all stats & +75 Form Mastery XP.'
           : selectedSet === 'NAMEK'
           ? '+45% Base PL, +75 all stats & +60 Form Mastery XP.'
           : '+30% Base PL, +45 all stats & +40 Form Mastery XP.',
@@ -521,6 +577,8 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       description:
         selectedSet === 'SUPER'
           ? 'Grants 3,000,000 Zeni & 10 Senzu Beans.'
+          : selectedSet === 'BLACK_STAR'
+          ? 'Grants 1,250,000 Zeni & 8 Senzu Beans.'
           : selectedSet === 'NAMEK'
           ? 'Grants 750,000 Zeni & 6 Senzu Beans.'
           : 'Grants 250,000 Zeni & 4 Senzu Beans.',
@@ -532,12 +590,12 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
         (player.destroyedGalaxyPlanetIds?.length ?? 0) > 0
           ? `Brings back all ${player.destroyedGalaxyPlanetIds?.length ?? 0} destroyed planet${
               (player.destroyedGalaxyPlanetIds?.length ?? 0) > 1 ? 's' : ''
-            } in the galaxy. Only Namekian Porunga or Super Shenron can fulfill this wish.`
-          : 'Restores obliterated planets across the galaxy. Only Namekian (Porunga) or Super Dragon Balls can grant this wish.',
+            } in the galaxy. Namekian Porunga, Black Star, or Super Shenron can fulfill this wish.`
+          : 'Restores obliterated planets across the galaxy. Namekian (Porunga), Black Star, or Super Dragon Balls can grant this wish.',
       disabled:
         selectedSet === 'EARTH' || (player.destroyedGalaxyPlanetIds?.length ?? 0) === 0,
       disabledReason:
-        selectedSet === 'EARTH' ? 'Namek or Super Dragon Balls Only' : 'No Destroyed Planets',
+        selectedSet === 'EARTH' ? 'Namek, Black Star or Super Only' : 'No Destroyed Planets',
       highlight:
         selectedSet !== 'EARTH' && (player.destroyedGalaxyPlanetIds?.length ?? 0) > 0,
     },
@@ -570,6 +628,15 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       setRefusalPopup({
         dragonName: 'Porunga (Namekian Dragon Balls)',
         message: 'Godhood is beyond the power of the Namekian Dragon Balls.',
+      });
+      return;
+    }
+
+    if (selectedSet === 'BLACK_STAR' && wish.id === 'GODHOOD') {
+      soundEngine.playClick();
+      setRefusalPopup({
+        dragonName: 'Ultimate Shenron (Black Star Dragon Balls)',
+        message: 'Even Ultimate Shenron cannot grant Divine Godhood — only Super Shenron holds that authority.',
       });
       return;
     }
@@ -612,7 +679,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
     <div className="space-y-5">
       {/* Critical Alerts: Omega Shenron / Namekian Stone / Zalama Risk */}
       {player.omegaShenronActive && (
-        <div className="rounded-xl border border-rose-500/70 bg-rose-950/50 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-3xl border border-rose-500/70 bg-rose-950/50 p-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
             <div>
@@ -627,8 +694,28 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
         </div>
       )}
 
+      {blackStarDoomActive && (
+        <div className="rounded-3xl border border-rose-500/75 bg-rose-950/55 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-bold text-rose-200">
+                Black Star Crisis: {blackStarDoomPlanetLabel} Explodes in{' '}
+                <span className="font-mono-tabular text-white">
+                  {formatDurationClock(blackStarDoomSecLeft)}
+                </span>{' '}
+                (1 Year Limit)
+              </p>
+              <p className="text-xs text-rose-100/90">
+                Recover all 7 Black Star Dragon Balls ({player.blackStarDragonBallsCollected?.length ?? 0}/7) via Galaxy Space Flights (guaranteed 1 ball per flight!) or planetary &amp; Dojo drills before time runs out, or {blackStarDoomPlanetLabel} will explode!
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {namekPermanentStone && (
-        <div className="rounded-xl border border-slate-600 bg-slate-900/90 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-3xl border border-slate-600 bg-slate-900/90 p-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Lock className="h-5 w-5 text-slate-300 shrink-0 mt-0.5" />
             <div>
@@ -636,7 +723,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                 Namekian Dragon Balls Turned to Stone Permanently!
               </p>
               <p className="text-xs text-slate-300">
-                Excessive Porunga wishes drained the Namekian spheres to lifeless stone. Gather all 7 Earth or Super Dragon Balls and wish &ldquo;Reactivate Namekian Dragon Balls&rdquo; to restore them.
+                Excessive Porunga wishes drained the Namekian spheres to lifeless stone. Gather all 7 Earth, Black Star, or Super Dragon Balls and wish &ldquo;Reactivate Namekian Dragon Balls&rdquo; to restore them.
               </p>
             </div>
           </div>
@@ -644,12 +731,12 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       )}
 
       {/* Visual Eternal Dragon Summoning Stage */}
-      <section className="overflow-hidden rounded-xl border border-slate-800 bg-[#0D1320]">
-        <div className="p-5 border-b border-slate-800 space-y-3">
+      <section className="overflow-hidden rounded-3xl border border-slate-800/90 bg-[#0D1424]">
+        <div className="p-5 sm:p-6 border-b border-slate-800 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
               <Sparkles className="h-4 w-4" />
-              Earth Shenron · Namek Porunga · Super Shenron · Black Star (Inactive)
+              Earth Shenron · Namek Porunga · Super Shenron · Black Star
             </span>
             <span
               className={`font-mono-tabular font-semibold ${
@@ -679,6 +766,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                     : d.type === 'SUPER'
                     ? player.superDragonBallsCollected.length
                     : player.blackStarDragonBallsCollected?.length ?? 0;
+                const isBlackStarBtn = d.type === 'BLACK_STAR';
                 return (
                   <button
                     key={d.type}
@@ -687,17 +775,17 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                       soundEngine.playClick();
                       setSelectedSet(d.type);
                     }}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                       active
-                        ? d.inactive
+                        ? isBlackStarBtn
                           ? 'bg-rose-600 text-white'
                           : 'bg-amber-500 text-slate-950'
-                        : d.inactive
-                        ? 'border border-rose-500/40 bg-rose-950/30 text-rose-300 hover:border-rose-400'
-                        : 'border border-slate-700 bg-[#070B14] text-slate-200 hover:border-amber-400/60'
+                        : isBlackStarBtn && blackStarDoomActive
+                        ? 'border border-rose-500/70 bg-rose-950/40 text-rose-200 hover:border-rose-400'
+                        : 'border border-slate-700 bg-[#080D1A] text-slate-200 hover:border-amber-400/60'
                     }`}
                   >
-                    {d.inactive ? 'Black Star (INACTIVE)' : `${d.shortTitle} (${count}/7)`}
+                    {`${d.shortTitle} (${count}/7)`}
                   </button>
                 );
               })}
@@ -716,8 +804,10 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                 setFailedImages((prev) => ({ ...prev, [currentMeta.type]: true }))
               }
               className={`h-full w-full object-cover object-center transition-all duration-700 ${
-                isInactiveSet
-                  ? 'grayscale sepia hue-rotate-[-30deg] opacity-30'
+                selectedSet === 'BLACK_STAR'
+                  ? canSummon
+                    ? 'hue-rotate-[-115deg] saturate-150 opacity-100 scale-[1.02] brightness-110'
+                    : 'hue-rotate-[-115deg] saturate-150 opacity-45 brightness-75'
                   : isCurrentSetStone
                   ? 'grayscale opacity-35 scale-100'
                   : canSummon
@@ -740,9 +830,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                 {currentMeta.dragonTitle}
                 <span aria-hidden="true"> · </span>
                 <span className="font-mono-tabular">
-                  {isInactiveSet
-                    ? 'INACTIVE / SEALED'
-                    : isCurrentSetStone
+                  {isCurrentSetStone
                     ? selectedSet === 'NAMEK'
                       ? 'Turned to Stone Permanently'
                       : `Dormant Stone (${formatDurationClock(earthStoneSecLeft)})`
@@ -752,14 +840,16 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                 </span>
               </p>
               <p className="text-sm sm:text-base font-medium text-white">
-                {isInactiveSet
-                  ? 'The Black Star Dragon Balls are INACTIVE and cannot be collected or summoned.'
-                  : canSummon
+                {canSummon
                   ? `“${currentMeta.summonQuote}”`
                   : isCurrentSetStone
                   ? selectedSet === 'NAMEK'
-                    ? 'Namekian spheres are permanently petrified — use Earth or Super Dragon Balls to reactivate them.'
+                    ? 'Namekian spheres are permanently petrified — use Earth, Black Star, or Super Dragon Balls to reactivate them.'
                     : 'Earth’s spheres are turned to stone while Shenron rests.'
+                  : selectedSet === 'BLACK_STAR'
+                  ? blackStarDoomActive
+                    ? `1-Year Countdown Active (${formatDurationClock(blackStarDoomSecLeft)})! Recover all 7 before ${blackStarDoomPlanetLabel} explodes.`
+                    : `Fly across the Galaxy or train on outer worlds & Kami’s Lookout to collect all 7 Black Star spheres. Wishing puts ${currentTargetPlanetLabel} on a 1-year doom timer!`
                   : selectedSet === 'SUPER'
                   ? 'Travel across deep space in Galaxy Map to scan and discover Super Dragon Balls.'
                   : selectedSet === 'NAMEK'
@@ -772,7 +862,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       </section>
 
       {/* 7-Ball Tracker + Passive Collection + Overuse Meters */}
-      <section className={`rounded-xl border bg-[#0D1320] p-3.5 sm:p-5 space-y-4 ${currentMeta.borderColor}`}>
+      <section className={`rounded-3xl border bg-[#0D1424] p-4 sm:p-6 space-y-4 ${currentMeta.borderColor}`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
             <h3 className={`font-display text-2xl tracking-wide ${currentMeta.accentText}`}>
@@ -781,9 +871,24 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
             <p className="text-xs text-slate-400">{currentMeta.subtitle}</p>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] px-3.5 py-2 text-xs font-mono-tabular text-slate-300">
-            {isInactiveSet ? (
-              <span className="font-bold text-rose-300">Status: INACTIVE</span>
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2 text-xs font-mono-tabular text-slate-300">
+            {selectedSet === 'BLACK_STAR' ? (
+              blackStarDoomActive ? (
+                <span className="flex items-center gap-1.5 text-rose-300">
+                  <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
+                  {blackStarDoomPlanetLabel} Doom Timer:{' '}
+                  <strong className="text-white">
+                    {formatDurationClock(blackStarDoomSecLeft)}
+                  </strong>
+                </span>
+              ) : (
+                <span>
+                  1-Year Planet Risk:{' '}
+                  <strong className="text-rose-300">{currentTargetPlanetLabel}</strong>{' '}
+                  · Wishes:{' '}
+                  <strong className="text-slate-200">{player.blackStarWishesCount ?? 0}</strong>
+                </span>
+              )
             ) : selectedSet === 'EARTH' ? (
               <span>
                 Negative Energy:{' '}
@@ -819,11 +924,11 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
         {/* 7 Luminous Star Dragon Ball Orbs */}
         <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2 max-w-2xl">
           {[1, 2, 3, 4, 5, 6, 7].map((star) => {
-            const hasBall = !isInactiveSet && collectedBalls.includes(star);
+            const hasBall = collectedBalls.includes(star);
             return (
               <div
                 key={star}
-                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-800/80 bg-[#070B14] p-1.5 sm:p-2.5"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-slate-800/80 bg-[#080D1A] p-2 sm:p-2.5"
               >
                 <div className="scale-90 sm:scale-100">
                   <DragonBallOrb
@@ -836,10 +941,10 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                 </div>
                 <span
                   className={`font-mono-tabular text-[10px] sm:text-[11px] font-bold ${
-                    isInactiveSet
-                      ? 'text-rose-400/70'
-                      : hasBall && !isCurrentSetStone
-                      ? 'text-amber-300'
+                    hasBall && !isCurrentSetStone
+                      ? selectedSet === 'BLACK_STAR'
+                        ? 'text-rose-300'
+                        : 'text-amber-300'
                       : 'text-slate-500'
                   }`}
                 >
@@ -851,10 +956,10 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
         </div>
 
         {/* Discovery Source Guidance */}
-        <div className="rounded-lg border border-slate-800 bg-[#070B14] px-3.5 py-2.5 text-xs text-slate-300">
-          {isInactiveSet ? (
-            <span className="text-rose-300 font-semibold">
-              Inactive Set: The Black Star Dragon Balls cannot be picked up, tracked, or wished upon.
+        <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-3 text-xs text-slate-300">
+          {selectedSet === 'BLACK_STAR' ? (
+            <span>
+              <strong className="text-rose-300">Black Star Recovery Rule:</strong> Gather Black Star Dragon Balls via <strong>Galaxy Space Flights</strong>, planetary training, or <strong>Kami’s Lookout</strong> drills. Once used, you have <strong>1 year (10:00)</strong> to recover all 7 (every Space Flight guarantees 1 ball during the countdown!) or <strong>{blackStarDoomActive ? blackStarDoomPlanetLabel : currentTargetPlanetLabel}</strong> explodes!
             </span>
           ) : selectedSet === 'SUPER' ? (
             <span>
@@ -863,7 +968,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
             </span>
           ) : selectedSet === 'NAMEK' ? (
             <span>
-              <strong className="text-teal-300">Passive Training Discovery:</strong> Namekian Dragon Balls drop while training on <strong>Planet Namek</strong> (Training Stage or Galaxy Map). Overuse ({NAMEK_DB_STONE_LIMIT} wishes) turns them to stone permanently until reactivated by Earth or Super Dragon Balls.
+              <strong className="text-teal-300">Passive Training Discovery:</strong> Namekian Dragon Balls drop while training on <strong>Planet Namek</strong> (Training Stage or Galaxy Map). Overuse ({NAMEK_DB_STONE_LIMIT} wishes) turns them to stone permanently until reactivated by Earth, Black Star, or Super Dragon Balls.
             </span>
           ) : (
             <span>
@@ -873,98 +978,118 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
         </div>
       </section>
 
-      {/* Wishes Grid (Hidden when Black Star INACTIVE set is selected) */}
-      {!isInactiveSet && (
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="space-y-0.5">
-              <h3 className="font-display text-xl tracking-wide text-white">
-                Speak Your Wish to{' '}
-                {selectedSet === 'EARTH'
-                  ? 'Shenron'
-                  : selectedSet === 'NAMEK'
-                  ? 'Porunga'
-                  : 'Super Shenron'}
-              </h3>
-              <p className="text-[11px] text-slate-400">
-                Only Super Dragon Balls grant Godhood. Namekian Dragon Balls can grant Immortality (not Godhood). Earth Dragon Balls cannot grant Immortality or Godhood.
-              </p>
-            </div>
-            <p className="text-xs text-slate-400">
-              {canSummon
-                ? 'All 7 Dragon Balls are shining — choose any wish below!'
-                : isCurrentSetStone
-                ? selectedSet === 'NAMEK'
-                  ? 'Namekian Dragon Balls are permanently stone.'
-                  : `Earth Dragon Balls are stone for ${formatDurationClock(earthStoneSecLeft)}.`
-                : `Collect all 7 ${
-                    selectedSet === 'EARTH'
-                      ? 'Earth'
-                      : selectedSet === 'NAMEK'
-                      ? 'Namekian'
-                      : 'Super'
-                  } Dragon Balls to grant a wish.`}
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            {wishes.map((w) => {
-              const disabled = !canSummon || Boolean(w.disabled);
-              return (
-                <article
-                  key={w.id}
-                  className={`flex flex-col justify-between rounded-xl border p-4 space-y-3 ${
-                    w.highlight
-                      ? 'border-amber-400/70 bg-[#131C2E]'
-                      : 'border-slate-800 bg-[#0D1320]'
-                  }`}
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4
-                        className={`font-display text-xl tracking-wide ${
-                          w.highlight ? 'text-amber-300' : 'text-white'
-                        }`}
-                      >
-                        {w.title}
-                      </h4>
-                      {w.id === 'STRONGER_THAN_ZENO' && (
-                        <Crown className="h-4 w-4 text-amber-400 shrink-0" />
-                      )}
-                      {w.id === 'RESET_POWER_LEVEL' && (
-                        <RotateCcw className="h-4 w-4 text-slate-400 shrink-0" />
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">{w.description}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => handleMakeWish(w)}
-                    className={`w-full rounded-lg px-4 py-2.5 text-xs font-bold transition-colors ${
-                      !disabled
-                        ? w.highlight
-                          ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                          : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-                        : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
-                    }`}
-                  >
-                    {w.disabled && w.disabledReason
-                      ? w.disabledReason
-                      : canSummon
-                      ? `Summon & Grant: ${w.title}`
-                      : 'Requires 7 Dragon Balls'}
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        </section>
+      {/* Rival Fighters Hunt & Visual Control Arena (Earth + Namek + Bulma's Wishes) */}
+      {onAdvanceDragonBallHunt && onTriggerCustomRivalClash && onResolveRivalPlayerFight && (
+        <DragonBallRivalryArena
+          player={player}
+          selectedArenaSet={rivalryArenaSet}
+          onChangeArenaSet={setRivalryArenaSet}
+          rivalry={player.dragonBallRivalry ?? createInitialDragonBallRivalryState()}
+          latestClash={latestRivalClash}
+          onAdvanceHunt={onAdvanceDragonBallHunt}
+          onTriggerCustomClash={onTriggerCustomRivalClash}
+          onResolvePlayerFight={onResolveRivalPlayerFight}
+        />
       )}
 
+      {/* Wishes Grid */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="space-y-0.5">
+            <h3 className="font-display text-xl tracking-wide text-white">
+              Speak Your Wish to{' '}
+              {selectedSet === 'EARTH'
+                ? 'Shenron'
+                : selectedSet === 'NAMEK'
+                ? 'Porunga'
+                : selectedSet === 'BLACK_STAR'
+                ? 'Ultimate Shenron'
+                : 'Super Shenron'}
+            </h3>
+            <p className="text-[11px] text-slate-400">
+              {selectedSet === 'BLACK_STAR'
+                ? `Warning: Wishing with Ultimate Shenron scatters the Black Star Dragon Balls and gives you 1 year (10:00) to recover all 7 before ${currentTargetPlanetLabel} explodes!`
+                : 'Only Super Dragon Balls grant Godhood. Namekian & Black Star Dragon Balls can grant Immortality (not Godhood). Earth Dragon Balls cannot grant Immortality or Godhood.'}
+            </p>
+          </div>
+          <p className="text-xs text-slate-400">
+            {canSummon
+              ? 'All 7 Dragon Balls are shining — choose any wish below!'
+              : isCurrentSetStone
+              ? selectedSet === 'NAMEK'
+                ? 'Namekian Dragon Balls are permanently stone.'
+                : `Earth Dragon Balls are stone for ${formatDurationClock(earthStoneSecLeft)}.`
+              : `Collect all 7 ${
+                  selectedSet === 'EARTH'
+                    ? 'Earth'
+                    : selectedSet === 'NAMEK'
+                    ? 'Namekian'
+                    : selectedSet === 'BLACK_STAR'
+                    ? 'Black Star'
+                    : 'Super'
+                } Dragon Balls to grant a wish.`}
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {wishes.map((w) => {
+            const disabled = !canSummon || Boolean(w.disabled);
+            return (
+              <article
+                key={w.id}
+                className={`flex flex-col justify-between rounded-2xl border p-4 sm:p-5 space-y-3 transition-colors ${
+                  w.highlight
+                    ? 'border-amber-400/70 bg-[#131C2E]'
+                    : 'border-slate-800/90 bg-[#0D1424]'
+                }`}
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4
+                      className={`font-display text-xl tracking-wide ${
+                        w.highlight ? 'text-amber-300' : 'text-white'
+                      }`}
+                    >
+                      {w.title}
+                    </h4>
+                    {w.id === 'STRONGER_THAN_ZENO' && (
+                      <Crown className="h-4 w-4 text-amber-400 shrink-0" />
+                    )}
+                    {w.id === 'RESET_POWER_LEVEL' && (
+                      <RotateCcw className="h-4 w-4 text-slate-400 shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">{w.description}</p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => handleMakeWish(w)}
+                  className={`w-full rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+                    !disabled
+                      ? selectedSet === 'BLACK_STAR'
+                        ? 'bg-rose-600 text-white hover:bg-rose-500 active:scale-[0.98]'
+                        : w.highlight
+                        ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
+                        : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400 active:scale-[0.98]'
+                      : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
+                  }`}
+                >
+                  {w.disabled && w.disabledReason
+                    ? w.disabledReason
+                    : canSummon
+                    ? `Summon & Grant: ${w.title}`
+                    : 'Requires 7 Dragon Balls'}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Other Fighters: Canonical Divine Beings + Immortal / Godhood Ascension */}
-      <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4">
+      <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-xl tracking-wide text-white">
@@ -984,15 +1109,13 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
           {CANONICAL_DIVINE_CHARACTERS.map((char) => (
             <div
               key={char.id}
-              className="rounded-lg border border-amber-500/35 bg-[#070B14] p-3 space-y-1.5"
+              className="rounded-2xl border border-amber-500/35 bg-[#080D1A] p-3.5 space-y-1.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-white">{char.name}</span>
                 <span
-                  className={`rounded px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${
-                    char.status === 'GODHOOD'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                      : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                  className={`font-mono-tabular text-[11px] font-bold whitespace-nowrap ${
+                    char.status === 'GODHOOD' ? 'text-amber-300' : 'text-cyan-300'
                   }`}
                 >
                   {char.status === 'GODHOOD' ? 'God' : 'Immortal'}
@@ -1016,7 +1139,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
               return (
                 <div
                   key={fighter.id}
-                  className="rounded-lg border border-slate-800 bg-[#070B14] p-3 flex flex-col justify-between gap-2.5"
+                  className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3.5 flex flex-col justify-between gap-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -1024,12 +1147,12 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                       <p className="text-[11px] text-slate-400">{fighter.role}</p>
                     </div>
                     <span
-                      className={`rounded px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${
+                      className={`font-mono-tabular text-[11px] font-bold whitespace-nowrap ${
                         status === 'GODHOOD'
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                          ? 'text-amber-300'
                           : status === 'IMMORTAL'
-                          ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'text-teal-300'
+                          : 'text-slate-400'
                       }`}
                     >
                       {status === 'GODHOOD'
@@ -1056,7 +1179,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                           namekReady ? 'NAMEK' : 'SUPER'
                         )
                       }
-                      className="flex-1 rounded-md border border-teal-500/40 bg-teal-500/15 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 hover:bg-teal-500/25 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                      className="flex-1 rounded-xl border border-teal-500/40 bg-teal-500/15 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 hover:bg-teal-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
                     >
                       Grant Immortal ({namekReady ? 'Porunga' : 'Super'})
                     </button>
@@ -1071,7 +1194,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                           'SUPER'
                         )
                       }
-                      className="flex-1 rounded-md border border-amber-500/45 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                      className="flex-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
                     >
                       Grant Godhood (Super)
                     </button>
@@ -1085,13 +1208,13 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
 
       {/* Wish History */}
       {player.wishHistory.length > 0 && (
-        <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-3">
+        <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-3">
           <h3 className="font-display text-xl tracking-wide text-white">Wish Chronicle</h3>
           <div className="space-y-2">
             {player.wishHistory.slice(0, 6).map((entry, idx) => (
               <div
                 key={idx}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070B14] px-3.5 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2.5 text-xs"
               >
                 <div>
                   <span className="font-semibold text-amber-300">{entry.wishTitle}</span>
@@ -1114,7 +1237,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
           aria-labelledby="dragon-refusal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl border border-rose-500/60 bg-[#0D1320] p-5 sm:p-6 shadow-2xl space-y-4">
+          <div className="animate-panel-reveal w-full max-w-md rounded-3xl border border-rose-500/60 bg-[#0D1424] p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 text-rose-300">
                 <AlertTriangle className="h-5 w-5 shrink-0" />
@@ -1129,7 +1252,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                 type="button"
                 aria-label="Close refusal popup"
                 onClick={() => setRefusalPopup(null)}
-                className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white"
+                className="rounded-full border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1148,7 +1271,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                   soundEngine.playClick();
                   setRefusalPopup(null);
                 }}
-                className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
               >
                 Understood
               </button>
@@ -1166,7 +1289,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
           <div
-            className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border bg-[#070B14] shadow-2xl ${activeSummonVisual.meta.borderColor}`}
+            className={`animate-panel-reveal relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border bg-[#080D1A] shadow-2xl ${activeSummonVisual.meta.borderColor}`}
           >
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#050810]">
               {!failedImages[activeSummonVisual.meta.type] ? (
@@ -1185,13 +1308,13 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
               ) : (
                 <DragonFallbackArt meta={activeSummonVisual.meta} />
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B14] via-transparent to-black/30" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080D1A] via-transparent to-black/30" />
 
               <button
                 type="button"
                 aria-label="Close dragon summon"
                 onClick={() => setActiveSummonVisual(null)}
-                className="absolute right-3 top-3 rounded-lg border border-slate-700 bg-slate-950/80 p-2 text-slate-200 hover:bg-slate-800 transition-colors"
+                className="absolute right-3 top-3 rounded-full border border-slate-700 bg-slate-950/80 p-2 text-slate-200 hover:bg-slate-800 transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1236,7 +1359,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                     soundEngine.playClick();
                     setActiveSummonVisual(null);
                   }}
-                  className="rounded-lg bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
+                  className="rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   Continue
                 </button>

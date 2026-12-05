@@ -159,7 +159,7 @@ export const WarriorAppearancePreview: React.FC<WarriorAppearancePreviewProps> =
     raceId === 'android';
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-slate-800 bg-[#070B14] overflow-hidden">
+    <div className="flex flex-col justify-between rounded-3xl border border-slate-800/90 bg-[#0D1424] overflow-hidden">
       <div
         className={`relative flex items-center justify-center bg-gradient-to-b from-slate-900/90 via-[#080E1B] to-[#060911] ${
           compact ? 'h-48 sm:h-56' : 'h-60 sm:h-[290px] lg:h-[330px]'
@@ -585,20 +585,20 @@ export const WarriorAppearancePreview: React.FC<WarriorAppearancePreviewProps> =
           </span>
         </p>
 
-        <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-          <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+        <div className="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+          <div className="rounded-2xl border border-slate-800/90 bg-[#080D1A] px-3.5 py-2.5">
             <p className="text-slate-400">Height</p>
             <p className="font-mono tabular-nums font-semibold text-slate-100">
               {formatHeightDisplay(clampedHeight)}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div className="rounded-2xl border border-slate-800/90 bg-[#080D1A] px-3.5 py-2.5">
             <p className="text-slate-400">Weight</p>
             <p className="font-mono tabular-nums font-semibold text-slate-100">
               {formatWeightDisplay(clampedWeight)}
             </p>
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div className="flex items-center justify-between rounded-2xl border border-slate-800/90 bg-[#080D1A] px-3.5 py-2.5">
             <span className="text-slate-400">Hair</span>
             <span className="flex items-center gap-1.5 font-mono tabular-nums text-slate-200">
               <span
@@ -608,7 +608,7 @@ export const WarriorAppearancePreview: React.FC<WarriorAppearancePreviewProps> =
               {safeHairColor.toUpperCase()}
             </span>
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <div className="flex items-center justify-between rounded-2xl border border-slate-800/90 bg-[#080D1A] px-3.5 py-2.5">
             <span className="text-slate-400">Eyes</span>
             <span className="flex items-center gap-1.5 font-mono tabular-nums text-slate-200">
               <span

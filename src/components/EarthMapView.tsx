@@ -35,7 +35,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0D1320] p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Compass className="h-5 w-5 text-emerald-400" />
@@ -54,7 +54,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
             soundEngine.playClick();
             onOpenShop();
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
         >
           <ShoppingBag className="h-4 w-4" />
           West City Outfitter Shop
@@ -63,14 +63,14 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
 
       {/* Kami's Lookout Featured Sanctuary Card */}
       <div className="grid gap-4 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-5 relative overflow-hidden rounded-xl border border-emerald-500/40 bg-[#0D1320] min-h-[220px] flex flex-col justify-end">
+        <div className="lg:col-span-5 relative overflow-hidden rounded-3xl border border-emerald-500/40 bg-[#0D1424] min-h-[220px] flex flex-col justify-end">
           <img
             src={ASSETS.kamisLookout}
             alt="Kami's Lookout with Dende and Mr. Popo"
             className="absolute inset-0 h-full w-full object-cover opacity-80"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-[#070B14]/45 to-transparent" />
-          <div className="relative z-10 p-4 space-y-2">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080D1A] via-[#080D1A]/45 to-transparent" />
+          <div className="relative z-10 p-5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                 Guardian Sanctuary
@@ -93,7 +93,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
                   onSelectEarthLocation(kamisLookout);
                   onSetTrainingLocation('kamis_lookout');
                 }}
-                className="rounded-lg border border-emerald-400/60 bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30 transition-colors whitespace-nowrap"
+                className="rounded-xl border border-emerald-400/60 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30 transition-all whitespace-nowrap"
               >
                 Visit &amp; Set Stage
               </button>
@@ -103,7 +103,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
                   soundEngine.playTransform();
                   onTrainAtLocation(kamisLookout);
                 }}
-                className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-colors whitespace-nowrap"
+                className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 active:scale-[0.98] transition-all whitespace-nowrap"
               >
                 Train at Lookout
               </button>
@@ -112,14 +112,14 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
         </div>
 
         {/* Selected Landmark Detail Card */}
-        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#0D1320] overflow-hidden flex flex-col justify-between">
-          <div className="relative h-40 sm:h-48 w-full bg-[#070B14] overflow-hidden">
+        <div className="lg:col-span-7 rounded-3xl border border-slate-800/90 bg-[#0D1424] overflow-hidden flex flex-col justify-between">
+          <div className="relative h-40 sm:h-48 w-full bg-[#080D1A] overflow-hidden">
             <img
               src={selectedLocation.imageSrc}
               alt={selectedLocation.name}
               className="h-full w-full object-cover opacity-75"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1320] via-[#0D1320]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1424] via-[#0D1424]/40 to-transparent" />
             <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-end justify-between gap-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
@@ -129,13 +129,13 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
                   {selectedLocation.name}
                 </h3>
               </div>
-              <span className="font-mono-tabular rounded-md border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-xs font-bold text-emerald-300 whitespace-nowrap">
+              <span className="font-mono-tabular text-xs font-bold text-emerald-300 whitespace-nowrap drop-shadow">
                 {selectedLocation.trainingBonusLabel}
               </span>
             </div>
           </div>
 
-          <div className="p-4 sm:p-5 space-y-3">
+          <div className="p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
               <Users className="h-4 w-4 text-sky-400 shrink-0" />
               <span>
@@ -153,7 +153,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
                   soundEngine.playClick();
                   onSetTrainingLocation(selectedLocation.trainingLocationId);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap ${
                   isSelectedStageActive
                     ? 'border border-emerald-500/60 bg-emerald-500/15 text-emerald-200'
                     : 'border border-slate-700 bg-slate-800 text-white hover:border-amber-400'
@@ -169,7 +169,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
                   soundEngine.playTransform();
                   onTrainAtLocation(selectedLocation);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap"
               >
                 <Swords className="h-3.5 w-3.5" />
                 Go &amp; Train Here
@@ -182,7 +182,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
                     soundEngine.playClick();
                     onOpenShop();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-500/15 px-3.5 py-2 text-xs font-bold text-sky-200 hover:bg-sky-500/25 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/50 bg-sky-500/15 px-3.5 py-2 text-xs font-bold text-sky-200 hover:bg-sky-500/25 transition-all whitespace-nowrap"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
                   Open Clothing &amp; Gear Shop
@@ -194,7 +194,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
       </div>
 
       {/* Interactive Dragon Ball Earth Map Canvas */}
-      <div className="rounded-xl border border-slate-800 bg-[#070B14] p-3 sm:p-4 space-y-3">
+      <div className="rounded-3xl border border-slate-800/90 bg-[#080D1A] p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-semibold text-slate-300">
             Interactive Earth Atlas — Select any landmark pin to travel or inspect
@@ -204,7 +204,7 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
           </span>
         </div>
 
-        <div className="relative w-full aspect-[16/9] min-h-[300px] overflow-hidden rounded-xl border border-slate-800 bg-gradient-to-b from-[#07182E] via-[#0B2542] to-[#061427]">
+        <div className="relative w-full aspect-[16/9] min-h-[300px] overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-b from-[#07182E] via-[#0B2542] to-[#061427]">
           {/* Stylized Dragon Ball World Continents & Oceans SVG */}
           <svg
             viewBox="0 0 1000 562"
@@ -299,10 +299,10 @@ export const EarthMapView: React.FC<EarthMapViewProps> = ({
                   soundEngine.playClick();
                   onSelectEarthLocation(loc);
                 }}
-                className={`rounded-lg border px-3 py-2 text-left transition-colors ${
+                className={`rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                   active
                     ? 'border-amber-400 bg-amber-500/15'
-                    : 'border-slate-800 bg-[#0D1320] hover:border-slate-600'
+                    : 'border-slate-800/80 bg-[#0D1424] hover:border-slate-600'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">

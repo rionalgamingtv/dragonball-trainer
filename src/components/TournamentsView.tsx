@@ -1117,8 +1117,8 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Editorial Split Tournament Header */}
-      <section className="grid overflow-hidden rounded-xl border border-slate-800 bg-[#0D1320] md:grid-cols-12">
-        <div className="md:col-span-8 p-5 flex flex-col justify-between gap-4">
+      <section className="grid overflow-hidden rounded-3xl border border-slate-800/90 bg-[#0D1424] md:grid-cols-12">
+        <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300">
               <Trophy className="h-4 w-4" />
@@ -1152,10 +1152,10 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                       setSubTab(t.id);
                       setHeroImgFailed(false);
                     }}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-amber-500 text-slate-950'
-                        : 'border border-slate-700 bg-[#070B14] text-slate-200 hover:border-amber-400/60'
+                        : 'border border-slate-700 bg-[#080D1A] text-slate-200 hover:border-amber-400/60'
                     } disabled:opacity-50`}
                   >
                     {t.label}
@@ -1178,13 +1178,13 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-amber-950/50 via-slate-900 to-slate-950" />
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D1320] via-transparent to-transparent hidden md:block" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D1424] via-transparent to-transparent hidden md:block" />
         </div>
       </section>
 
       {/* Active Bracket Visual Match */}
       {match && activeOpponent && (
-        <section className="rounded-xl border border-amber-500/50 bg-[#0D1320] p-5 space-y-4">
+        <section className="rounded-3xl border border-amber-500/50 bg-[#0D1424] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div>
               <p className="text-xs font-semibold text-amber-300">
@@ -1217,7 +1217,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                     soundEngine.playClick();
                     setWardrobeOpen((open) => !open);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                     wardrobeOpen
                       ? 'border-amber-400 bg-amber-500/20 text-amber-200'
                       : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400/60 hover:text-white'
@@ -1237,7 +1237,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                     soundEngine.playClick();
                     setMatch(null);
                   }}
-                  className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                  className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 >
                   Return to Brackets
                 </button>
@@ -1250,7 +1250,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                     soundEngine.playClick();
                     setMatch(null);
                   }}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap shrink-0"
                 >
                   Forfeit &amp; Exit
                 </button>
@@ -1260,7 +1260,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
 
           {/* Live Animated Visual Tournament Fight Stage */}
           <div
-            className={`relative h-56 sm:h-64 md:h-72 w-full overflow-hidden rounded-xl border border-slate-700 bg-[#060913] ${
+            className={`relative h-56 sm:h-64 md:h-72 w-full overflow-hidden rounded-2xl border border-slate-700 bg-[#060913] ${
               visual.arenaShake ? 'animate-battle-arena-shake' : ''
             }`}
           >
@@ -1674,7 +1674,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
           </div>
 
           {match.finished && match.endedByRetreat && (
-            <div className="rounded-xl border border-amber-400/60 bg-amber-950/30 p-4">
+            <div className="rounded-2xl border border-amber-400/60 bg-amber-950/30 p-4">
               <p className="text-sm font-bold text-amber-200">
                 Divine Victory — {activeOpponent.name} Retreated!
               </p>
@@ -1690,7 +1690,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 type="button"
                 disabled={isAnimatingTurn}
                 onClick={() => executeTournamentTurn('STRIKE')}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50 transition-all"
               >
                 <Swords className="h-3.5 w-3.5" />
                 Martial Strike
@@ -1699,7 +1699,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 type="button"
                 disabled={match.ki < 25 || isAnimatingTurn}
                 onClick={() => executeTournamentTurn('KI_BLAST')}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-45 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-sky-400 active:scale-[0.98] disabled:opacity-45 transition-all"
               >
                 <Flame className="h-3.5 w-3.5" />
                 Ki Blast (25 Ki)
@@ -1708,7 +1708,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 type="button"
                 disabled={isAnimatingTurn}
                 onClick={() => executeTournamentTurn('RING_OUT')}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50 transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-3 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50 transition-all"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Ring-Out Push
@@ -1717,7 +1717,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 type="button"
                 disabled={isAnimatingTurn}
                 onClick={() => executeTournamentTurn('CHARGE')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold disabled:opacity-50 transition-colors ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold disabled:opacity-50 transition-all ${
                   match.enemyIntent === 'CHARGING_ULTIMATE'
                     ? 'border border-emerald-400 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
                     : 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
@@ -1729,7 +1729,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
             </div>
           )}
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] p-3 space-y-1">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3.5 space-y-1">
             {match.log.map((line, i) => (
               <p
                 key={i}
@@ -1744,7 +1744,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
 
       {/* World Martial Arts Tournament Tab */}
       {subTab === 'WORLD' && !match && (
-        <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-5">
+        <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
             <div className="space-y-1">
               <h3 className="font-display text-2xl tracking-wide text-white">
@@ -1761,7 +1761,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
               <button
                 type="button"
                 onClick={() => startTournament('WORLD')}
-                className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
                 <Trophy className="h-4 w-4" />
                 Enter {player.tournamentEdition}th Budokai
@@ -1774,7 +1774,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                     soundEngine.playClick();
                     onAdvanceWorldYears(yearsUntilWorldTournament);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition-all whitespace-nowrap shrink-0"
                 >
                   <CalendarClock className="h-3.5 w-3.5" />
                   Advance {yearsUntilWorldTournament} Year{yearsUntilWorldTournament > 1 ? 's' : ''} to Opening
@@ -1782,7 +1782,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('DOJO')}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+                  className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-all whitespace-nowrap shrink-0"
                 >
                   Train 1 Year / Drill
                 </button>
@@ -1794,7 +1794,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
             {WORLD_TOURNAMENT_FIGHTERS.map((f) => (
               <div
                 key={f.id}
-                className="rounded-lg border border-slate-800 bg-[#070B14] p-3.5 space-y-1"
+                className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-4 space-y-1"
               >
                 <p className={`font-display text-lg ${f.accentText}`}>{f.name}</p>
                 <p className="text-[11px] text-slate-400">{f.title}</p>
@@ -1813,7 +1813,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 {player.tournamentHistory.slice(0, 4).map((h, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070B14] px-3.5 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2.5 text-xs"
                   >
                     <span className="font-semibold text-slate-200">
                       #{h.edition} (Yr {h.year}) · {h.playerPlacement}
@@ -1831,7 +1831,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
 
       {/* Otherworld Tournament Tab (Dead Fighters Only) */}
       {subTab === 'OTHERWORLD' && !match && (
-        <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-5">
+        <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -1849,7 +1849,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
               <button
                 type="button"
                 onClick={() => startTournament('OTHERWORLD')}
-                className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
                 <Trophy className="h-4 w-4" />
                 Enter Otherworld Budokai
@@ -1858,7 +1858,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab('DRAGON_BALLS')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-4 py-2.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/50 bg-rose-500/15 px-4 py-2.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 transition-all whitespace-nowrap shrink-0"
               >
                 <Lock className="h-3.5 w-3.5" />
                 Sealed in HFIL — Gather Dragon Balls to Revive
@@ -1867,7 +1867,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab('OTHERWORLD')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 transition-all whitespace-nowrap shrink-0"
               >
                 <Lock className="h-3.5 w-3.5" />
                 Face King Yemma’s Judgment First
@@ -1876,7 +1876,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateTab('OTHERWORLD')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-4 py-2.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 transition-all whitespace-nowrap shrink-0"
               >
                 <Lock className="h-3.5 w-3.5" />
                 Otherworld Spirits Only — Open Afterlife
@@ -1888,7 +1888,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
             {OTHERWORLD_TOURNAMENT_FIGHTERS.map((f) => (
               <div
                 key={f.id}
-                className="rounded-lg border border-slate-800 bg-[#070B14] p-3.5 space-y-1"
+                className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-4 space-y-1"
               >
                 <p className={`font-display text-lg ${f.accentText}`}>{f.name}</p>
                 <p className="text-[11px] text-slate-400">{f.quadrant}</p>
@@ -1907,7 +1907,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 {player.otherworldHistory.slice(0, 4).map((h, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070B14] px-3.5 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2.5 text-xs"
                   >
                     <span className="font-semibold text-slate-200">
                       Edition #{h.edition} · {h.playerPlacement}
@@ -1925,7 +1925,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
 
       {/* Tournament of Power Tab */}
       {subTab === 'TOP' && !match && (
-        <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-5">
+        <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
             <div className="space-y-1">
               <h3 className="font-display text-2xl tracking-wide text-white">
@@ -1939,7 +1939,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
             <button
               type="button"
               onClick={() => startTournament('TOP')}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <Sparkles className="h-4 w-4" />
               Enter Tournament of Power
@@ -1950,7 +1950,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
             {TOURNAMENT_OF_POWER_ROSTER.map((f) => (
               <div
                 key={f.id}
-                className="rounded-lg border border-slate-800 bg-[#070B14] p-3.5 space-y-1"
+                className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-4 space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[11px] font-semibold text-slate-400">Universe {f.universe}</p>
@@ -1974,7 +1974,7 @@ export const TournamentsView: React.FC<TournamentsViewProps> = ({
                 {player.topHistory.slice(0, 4).map((h, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070B14] px-3.5 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2.5 text-xs"
                   >
                     <span className="font-semibold text-slate-200">
                       ToP #{h.edition} · Universe {h.winningUniverse} Winner · {h.playerPlacement}

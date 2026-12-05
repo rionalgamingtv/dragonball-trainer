@@ -123,10 +123,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         aria-modal="true"
         aria-labelledby="profile-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-700 bg-[#0D1320] shadow-2xl"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-700/80 bg-[#0D1424] shadow-2xl animate-panel-reveal"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-[#0D1320] px-5 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-[#0D1424]/95 backdrop-blur-sm px-5 py-4">
           <div className="flex items-center gap-2.5">
             <User className="h-5 w-5 text-amber-400" />
             <h2 id="profile-modal-title" className="font-display text-xl tracking-wide text-white">

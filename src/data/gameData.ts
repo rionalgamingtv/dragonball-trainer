@@ -1807,7 +1807,8 @@ export const TRAINING_GEAR: GearItem[] = [
 
 export const DEFAULT_PLAYER_BIRTH_YEAR = 732;
 export const AGE_INTERVAL_MS = 10 * 60 * 1000; // 1 year of age per 10 minutes
-export const AFTERLIFE_DURATION_MS = 30 * 60 * 1000; // 30 minutes
+export const AFTERLIFE_DURATION_MS = 5 * 60 * 1000; // 5 minutes
+export const BLACK_STAR_DOOM_DURATION_MS = AGE_INTERVAL_MS; // 1 in-game year (10 minutes) to recover Black Star Dragon Balls
 export const GRAND_PRIEST_EXILE_MS = 7 * 24 * 60 * 60 * 1000; // 1 week (7 days)
 export const ZENO_REMATCH_DELAY_MS = 5 * 60 * 1000; // 5 minutes before Zeno returns for throne rematch
 export const EARTH_DRAGON_BALL_MAX_USES_BEFORE_STONE = 5;
@@ -3219,6 +3220,9 @@ export const INITIAL_PLAYER_PROGRESS: PlayerProgress = {
   wishesGrantedCount: 0,
   porungaWishesCount: 0,
   superShenronWishesCount: 0,
+  blackStarWishesCount: 0,
+  blackStarDoomEndsAt: null,
+  blackStarDoomPlanetId: null,
   wishHistory: [],
   isGrandPriest: false,
   isOmniKing: false,

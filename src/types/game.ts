@@ -654,6 +654,9 @@ export interface PlayerProgress {
   wishesGrantedCount: number;
   porungaWishesCount: number;
   superShenronWishesCount: number;
+  blackStarWishesCount?: number;
+  blackStarDoomEndsAt?: number | null;
+  blackStarDoomPlanetId?: string | null;
   wishHistory: WishHistoryEntry[];
   isGrandPriest: boolean;
   isOmniKing?: boolean;
@@ -695,6 +698,65 @@ export interface PlayerProgress {
   totalGauntletWavesCleared?: number;
   trainingActivityLog?: TrainingActivityEntry[];
   powerHistory: PowerHistoryEntry[];
+  dragonBallRivalry?: DragonBallRivalryState;
+}
+
+export type BulmaWishId = 'DE_AGE' | 'BIGGER_CAKE' | 'FIRMER_BOOBS' | 'GLOW_UP';
+
+export interface DragonBallRivalHunter {
+  id: string;
+  name: string;
+  title: string;
+  spriteBossId: string;
+  dragonSet: 'EARTH' | 'NAMEK';
+  powerLevel: number;
+  auraColor: string;
+  specialAttack: string;
+  heldBalls: number[];
+  wins: number;
+  losses: number;
+  lastAction: string;
+}
+
+export interface BulmaWishEntry {
+  wishId: BulmaWishId;
+  wishTitle: string;
+  quote: string;
+  grantedAt: string;
+}
+
+export interface BulmaVanityState {
+  apparentAge: number;
+  cakeLevel: number;
+  firmChestLevel: number;
+  wishesMade: number;
+  lastWishTitle: string | null;
+  lastWishQuote: string | null;
+  wishLog: BulmaWishEntry[];
+}
+
+export interface DragonBallFightRecord {
+  id: string;
+  dragonSet: 'EARTH' | 'NAMEK';
+  attackerId: string;
+  attackerName: string;
+  defenderId: string;
+  defenderName: string;
+  winnerId: string;
+  winnerName: string;
+  ballsWon: number[];
+  summary: string;
+  timestamp: string;
+}
+
+export interface DragonBallRivalryState {
+  earthHunters: DragonBallRivalHunter[];
+  namekHunters: DragonBallRivalHunter[];
+  earthControllerId: string;
+  namekControllerId: string;
+  bulma: BulmaVanityState;
+  recentFights: DragonBallFightRecord[];
+  lastHuntTickAt: number;
 }
 
 export type RestMethod = 'SLEEP' | 'MEDITATE';

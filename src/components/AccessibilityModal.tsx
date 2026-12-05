@@ -48,7 +48,7 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
       aria-labelledby="a11y-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
     >
-      <div className="w-full max-w-2xl rounded-xl border border-slate-700 bg-[#0D1320] p-4 sm:p-6 shadow-2xl space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-2xl rounded-3xl border border-slate-700/80 bg-[#0D1424] p-5 sm:p-6 shadow-2xl space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto animate-panel-reveal">
         <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-3 sm:pb-4">
           <div>
             <h2 id="a11y-modal-title" className="font-display text-xl sm:text-2xl tracking-wide text-white">

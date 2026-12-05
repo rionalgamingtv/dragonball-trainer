@@ -76,6 +76,7 @@ export interface DrillRewardPayload {
 interface TrainingDojoProps {
   player: PlayerProgress;
   nowMs: number;
+  requestedSection?: { sectionId: string; nonce: number } | null;
   trainingMode: 'MANUAL' | 'AUTO';
   autoTrainingActive: boolean;
   autoTrainingFocus: AutoTrainFocus;
@@ -154,6 +155,7 @@ interface ReflexTarget {
 export const TrainingDojo: React.FC<TrainingDojoProps> = ({
   player,
   nowMs,
+  requestedSection,
   trainingMode,
   autoTrainingActive,
   autoTrainingFocus,
@@ -249,6 +251,9 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
   const [restingMode, setRestingMode] = useState<RestMethod | null>(null);
   const [wardrobeOpen, setWardrobeOpen] = useState(false);
   const [wardrobeEra, setWardrobeEra] = useState<'ALL' | DragonBallOutfitEra>('ALL');
+  const [dojoHub, setDojoHub] = useState<
+    'TRAIN' | 'GEAR' | 'ALLIES' | 'CHAMBER' | 'PROGRESS' | 'ALL'
+  >('TRAIN');
   const restTimerRef = useRef<number | null>(null);
 
   // Drill 1: Strike Timing
@@ -1226,52 +1231,120 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drillRunning, selectedDrill, handlePumpLift, handlePushupClick, handleSitupClick]);
 
-  const scrollToSection = (sectionId: string) => {
-    soundEngine.playClick();
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const resolveHubForSection = useCallback(
+    (sectionId: string): 'TRAIN' | 'GEAR' | 'ALLIES' | 'CHAMBER' | 'PROGRESS' => {
+      if (sectionId === 'dojo-drills' || sectionId === 'dojo-gravity') return 'TRAIN';
+      if (
+        sectionId === 'dojo-gear' ||
+        sectionId === 'dojo-mentors' ||
+        sectionId === 'dojo-fusion' ||
+        sectionId === 'dojo-capsule-tech'
+      ) {
+        return 'GEAR';
+      }
+      if (
+        sectionId === 'dojo-allies' ||
+        sectionId === 'dojo-senzu-potential' ||
+        sectionId === 'dojo-bounties'
+      ) {
+        return 'ALLIES';
+      }
+      if (
+        sectionId === 'dojo-techniques' ||
+        sectionId === 'dojo-time-chamber' ||
+        sectionId === 'dojo-milestones'
+      ) {
+        return 'CHAMBER';
+      }
+      return 'PROGRESS';
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!requestedSection) return;
+    const targetHub = resolveHubForSection(requestedSection.sectionId);
+    if (dojoHub !== 'ALL' && dojoHub !== targetHub) {
+      setDojoHub(targetHub);
+    }
+    const t = window.setTimeout(() => {
+      document
+        .getElementById(requestedSection.sectionId)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [requestedSection, dojoHub, resolveHubForSection]);
+
+  const showTrainHub = dojoHub === 'ALL' || dojoHub === 'TRAIN';
+  const showGearHub = dojoHub === 'ALL' || dojoHub === 'GEAR';
+  const showAlliesHub = dojoHub === 'ALL' || dojoHub === 'ALLIES';
+  const showChamberHub = dojoHub === 'ALL' || dojoHub === 'CHAMBER';
+  const showProgressHub = dojoHub === 'ALL' || dojoHub === 'PROGRESS';
+
+  const readyBountiesCount = (player.activeBounties ?? []).filter(
+    (b) => !b.claimed && b.progress >= b.target
+  ).length;
 
   return (
     <div className="space-y-5">
-      {/* Slim Dojo Section Anchor Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0D1320] px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold text-slate-400 mr-1.5">
-            Dojo Sections
+      {/* Smooth Rounded Dojo Hub Switcher */}
+      <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424]/95 p-3 sm:p-4 space-y-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <span className="font-semibold text-slate-200">Dojo Hubs</span>
+            <span aria-hidden="true">·</span>
+            <span>Switch cleanly without endless scrolling</span>
+          </div>
+          <span className="font-mono-tabular text-[11px] text-slate-400">
+            Drills Completed: <strong className="text-slate-200">{player.totalDrillsCompleted.toLocaleString()}</strong>
           </span>
-          {[
-            { id: 'dojo-drills', label: 'Gravity Drills' },
-            { id: 'dojo-gravity', label: `Gravity (1x–${MAX_GRAVITY_MULTIPLIER}x)` },
-            { id: 'dojo-gear', label: 'Capsule Gear' },
-            { id: 'dojo-mentors', label: 'Mentors' },
-            { id: 'dojo-fusion', label: 'Fusion' },
-            { id: 'dojo-capsule-tech', label: 'Capsule Lab' },
-            { id: 'dojo-bounties', label: 'Bounties' },
-            { id: 'dojo-allies', label: 'Allies' },
-            { id: 'dojo-senzu-potential', label: 'Senzu & Core' },
-            { id: 'dojo-time-chamber', label: 'Time Chamber' },
-            { id: 'dojo-techniques', label: 'Ki Techniques' },
-            { id: 'dojo-milestones', label: 'Milestones' },
-            { id: 'dojo-dashboard', label: 'Power Trends' },
-            { id: 'dojo-activity', label: 'Activity Log' },
-          ].map((anchor) => (
-            <button
-              key={anchor.id}
-              type="button"
-              onClick={() => scrollToSection(anchor.id)}
-              className="rounded-md border border-slate-800 bg-[#070B14] px-2.5 py-1 text-xs font-medium text-slate-300 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              {anchor.label}
-            </button>
-          ))}
         </div>
-        <span className="font-mono-tabular text-[11px] text-slate-400">
-          Drills Completed: <strong className="text-slate-200">{player.totalDrillsCompleted.toLocaleString()}</strong>
-        </span>
+        <div className="flex items-center gap-1.5 sm:flex-wrap overflow-x-auto pb-0.5">
+          {(
+            [
+              { id: 'TRAIN', label: 'Train & Gravity' },
+              { id: 'GEAR', label: 'Gear, Mentors & Fusion' },
+              {
+                id: 'ALLIES',
+                label:
+                  readyBountiesCount > 0
+                    ? `Allies, Senzu & Bounties (${readyBountiesCount})`
+                    : 'Allies, Senzu & Bounties',
+              },
+              { id: 'CHAMBER', label: 'Techniques, Time Chamber & Goals' },
+              { id: 'PROGRESS', label: 'Trends & Activity Log' },
+              { id: 'ALL', label: 'Show All' },
+            ] as Array<{
+              id: 'TRAIN' | 'GEAR' | 'ALLIES' | 'CHAMBER' | 'PROGRESS' | 'ALL';
+              label: string;
+            }>
+          ).map((hub) => {
+            const active = dojoHub === hub.id;
+            return (
+              <button
+                key={hub.id}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setDojoHub(hub.id);
+                }}
+                className={`rounded-2xl border px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-[0_4px_14px_rgba(245,158,11,0.25)]'
+                    : 'border-slate-800/90 bg-[#080D1A] text-slate-300 hover:border-slate-600 hover:bg-slate-800/70 hover:text-white'
+                }`}
+              >
+                {hub.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Drill Selection & Active Chamber (Primary Interactive Cockpit Above the Fold) */}
-      <section id="dojo-drills" className="scroll-mt-24 rounded-xl border border-slate-800 bg-[#0D1320] p-3.5 sm:p-5 space-y-4 sm:space-y-5">
+      {showTrainHub && (
+        <div className="space-y-5 animate-panel-reveal">
+      <section id="dojo-drills" className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-4 sm:p-6 space-y-4 sm:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl tracking-wide text-white">
@@ -1778,7 +1851,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         )}
 
         {/* Manual vs Auto Training Mode Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/80 p-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-2">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -1787,7 +1860,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 soundEngine.playClick();
                 onChangeTrainingMode('MANUAL');
               }}
-              className={`rounded-md px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+              className={`rounded-xl px-4 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
                 trainingMode === 'MANUAL'
                   ? 'bg-amber-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
@@ -1802,7 +1875,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 soundEngine.playClick();
                 onChangeTrainingMode('AUTO');
               }}
-              className={`rounded-md px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+              className={`rounded-xl px-4 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
                 trainingMode === 'AUTO'
                   ? 'bg-emerald-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
@@ -1813,7 +1886,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-md border border-slate-800 bg-[#070B14] p-0.5">
+            <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#080D1A] p-1">
               <span className="text-[11px] font-semibold text-slate-400 px-2">Speed:</span>
               {(
                 [
@@ -2601,10 +2674,8 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         )}
       </section>
 
-      {/* Gravity Rooms & Capsule Corp Gear */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* Gravity Selector */}
-        <section id="dojo-gravity" className="scroll-mt-24 rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4">
+      {/* Gravity Chamber Controls */}
+        <section id="dojo-gravity" className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
           <div>
             <h3 className="font-display text-xl tracking-wide text-white">
               Gravity Training (1x – {MAX_GRAVITY_MULTIPLIER}x)
@@ -2886,9 +2957,14 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
             </div>
           </div>
         </section>
+        </div>
+      )}
 
-        {/* Training Gear & Clothes */}
-        <section id="dojo-gear" className="scroll-mt-24 rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-3">
+      {/* Gear, Mentors & Fusion Hub */}
+      {showGearHub && (
+        <div className="space-y-5 animate-panel-reveal">
+          {/* Training Gear & Clothes */}
+          <section id="dojo-gear" className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="font-display text-xl tracking-wide text-white">Capsule Corp Gear &amp; Clothes</h3>
@@ -2903,14 +2979,14 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 soundEngine.playClick();
                 onBuySenzu();
               }}
-              className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-45 transition-all duration-150 whitespace-nowrap shrink-0"
             >
               <HeartPulse className="h-3.5 w-3.5" />
               Buy Senzu (300 Z)
             </button>
           </div>
 
-          <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+          <div className="grid gap-2.5 sm:grid-cols-2 max-h-[420px] overflow-y-auto pr-1">
             {TRAINING_GEAR.map((gear) => {
               const owned = player.ownedGearIds.includes(gear.id);
               const canAfford = !owned && player.zeni >= gear.costZeni;
@@ -2918,7 +2994,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
               return (
                 <div
                   key={gear.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#070B14] p-3"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-[#080D1A] p-3.5"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-100 truncate">{gear.name}</p>
@@ -2938,7 +3014,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                         soundEngine.playVictory();
                         onBuyGear(gear.id);
                       }}
-                      className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0"
+                      className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0"
                     >
                       Buy ({gear.costZeni.toLocaleString()} Z)
                     </button>
@@ -2948,45 +3024,58 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
             })}
           </div>
         </section>
-      </div>
 
-      <DojoMentorFusionLab
-        player={player}
-        nowMs={nowMs}
-        onUnlockOrSelectMentor={onUnlockOrSelectMentor}
-        onSparWithMentor={onSparWithMentor}
-        onActivateFusion={onActivateFusion}
-        onBuyCapsuleTech={onBuyCapsuleTech}
-      />
+          <DojoMentorFusionLab
+            player={player}
+            nowMs={nowMs}
+            onUnlockOrSelectMentor={onUnlockOrSelectMentor}
+            onSparWithMentor={onSparWithMentor}
+            onActivateFusion={onActivateFusion}
+            onBuyCapsuleTech={onBuyCapsuleTech}
+          />
+        </div>
+      )}
 
-      <DojoEnhancements
-        player={player}
-        nowMs={nowMs}
-        onUnlockOrSelectAlly={onUnlockOrSelectAlly}
-        onPlantOrHarvestSenzu={onPlantOrHarvestSenzu}
-        onUpgradeSenzuGarden={onUpgradeSenzuGarden}
-        onUpgradePotential={onUpgradePotential}
-        onClaimBounty={onClaimBounty}
-        onRefreshBounties={onRefreshBounties}
-      />
+      {showAlliesHub && (
+        <div className="space-y-5 animate-panel-reveal">
+          <DojoEnhancements
+            player={player}
+            nowMs={nowMs}
+            onUnlockOrSelectAlly={onUnlockOrSelectAlly}
+            onPlantOrHarvestSenzu={onPlantOrHarvestSenzu}
+            onUpgradeSenzuGarden={onUpgradeSenzuGarden}
+            onUpgradePotential={onUpgradePotential}
+            onClaimBounty={onClaimBounty}
+            onRefreshBounties={onRefreshBounties}
+          />
+        </div>
+      )}
 
-      <DojoNewFeatures
-        player={player}
-        nowMs={nowMs}
-        chamberYieldPreview={chamberYieldPreview}
-        onLearnTechnique={onLearnTechnique}
-        onUpgradeTechnique={onUpgradeTechnique}
-        onToggleEquipTechnique={onToggleEquipTechnique}
-        onEnterTimeChamber={onEnterTimeChamber}
-        onClaimMilestone={onClaimMilestone}
-      />
+      {showChamberHub && (
+        <div className="space-y-5 animate-panel-reveal">
+          <DojoNewFeatures
+            player={player}
+            nowMs={nowMs}
+            chamberYieldPreview={chamberYieldPreview}
+            onLearnTechnique={onLearnTechnique}
+            onUpgradeTechnique={onUpgradeTechnique}
+            onToggleEquipTechnique={onToggleEquipTechnique}
+            onEnterTimeChamber={onEnterTimeChamber}
+            onClaimMilestone={onClaimMilestone}
+          />
+        </div>
+      )}
 
       {/* Power Growth Trends & Activity Log */}
-      <div id="dojo-dashboard" className="scroll-mt-24">
-        <TrainingDashboard player={player} />
-      </div>
+      {showProgressHub && (
+        <div className="space-y-5 animate-panel-reveal">
+          <div id="dojo-dashboard" className="scroll-mt-24">
+            <TrainingDashboard player={player} />
+          </div>
 
-      <DojoActivityLog entries={(player.trainingActivityLog ?? []).slice(0, MAX_TRAINING_ACTIVITY_LOG)} />
+          <DojoActivityLog entries={(player.trainingActivityLog ?? []).slice(0, MAX_TRAINING_ACTIVITY_LOG)} />
+        </div>
+      )}
     </div>
   );
 };
@@ -3131,7 +3220,7 @@ const DojoActivityLog: React.FC<{ entries: TrainingActivityEntry[] }> = ({ entri
     <section
       id="dojo-activity"
       aria-label="Training Dojo Activity Log"
-      className="scroll-mt-24 rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-3"
+      className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -3149,7 +3238,7 @@ const DojoActivityLog: React.FC<{ entries: TrainingActivityEntry[] }> = ({ entri
       </div>
 
       {entries.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-800 bg-[#070B14] px-4 py-5 text-center">
+        <div className="rounded-2xl border border-dashed border-slate-800 bg-[#080D1A] px-4 py-5 text-center">
           <p className="text-xs text-slate-400">
             No significant training events logged yet. Complete drills, set lifting or speed records, master higher Gravity chambers, unlock transformations, or equip Capsule Corp gear to record milestones.
           </p>
@@ -3162,11 +3251,11 @@ const DojoActivityLog: React.FC<{ entries: TrainingActivityEntry[] }> = ({ entri
             return (
               <li
                 key={entry.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#070B14] px-3.5 py-2.5"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2.5 transition-colors hover:border-slate-700"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${meta.iconBgClass}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${meta.iconBgClass}`}
                   >
                     <CategoryIcon className="h-4 w-4" />
                   </div>

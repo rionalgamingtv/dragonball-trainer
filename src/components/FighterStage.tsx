@@ -464,7 +464,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
   return (
     <aside className="flex flex-col gap-4">
       <div
-        className={`relative overflow-hidden rounded-xl border bg-[#0D1320] ${activeForm.borderGlow} ${
+        className={`relative overflow-hidden rounded-3xl border bg-[#0D1424] shadow-[0_16px_42px_rgba(0,0,0,0.4)] ${activeForm.borderGlow} ${
           isShaking ? 'animate-saiyan-shake' : ''
         }`}
       >
@@ -707,7 +707,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
           );
           const eras: DragonBallOutfitEra[] = ['DB', 'DBZ', 'DBGT', 'DBS'];
           return (
-            <div className="border-t border-slate-800/90 bg-[#090E19] px-3 sm:px-4 py-2 space-y-2">
+            <div className="border-t border-slate-800/80 bg-[#090F1D] px-3.5 sm:px-4 py-2.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="stage-training-location"
@@ -723,7 +723,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                     const nextId = e.target.value as TrainingLocationId;
                     onUpdateChamberClothing(() => ({ activeTrainingLocationId: nextId }));
                   }}
-                  className="flex-1 min-w-0 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-white focus:border-emerald-400 focus:outline-none"
+                  className="flex-1 min-w-0 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white focus:border-emerald-400 focus:outline-none transition-colors"
                 >
                   {TRAINING_STAGE_LOCATIONS.map((loc) => (
                     <option key={loc.id} value={loc.id}>
@@ -755,7 +755,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                       buildOutfitSwitchPatch(prev, opt, 'BOTH')
                     );
                   }}
-                  className="flex-1 min-w-0 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-white focus:border-amber-400 focus:outline-none"
+                  className="flex-1 min-w-0 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white focus:border-amber-400 focus:outline-none transition-colors"
                 >
                   {eras.map((era) => (
                     <optgroup key={era} label={OUTFIT_ERA_LABELS[era]}>
@@ -774,7 +774,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                   <button
                     type="button"
                     onClick={onOpenShop}
-                    className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-500/25 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 rounded-xl border border-amber-500/50 bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-bold text-amber-200 hover:bg-amber-500/25 transition-colors whitespace-nowrap shrink-0"
                   >
                     <ShoppingBag className="h-3 w-3" />
                     Shop
@@ -837,7 +837,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                       </button>
                     </div>
                   </div>
-                  <div className="grid grid-cols-3 gap-1">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {[
                       { key: 'shirt' as const, label: cloth.shirt ? 'Shirt: On' : 'Shirt: Off', active: cloth.shirt },
                       { key: 'armor' as const, label: cloth.armor ? 'Armor: On' : 'Armor: Off', active: cloth.armor },
@@ -850,7 +850,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                         key={item.key}
                         type="button"
                         onClick={() => togglePiece(item.key)}
-                        className={`rounded border px-1.5 py-1 text-[10px] font-semibold transition-colors whitespace-nowrap truncate ${
+                        className={`rounded-xl border px-2 py-1.5 text-[10px] font-semibold transition-all duration-150 whitespace-nowrap truncate ${
                           item.active
                             ? 'border-amber-400/70 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
                             : 'border-slate-800 bg-slate-900/80 text-slate-400 hover:border-slate-600 hover:text-slate-200'
@@ -867,7 +867,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
         })()}
 
         {/* Scouter Readout & Form Quick Switcher */}
-        <div className="border-t border-slate-800/90 bg-[#0D1320] p-3 sm:p-4 space-y-3">
+        <div className="border-t border-slate-800/80 bg-[#0D1424] p-3.5 sm:p-4 space-y-3">
           <div className="border-b border-slate-800/80 pb-2.5 space-y-1">
             <div className="flex items-center justify-between gap-2">
               <p className="font-display text-lg tracking-wide text-white truncate">
@@ -1135,7 +1135,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                           ? `${attempt.successChance}% transformation success chance`
                           : form.name
                       }
-                      className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      className={`flex items-center justify-between rounded-2xl border px-3 py-2 text-left text-xs font-medium transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                         isActive
                           ? 'border-amber-400/80 bg-amber-500/15 text-amber-200'
                           : !attempt.meetsReqs
@@ -1196,7 +1196,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
               </p>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <div className="flex items-center justify-between rounded-md border border-slate-800/80 bg-[#070B14] px-2.5 py-1.5 text-xs">
+              <div className="flex items-center justify-between rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3 py-2 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <Swords className="h-3.5 w-3.5 text-amber-400" />
                   Strength
@@ -1205,7 +1205,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                   {effectiveStats.strength.toLocaleString()}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-md border border-slate-800/80 bg-[#070B14] px-2.5 py-1.5 text-xs">
+              <div className="flex items-center justify-between rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3 py-2 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <Zap className="h-3.5 w-3.5 text-sky-400" />
                   Ki Control
@@ -1214,7 +1214,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                   {effectiveStats.kiControl.toLocaleString()}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-md border border-slate-800/80 bg-[#070B14] px-2.5 py-1.5 text-xs">
+              <div className="flex items-center justify-between rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3 py-2 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <Wind className="h-3.5 w-3.5 text-emerald-400" />
                   Speed
@@ -1223,7 +1223,7 @@ export const FighterStage: React.FC<FighterStageProps> = React.memo(({
                   {effectiveStats.speed.toLocaleString()}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-md border border-slate-800/80 bg-[#070B14] px-2.5 py-1.5 text-xs">
+              <div className="flex items-center justify-between rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3 py-2 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <Shield className="h-3.5 w-3.5 text-rose-400" />
                   Endurance

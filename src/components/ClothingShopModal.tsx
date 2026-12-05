@@ -196,7 +196,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
       aria-labelledby="clothing-shop-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-4"
     >
-      <div className="w-full max-w-4xl rounded-xl border border-slate-700 bg-[#0D1320] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+      <div className="w-full max-w-4xl rounded-3xl border border-slate-700/80 bg-[#0D1424] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-panel-reveal">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 sm:px-6 py-4">
           <div className="flex items-center gap-3">

@@ -33,9 +33,16 @@
     font-size: 18px;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: #070B14;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(245, 158, 11, 0.08), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 88% 15%, rgba(56, 189, 248, 0.05), transparent 60%);
     color: #F1F5F9;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
@@ -48,6 +55,7 @@
 
   html.a11y-high-contrast body {
     background-color: #02050B;
+    background-image: none;
     color: #FFFFFF;
   }
 
@@ -97,6 +105,10 @@ html.a11y-high-contrast .text-slate-500 {
   color: #94A3B8 !important;
 }
 
+html.a11y-reduced-motion html {
+  scroll-behavior: auto !important;
+}
+
 html.a11y-reduced-motion *,
 html.a11y-reduced-motion *::before,
 html.a11y-reduced-motion *::after {
@@ -113,6 +125,30 @@ html.a11y-reduced-motion *::after {
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes panel-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-panel-reveal {
+  animation: panel-reveal 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-panel-reveal {
+    animation: none !important;
+  }
 }
 
 @keyframes saiyan-shake {

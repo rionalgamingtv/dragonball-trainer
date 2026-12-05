@@ -29,8 +29,8 @@ export const TrainingDashboard: React.FC<TrainingDashboardProps> = ({ player }) 
   const growthMultiple = firstEntry.basePower > 0 ? (latestEntry.basePower / firstEntry.basePower).toFixed(1) : '1.0';
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+    <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
         <div>
           <h2 className="flex items-center gap-2 font-display text-xl tracking-wide text-white">
             <TrendingUp className="h-5 w-5 text-amber-400" />
@@ -40,12 +40,12 @@ export const TrainingDashboard: React.FC<TrainingDashboardProps> = ({ player }) 
             Tracking your warrior&apos;s Base and Effective Combat Power over the last 30 in-game years.
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs font-mono-tabular">
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-1.5">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tabular">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3.5 py-2">
             <span className="text-slate-400">Total Growth: </span>
             <span className="font-bold text-emerald-400">{growthMultiple}x</span>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-1.5">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3.5 py-2">
             <span className="text-slate-400">Timeline Span: </span>
             <span className="font-bold text-amber-300">{chartData.length} Years Recorded</span>
           </div>

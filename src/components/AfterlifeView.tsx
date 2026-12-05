@@ -326,7 +326,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Compact Otherworld Status Header */}
-      <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-4 space-y-3">
+      <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-emerald-300">
@@ -376,7 +376,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
               <button
                 type="button"
                 onClick={onFaceKingYemmaJudgment}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
                 <Scale className="h-3.5 w-3.5" />
                 Face King Yemma’s Judgment
@@ -388,7 +388,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('DRAGON_BALLS');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
                 <Compass className="h-3.5 w-3.5" />
                 Hunt Dragon Balls to Revive
@@ -399,7 +399,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   <button
                     type="button"
                     onClick={onLeaveAfterlifeAsDivine}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     Return to Living World
@@ -411,7 +411,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                     soundEngine.playClick();
                     onNavigateTab('TOURNAMENT');
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 >
                   <Trophy className="h-3.5 w-3.5" />
                   Otherworld Tournament
@@ -422,7 +422,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                     soundEngine.playClick();
                     onNavigateTab('DRAGON_BALLS');
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 >
                   Revive via Dragon Balls
                 </button>
@@ -434,7 +434,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   soundEngine.playTransform();
                   onEnterSpiritTrial();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 {isImmortalOrGod ? 'Visit Otherworld Freely' : 'Enter Afterlife Spirit Trial'}
@@ -447,10 +447,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   soundEngine.playClick();
                   setAfterlifeWardrobeOpen((open) => !open);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold active:scale-[0.98] transition-all whitespace-nowrap shrink-0 ${
                   afterlifeWardrobeOpen
                     ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-amber-400/60 hover:text-white'
+                    : 'border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-amber-400/60 hover:text-white'
                 }`}
               >
                 <Shirt className="h-3.5 w-3.5 text-amber-300" />
@@ -491,8 +491,8 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
           };
           const eras: DragonBallOutfitEra[] = ['DB', 'DBZ', 'DBGT', 'DBS'];
           return (
-            <div className="rounded-lg border border-amber-500/35 bg-[#070B14] p-4 grid gap-4 md:grid-cols-12 items-center">
-              <div className="md:col-span-3 flex flex-col items-center justify-center rounded-lg border border-slate-800 bg-[#0B1120] p-2">
+            <div className="animate-panel-reveal rounded-2xl border border-amber-500/35 bg-[#080D1A] p-4 grid gap-4 md:grid-cols-12 items-center">
+              <div className="md:col-span-3 flex flex-col items-center justify-center rounded-2xl border border-slate-800/90 bg-[#0D1424] p-2.5">
                 <div className="h-36 w-40">
                   <AnimatedWarriorSprite
                     player={player}
@@ -507,7 +507,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                 </span>
               </div>
 
-              <div className="md:col-span-9 space-y-2.5">
+              <div className="md:col-span-9 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-amber-200">
                     Afterlife Wardrobe — Add, Remove, or Switch Clothing
@@ -529,7 +529,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                           },
                         }));
                       }}
-                      className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-rose-400/70 hover:text-white transition-colors"
+                      className="rounded-xl border border-slate-700/80 bg-[#0D1424] px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-rose-400/70 hover:text-white active:scale-[0.98] transition-all"
                     >
                       Strip All (Bare Muscle)
                     </button>
@@ -556,7 +556,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                           },
                         }));
                       }}
-                      className="rounded border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/25 transition-colors"
+                      className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/25 active:scale-[0.98] transition-all"
                     >
                       Full Outfit
                     </button>
@@ -576,10 +576,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                       key={piece.key}
                       type="button"
                       onClick={() => toggleAfterlifePiece(piece.key)}
-                      className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                      className={`rounded-xl border px-2.5 py-2 text-[11px] font-semibold active:scale-[0.98] transition-all ${
                         piece.active
                           ? 'border-amber-400/70 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
-                          : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-600 hover:text-white'
+                          : 'border-slate-800 bg-[#0D1424] text-slate-400 hover:border-slate-600 hover:text-white'
                       }`}
                     >
                       {piece.label}
@@ -587,7 +587,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   ))}
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-2 pt-1 border-t border-slate-800/70">
+                <div className="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800/70">
                   <div>
                     <label htmlFor="afterlife-outfit-select" className="block text-[10px] font-semibold text-slate-400 mb-1">
                       Switch DB / DBZ / DBGT / DBS Clothing
@@ -601,7 +601,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                         soundEngine.playClick();
                         onUpdateClothing((prev) => buildOutfitSwitchPatch(prev, opt, 'BOTH'));
                       }}
-                      className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-700/80 bg-[#0D1424] px-3 py-2 text-[11px] text-white focus:border-amber-400 focus:outline-none"
                     >
                       {eras.map((era) => (
                         <optgroup key={era} label={OUTFIT_ERA_LABELS[era]}>
@@ -635,7 +635,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                           },
                         }));
                       }}
-                      className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-700/80 bg-[#0D1424] px-3 py-2 text-[11px] text-white focus:border-amber-400 focus:outline-none"
                     >
                       {SAIYAN_ARMOR_STYLE_OPTIONS.map((arm) => (
                         <option key={arm.id} value={arm.id}>
@@ -652,7 +652,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
 
         {/* Divine / Immortal Immunity Banner */}
         {isImmortalOrGod && (
-          <div className="rounded-lg border border-cyan-500/45 bg-cyan-950/25 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl border border-cyan-500/45 bg-cyan-950/25 p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5 text-xs">
               <p className="font-bold text-cyan-200">
                 {player.hasGodhood ? 'Divine Godhood' : 'Eternal Immortality'} — Immune to King Yemma &amp; HFIL
@@ -666,7 +666,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
 
         {/* King Yemma Judgment Desk (When Pending) */}
         {isPendingYemma && (
-          <div className="rounded-lg border border-amber-500/45 bg-amber-950/25 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl border border-amber-500/45 bg-amber-950/25 p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1 text-xs">
               <p className="font-bold text-amber-200">
                 King Yemma’s Check-In Desk · Soul Record:{' '}
@@ -683,7 +683,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
             <button
               type="button"
               onClick={onFaceKingYemmaJudgment}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <Scale className="h-3.5 w-3.5" />
               Receive Verdict
@@ -693,7 +693,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
 
         {/* HFIL Confinement Panel (When Evil -> HFIL) */}
         {isHfil && (
-          <div className="rounded-lg border border-rose-500/45 bg-rose-950/25 p-3.5 space-y-2.5">
+          <div className="rounded-2xl border border-rose-500/45 bg-rose-950/25 p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5 text-xs">
                 <p className="font-bold text-rose-200 flex items-center gap-1.5">
@@ -710,7 +710,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('DRAGON_BALLS');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
                 <Compass className="h-3.5 w-3.5" />
                 Open Dragon Balls Radar
@@ -746,10 +746,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   onTravelAfterlifeZone('SNAKE_WAY');
                   setSelectedNodeId('snake_way');
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
                   player.afterlifeLocation === 'SNAKE_WAY'
                     ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-amber-400/60'
+                    : 'border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-amber-400/60'
                 }`}
               >
                 <Compass className="h-3.5 w-3.5 text-amber-400" />
@@ -761,10 +761,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   onTravelAfterlifeZone('GRAND_KAI_PALACE');
                   setSelectedNodeId('grand_kai_palace');
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
                   player.afterlifeLocation === 'GRAND_KAI_PALACE'
                     ? 'border-yellow-400 bg-yellow-500/20 text-yellow-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-yellow-400/60'
+                    : 'border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-yellow-400/60'
                 }`}
               >
                 <Crown className="h-3.5 w-3.5 text-yellow-300" />
@@ -776,10 +776,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   onTravelAfterlifeZone('TRAINING_GROUNDS');
                   setSelectedNodeId('otherworld_training_grounds');
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
                   player.afterlifeLocation === 'TRAINING_GROUNDS'
                     ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-emerald-400/60'
+                    : 'border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-emerald-400/60'
                 }`}
               >
                 <Flame className="h-3.5 w-3.5 text-emerald-300" />
@@ -791,10 +791,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   onTravelAfterlifeZone('GRAND_KAI_PALACE', 'grand_kai');
                   setSelectedNodeId('grand_kai_palace');
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
                   owState.activeMasterId === 'grand_kai'
                     ? 'border-emerald-400 bg-emerald-500 text-slate-950'
-                    : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-yellow-400/60'
+                    : 'border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-yellow-400/60'
                 }`}
               >
                 <UserCheck className="h-3.5 w-3.5" />
@@ -818,7 +818,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
 
         {/* Afterlife Auto-Train Control Cockpit (Otherworld Spirits, HFIL, & Living Kai Visitors) */}
         {!isPendingYemma && (
-          <div className="rounded-lg border border-emerald-500/35 bg-[#070B14] p-3.5 space-y-3">
+          <div className="rounded-2xl border border-emerald-500/35 bg-[#080D1A] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
@@ -861,7 +861,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+                <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#0D1424] p-1">
                   <span className="text-[11px] font-semibold text-slate-400 px-1.5">Speed:</span>
                   {(
                     [
@@ -877,7 +877,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                         soundEngine.playClick();
                         onChangeTrainingSpeed(spd.id);
                       }}
-                      className={`rounded px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap ${
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all whitespace-nowrap ${
                         trainingSpeed === spd.id
                           ? spd.id === 'FAST'
                             ? 'bg-rose-500 text-white'
@@ -898,10 +898,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                     onRestRecover('SLEEP');
                   }}
                   title="Sleep to recover 100% Stamina, +1 Endurance & +6% Zenkai Surge"
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
                     isAutoSleeping
                       ? 'border-sky-400 bg-sky-500/20 text-sky-200'
-                      : 'border-slate-700 bg-slate-900 text-sky-300 hover:border-sky-400/60 hover:text-white'
+                      : 'border-slate-700/80 bg-[#0D1424] text-sky-300 hover:border-sky-400/60 hover:text-white'
                   }`}
                 >
                   <Moon className="h-3.5 w-3.5" />
@@ -914,10 +914,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                     onToggleAutoSleepLowStamina();
                   }}
                   title="Automatically sleep whenever stamina drops low"
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
                     autoSleepLowStamina
                       ? 'border-sky-400/60 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25'
-                      : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
+                      : 'border-slate-700/80 bg-[#0D1424] text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   <Moon className="h-3.5 w-3.5" />
@@ -930,7 +930,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                     onRestRecover('MEDITATE');
                   }}
                   title="Meditate to recover 100% Stamina, +2 Ki Control & +6 Form Mastery XP"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-amber-300 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#0D1424] px-3 py-2 text-xs font-semibold text-amber-300 hover:border-amber-400/60 hover:text-white active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   Meditate (Rest)
@@ -941,7 +941,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                     soundEngine.playClick();
                     onToggleAfterlifeAutoTrain();
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap shrink-0 ${
                     (player.isDead
                       ? player.afterlifeTraining?.enabled !== false
                       : player.afterlifeTraining?.enabled === true)
@@ -988,10 +988,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                         soundEngine.playClick();
                         onChangeAfterlifeAutoFocus(item.id);
                       }}
-                      className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                      className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
                         activeFocus
                           ? 'bg-amber-500 text-slate-950'
-                          : 'border border-slate-800 bg-slate-900 text-slate-300 hover:border-amber-400/50 hover:text-white'
+                          : 'border border-slate-800 bg-[#0D1424] text-slate-300 hover:border-amber-400/50 hover:text-white'
                       }`}
                     >
                       {item.label}
@@ -1042,7 +1042,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
       {/* Physical Map of Otherworld + Selected Realm Landmark Panel */}
       <div className="grid gap-5 lg:grid-cols-12 items-start">
         {/* Left 8 cols: Stratified Physical Map of Otherworld */}
-        <section className="lg:col-span-8 rounded-xl border border-slate-800 bg-[#070B14] overflow-hidden">
+        <section className="lg:col-span-8 rounded-3xl border border-slate-800/90 bg-[#080D1A] overflow-hidden">
           <div>
             <div className="relative h-[310px] sm:h-[420px] md:h-[480px] lg:h-[540px] w-full select-none overflow-hidden">
               {/* Subtle Otherworld atmosphere */}
@@ -1230,7 +1230,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
             </div>
           </div>
 
-          <div className="border-t border-slate-800 bg-[#070B14] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <div className="border-t border-slate-800 bg-[#080D1A] px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
             <span>
               Click Check-In Station, Snake Way, HFIL, any Kai Planet, Grand Kai Palace, Training Grounds, or Tournament Grounds.
             </span>
@@ -1241,7 +1241,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
         </section>
 
         {/* Right 4 cols: Selected Otherworld Landmark Inspector */}
-        <aside className="lg:col-span-4 rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4">
+        <aside className="lg:col-span-4 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 space-y-4">
           <div className="border-b border-slate-800 pb-3 space-y-1">
             <p className="text-[11px] font-semibold text-slate-400">
               {selectedNode.coordinatesLabel}
@@ -1260,14 +1260,14 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
             {selectedNode.description}
           </p>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#070B14] p-2.5">
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="rounded-2xl border border-slate-800/90 bg-[#080D1A] p-3">
               <p className="text-slate-400">Drill Yield</p>
               <p className="font-mono-tabular text-sm font-bold text-emerald-300">
                 +{formatPowerNumber(selectedReward.powerGain)} PL
               </p>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#070B14] p-2.5">
+            <div className="rounded-2xl border border-slate-800/90 bg-[#080D1A] p-3">
               <p className="text-slate-400">Mastery &amp; Spirit</p>
               <p className="font-mono-tabular text-sm font-bold text-sky-300">
                 +{selectedReward.masteryGain} XP · +{selectedReward.spiritXpGain} SP
@@ -1286,7 +1286,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
               <button
                 type="button"
                 onClick={onFaceKingYemmaJudgment}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
               >
                 <Scale className="h-3.5 w-3.5" />
                 Receive King Yemma’s Verdict ({soulAlignment === 'EVIL' ? 'Evil → HFIL' : 'Good → Otherworld'})
@@ -1303,12 +1303,12 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   setLastDrillNotice(res.summary);
                 }
               }}
-              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-bold transition-colors ${
+              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold active:scale-[0.98] transition-all ${
                 !canTrainHere
-                  ? 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
+                  ? 'border border-slate-800 bg-[#080D1A] text-slate-500 cursor-not-allowed'
                   : canAffordStamina
                   ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                  : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
+                  : 'border border-slate-800 bg-[#080D1A] text-slate-500 cursor-not-allowed'
               }`}
             >
               <Flame className="h-3.5 w-3.5" />
@@ -1330,13 +1330,13 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   soundEngine.playClick();
                   onSelectAfterlifeAutoNode(selectedNode.id);
                 }}
-                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-4 py-2 text-xs font-bold transition-colors ${
+                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold active:scale-[0.98] transition-all ${
                   tickRates.targetNodeId === selectedNode.id &&
                   (player.isDead
                     ? player.afterlifeTraining?.enabled !== false
                     : player.afterlifeTraining?.enabled === true)
                     ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                    : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-emerald-400/60 hover:text-white'
+                    : 'border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-emerald-400/60 hover:text-white'
                 }`}
               >
                 <Play className="h-3.5 w-3.5 text-emerald-300" />
@@ -1357,7 +1357,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   soundEngine.playClick();
                   onNavigateTab('TOURNAMENT');
                 }}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] transition-all"
               >
                 <Trophy className="h-3.5 w-3.5" />
                 {isHfil ? 'Tournament Sealed While in HFIL' : 'Open Otherworld Tournament'}
@@ -1374,12 +1374,12 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                   soundEngine.playClick();
                   onSelectKaiMaster(selectedNodeKaiMaster.id);
                 }}
-                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-colors ${
+                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold active:scale-[0.98] transition-all ${
                   owState.activeMasterId === selectedNodeKaiMaster.id
                     ? 'bg-emerald-500 text-slate-950 cursor-default'
                     : isHfil || isPendingYemma
-                    ? 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
-                    : 'border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400/60 hover:text-white'
+                    ? 'border border-slate-800 bg-[#080D1A] text-slate-500 cursor-not-allowed'
+                    : 'border border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-amber-400/60 hover:text-white'
                 }`}
               >
                 <UserCheck className="h-3.5 w-3.5" />
@@ -1392,7 +1392,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
             )}
 
             {selectedNodeKaiPlanet && (
-              <div className="rounded-lg border border-slate-800 bg-[#070B14] p-3 space-y-2">
+              <div className="rounded-2xl border border-slate-800/90 bg-[#080D1A] p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-200">
                     Dojo Sanctuary: {selectedNodeKaiPlanet.name}
@@ -1409,10 +1409,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                       soundEngine.playClick();
                       onSelectOrUnlockKaiPlanet(selectedNodeKaiPlanet.id);
                     }}
-                    className={`w-full rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                    className={`w-full rounded-xl px-3 py-2 text-xs font-bold active:scale-[0.98] transition-all ${
                       kaiPlanetActive
                         ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 cursor-default'
-                        : 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                        : 'border border-slate-700/80 bg-[#0D1424] text-slate-200 hover:border-slate-500'
                     }`}
                   >
                     {kaiPlanetActive ? 'Active Dojo Sanctuary' : 'Attune Dojo Sanctuary'}
@@ -1425,7 +1425,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                       soundEngine.playTransform();
                       onSelectOrUnlockKaiPlanet(selectedNodeKaiPlanet.id);
                     }}
-                    className="w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:bg-slate-900 disabled:text-slate-500 disabled:border disabled:border-slate-800 transition-colors"
+                    className="w-full rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:bg-[#0D1424] disabled:text-slate-500 disabled:border disabled:border-slate-800 active:scale-[0.98] transition-all"
                   >
                     {canUnlockKaiPlanet
                       ? `Unlock Sanctuary (${selectedNodeKaiPlanet.costZeni.toLocaleString()} Z)`
@@ -1439,7 +1439,7 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
       </div>
 
       {/* Pick Your Kai Mentor (When You Die) */}
-      <section className="rounded-xl border border-slate-800 bg-[#0D1320] p-5 space-y-4">
+      <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
             <h3 className="font-display text-xl tracking-wide text-white">
@@ -1471,10 +1471,10 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
             return (
               <article
                 key={kai.id}
-                className={`flex flex-col justify-between rounded-xl border p-3.5 space-y-2.5 transition-colors ${
+                className={`flex flex-col justify-between rounded-2xl border p-4 space-y-3 transition-all ${
                   isSelected
                     ? `${kai.borderColor} bg-[#131C2E]`
-                    : 'border-slate-800 bg-[#070B14] hover:border-slate-700'
+                    : 'border-slate-800/90 bg-[#080D1A] hover:border-slate-700'
                 }`}
               >
                 <div className="space-y-1.5">
@@ -1517,12 +1517,12 @@ export const AfterlifeView: React.FC<AfterlifeViewProps> = ({
                     soundEngine.playClick();
                     onSelectKaiMaster(kai.id);
                   }}
-                  className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
+                  className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
                     isSelected
                       ? 'bg-emerald-500 text-slate-950 cursor-default'
                       : isHfil || isPendingYemma
-                      ? 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
-                      : 'border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400/60 hover:text-white'
+                      ? 'border border-slate-800 bg-[#0D1424] text-slate-500 cursor-not-allowed'
+                      : 'border border-slate-700/80 bg-[#0D1424] text-slate-200 hover:border-amber-400/60 hover:text-white'
                   }`}
                 >
                   <UserCheck className="h-3.5 w-3.5" />

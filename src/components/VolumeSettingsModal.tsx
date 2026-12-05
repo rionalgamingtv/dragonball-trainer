@@ -58,7 +58,7 @@ export const VolumeSettingsModal: React.FC<VolumeSettingsModalProps> = ({
         aria-modal="true"
         aria-labelledby="volume-settings-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-xl border border-slate-700 bg-[#0D1320] shadow-2xl"
+        className="w-full max-w-md rounded-3xl border border-slate-700/80 bg-[#0D1424] shadow-2xl animate-panel-reveal"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
