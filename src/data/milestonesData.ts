@@ -96,7 +96,7 @@ export const WARRIOR_MILESTONES: WarriorMilestone[] = [
     rewardBasePL: 10000,
     rewardSenzu: 1,
     evaluate: (player) => {
-      const won = player.defeatedBossIds.includes('vegeta_saiyan');
+      const won = player.defeatedBossIds.includes('vegeta');
       return {
         completed: won,
         progressLabel: won ? 'Vegeta defeated' : 'Undefeated',
@@ -214,11 +214,11 @@ export const WARRIOR_MILESTONES: WarriorMilestone[] = [
         'destroyer_base',
       ]);
       const mastered = Object.entries(player.formMastery).some(
-        ([formId, xp]) => !baseIds.has(formId) && getMasteryLevel(xp) >= 100
+        ([formId, xp]) => !baseIds.has(formId) && getMasteryLevel(xp) >= 5
       );
       return {
         completed: mastered,
-        progressLabel: mastered ? 'Form mastered' : 'Train a form to 100%',
+        progressLabel: mastered ? 'Form mastered (Rank 5)' : 'Train a form to Rank 5',
         progressPct: mastered ? 100 : 0,
       };
     },

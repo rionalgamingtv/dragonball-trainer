@@ -559,24 +559,45 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
 
   const chamberCloth = getEffectiveChamberClothing(player);
   const customCloth = clothingOverride ?? (inGravityChamber ? chamberCloth : null);
-  const showShirt = customCloth ? customCloth.shirt : !isGravityPhysique;
-  const showArmor = customCloth
+
+  const isFriezaForm1 = raceId === 'frieza' && form.id === 'fr_first';
+  const isFriezaPastForm1 = raceId === 'frieza' && form.id !== 'fr_first';
+
+  const showShirt = isFriezaPastForm1
+    ? false
+    : isFriezaForm1
+    ? false
+    : customCloth
+    ? customCloth.shirt
+    : !isGravityPhysique;
+  const showArmor = isFriezaPastForm1
+    ? false
+    : isFriezaForm1
+    ? true
+    : customCloth
     ? customCloth.armor && !profile.ssj4Fur
     : Boolean(saiyanArmorStyle && saiyanArmorStyle !== 'none' && !profile.ssj4Fur);
-  const effectiveArmorStyle =
-    showArmor && (!saiyanArmorStyle || saiyanArmorStyle === 'none')
-      ? 'armor_classic'
-      : saiyanArmorStyle;
-  const showShorts = customCloth ? customCloth.shortsMode : false;
-  const showWristbands = customCloth
+  const effectiveArmorStyle = isFriezaForm1
+    ? 'armor_classic'
+    : showArmor && (!saiyanArmorStyle || saiyanArmorStyle === 'none')
+    ? 'armor_classic'
+    : saiyanArmorStyle;
+  const showShorts = isFriezaPastForm1 || isFriezaForm1 ? false : customCloth ? customCloth.shortsMode : false;
+  const showWristbands = isFriezaPastForm1 || isFriezaForm1
+    ? false
+    : customCloth
     ? customCloth.wristbands
     : Boolean(wristbandStyle && wristbandStyle !== 'none');
-  const showBoots = customCloth
+  const showBoots = isFriezaPastForm1 || isFriezaForm1
+    ? false
+    : customCloth
     ? customCloth.boots
     : Boolean(bootStyle && bootStyle !== 'none');
   const effectiveBootStyle =
     showBoots && (!bootStyle || bootStyle === 'none') ? 'martial_boots' : bootStyle;
-  const showScouter = customCloth
+  const showScouter = isFriezaPastForm1
+    ? false
+    : customCloth
     ? customCloth.scouter
     : Boolean(scouterStyle && scouterStyle !== 'none');
   const hasMajinVest = Boolean(profile.majinVest && profile.majinVest !== 'NONE');
@@ -656,21 +677,41 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
           </g>
         )}
         {profile.hairVariant === 'SSJ4_WILD' && (
-          <path
-            d="M -28 -8 L -48 24 L -34 34 L -42 70 L 42 70 L 34 34 L 48 24 L 28 -8 Z"
-            fill={profile.hairColor}
-            stroke={ink}
-            strokeWidth="2.1"
-            strokeLinejoin="round"
-          />
+          <g>
+            <path
+              d="M -28 -8 L -48 24 L -34 34 L -42 70 L 42 70 L 34 34 L 48 24 L 28 -8 Z"
+              fill={profile.hairColor}
+              stroke={ink}
+              strokeWidth="2.1"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M -34 26 L -38 62 M 34 26 L 38 62 M -20 34 L -24 64 M 20 34 L 24 64"
+              fill="none"
+              stroke={profile.hairHighlight}
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              opacity="0.6"
+            />
+          </g>
         )}
         {isHumanoidHairRace && gender === 'FEMALE' && profile.hairVariant !== 'SSJ3_LONG' && (
-          <path
-            d="M -24 -4 C -36 22, -38 56, -24 72 L 24 72 C 38 56, 36 22, 24 -4 Z"
-            fill={profile.hairColor}
-            stroke={ink}
-            strokeWidth="1.8"
-          />
+          <g>
+            <path
+              d="M -24 -4 C -36 22, -38 56, -24 72 L 24 72 C 38 56, 36 22, 24 -4 Z"
+              fill={profile.hairColor}
+              stroke={ink}
+              strokeWidth="1.8"
+            />
+            <path
+              d="M -28 24 Q -24 48 -18 64 M 28 24 Q 24 48 18 64"
+              fill="none"
+              stroke={profile.hairHighlight}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              opacity="0.52"
+            />
+          </g>
         )}
       </g>
     );
@@ -692,136 +733,287 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
       <path
         d={
           isGravityPhysique
+            ? 'M -9 16 L -12 36 L 8 36 L 5 18 Z'
+            : 'M -7 17 L -9 35 L 6 35 L 4 19 Z'
+        }
+        fill={skinPalette.skin}
+        opacity="0.35"
+      />
+      <path
+        d={
+          isGravityPhysique
             ? 'M -10 18 L -3 34 M 10 18 L 3 34 M 0 23 L 0 34 M -15 29 Q -19 33 -22 36 M 15 29 Q 19 33 22 36'
-            : 'M -6 22 L -2 31 M 6 22 L 2 31'
+            : 'M -8 19 L -2 33 M 8 19 L 2 33 M 0 25 L 0 34'
         }
         stroke={muscleStroke}
-        strokeWidth={isGravityPhysique ? '1.5' : '1.2'}
-        opacity={isGravityPhysique ? '0.72' : '0.55'}
+        strokeWidth={isGravityPhysique ? '1.5' : '1.25'}
+        opacity={isGravityPhysique ? '0.74' : '0.58'}
         strokeLinecap="round"
       />
 
-      {/* Ears */}
+      {/* Sculpted Ears with Inner Helix/Concha Ridges */}
       {raceId === 'god_of_destruction' ? (
         <>
-          <polygon points="-16,2 -32,-38 -6,-10" fill={skinPalette.skin} stroke={ink} strokeWidth="1.8" />
-          <polygon points="16,2 32,-38 6,-10" fill={skinPalette.skin} stroke={ink} strokeWidth="1.8" />
+          <polygon points="-16,2 -32,-38 -6,-10" fill={skinPalette.skin} stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+          <polygon points="-17,-2 -27,-28 -10,-10" fill={skinPalette.shade} opacity="0.65" />
+          <polygon points="16,2 32,-38 6,-10" fill={skinPalette.skin} stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+          <polygon points="17,-2 27,-28 10,-10" fill={skinPalette.shade} opacity="0.65" />
+          {/* Destroyer Gold Ear Ring */}
+          <circle cx="-20" cy="4" r="2.6" fill="#FACC15" stroke={ink} strokeWidth="1" />
+        </>
+      ) : raceId === 'namekian' ? (
+        <>
+          <path d="M -17 -3 L -30 -14 L -24 5 L -16 12 Z" fill={skinPalette.skin} stroke={ink} strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M -18 0 L -25 -8 L -21 4" fill="none" stroke={ink} strokeWidth="1.1" opacity="0.6" strokeLinecap="round" />
+          <path d="M 17 -3 L 30 -14 L 24 5 L 16 12 Z" fill={skinPalette.skin} stroke={ink} strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M 18 0 L 25 -8 L 21 4" fill="none" stroke={ink} strokeWidth="1.1" opacity="0.6" strokeLinecap="round" />
         </>
       ) : (
         <>
-          <path d="M -18 -2 C -25 -4, -25 12, -16 14 Z" fill={skinPalette.shade} stroke={ink} strokeWidth="1.6" />
-          <path d="M 18 -2 C 25 -4, 25 12, 16 14 Z" fill={skinPalette.shade} stroke={ink} strokeWidth="1.6" />
+          <path d="M -18 -2 C -26 -4, -25 13, -16 14 Z" fill={skinPalette.shade} stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M -18 1 C -22 1, -22 9, -17 10" fill="none" stroke={ink} strokeWidth="1" opacity="0.65" strokeLinecap="round" />
+          <path d="M 18 -2 C 26 -4, 25 13, 16 14 Z" fill={skinPalette.shade} stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M 18 1 C 22 1, 22 9, 17 10" fill="none" stroke={ink} strokeWidth="1" opacity="0.65" strokeLinecap="round" />
         </>
       )}
 
-      {/* Namekian Antennae */}
+      {/* Namekian Antennae with Segmented Base */}
       {raceId === 'namekian' && (
         <>
-          <path d="M -11 -16 Q -18 -34 -30 -28" fill="none" stroke={skinPalette.shade} strokeWidth="4.2" strokeLinecap="round" />
-          <path d="M 11 -16 Q 18 -34 30 -28" fill="none" stroke={skinPalette.shade} strokeWidth="4.2" strokeLinecap="round" />
+          <path d="M -11 -16 Q -18 -34 -30 -28" fill="none" stroke={skinPalette.shade} strokeWidth="4.4" strokeLinecap="round" />
+          <path d="M -11 -16 Q -17 -31 -27 -27" fill="none" stroke={skinPalette.skin} strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
+          <path d="M 11 -16 Q 18 -34 30 -28" fill="none" stroke={skinPalette.shade} strokeWidth="4.4" strokeLinecap="round" />
+          <path d="M 11 -16 Q 17 -31 27 -27" fill="none" stroke={skinPalette.skin} strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
         </>
       )}
 
-      {/* Frieza Horns */}
+      {/* Frieza Horns with Specular Edge */}
       {profile.horns === 'SMALL' && (
         <>
-          <path d="M -16 -10 L -38 -26 L -12 -18 Z" fill="#1E293B" stroke={ink} strokeWidth="1.6" />
-          <path d="M 16 -10 L 38 -26 L 12 -18 Z" fill="#1E293B" stroke={ink} strokeWidth="1.6" />
+          <path d="M -16 -10 L -38 -26 L -12 -18 Z" fill="#1E293B" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M -18 -13 L -34 -24" stroke="#64748B" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M 16 -10 L 38 -26 L 12 -18 Z" fill="#1E293B" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M 18 -13 L 34 -24" stroke="#64748B" strokeWidth="1.2" strokeLinecap="round" />
         </>
       )}
       {profile.horns === 'LARGE' && (
         <>
-          <path d="M -16 -10 C -36 -18, -42 -40, -28 -50 C -30 -34, -20 -24, -10 -18 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" />
-          <path d="M 16 -10 C 36 -18, 42 -40, 28 -50 C 30 -34, 20 -24, 10 -18 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" />
+          <path d="M -16 -10 C -36 -18, -42 -40, -28 -50 C -30 -34, -20 -24, -10 -18 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M -20 -16 C -32 -24, -35 -36, -28 -44" fill="none" stroke="#64748B" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M 16 -10 C 36 -18, 42 -40, 28 -50 C 30 -34, 20 -24, 10 -18 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M 20 -16 C 32 -24, 35 -36, 28 -44" fill="none" stroke="#64748B" strokeWidth="1.3" strokeLinecap="round" />
         </>
       )}
 
       {profile.elongatedSkull && (
-        <path d="M -20 -10 C -24 -44, 24 -44, 20 -10 Z" fill={skinPalette.skin} stroke={ink} strokeWidth="1.8" />
+        <path d="M -20 -10 C -24 -44, 24 -44, 20 -10 Z" fill={`url(#skin-grad-${uid})`} stroke={ink} strokeWidth="1.8" />
       )}
 
-      {/* Angular Anime Jaw & Face */}
+      {/* Angular Anime Jaw & Face with Directional Lighting */}
       <path
         d={
           gender === 'FEMALE'
             ? 'M -17 -14 C -17 -26, 17 -26, 17 -14 L 16 6 L 7 20 L 0 23 L -7 20 L -16 6 Z'
+            : player.faceStyleId === 'vegeta_royal'
+            ? 'M -18 -14 C -18 -28, 18 -28, 18 -14 L 17 6 L 7 21 L 0 26 L -7 21 L -17 6 Z'
+            : player.faceStyleId === 'broly_berserker'
+            ? 'M -20 -14 C -20 -28, 20 -28, 20 -14 L 19 8 L 9 22 L 0 25 L -9 22 L -19 8 Z'
             : 'M -19 -14 C -19 -28, 19 -28, 19 -14 L 18 7 L 8 21 L 0 24 L -8 21 L -18 7 Z'
         }
-        fill={skinPalette.skin}
+        fill={`url(#skin-grad-${uid})`}
         stroke={ink}
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      {/* Jaw shadow */}
-      <path d="M -17 6 L -7 20 L 0 23 L 7 20 L 17 6 L 13 13 L 0 19 L -13 13 Z" fill={skinPalette.shade} opacity="0.55" />
+      {/* Sculpted Jawline, Cheekbone & Chin Cel-Shadow */}
+      <path d="M -17 6 L -7 20 L 0 23 L 7 20 L 17 6 L 13 13 L 0 19 L -13 13 Z" fill={skinPalette.shade} opacity="0.6" />
+      <path d="M 10 -6 L 17 -4 L 16 9 L 9 16 L 12 4 Z" fill={skinPalette.shade} opacity="0.32" />
+      <path d="M -3 19 Q 0 21 3 19" fill="none" stroke={muscleStroke} strokeWidth="1.1" opacity="0.5" strokeLinecap="round" />
+
+      {/* Bio-Android Facial Plate Markings & Frieza Cheek Contours */}
+      {raceId === 'android' && profile.wings && (
+        <g>
+          <path d="M -14 2 L -11 16 M 14 2 L 11 16" fill="none" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M -12 -10 L -15 -4 M 12 -10 L 15 -4" fill="none" stroke="#15803D" strokeWidth="1.3" opacity="0.7" />
+        </g>
+      )}
+      {raceId === 'frieza' && (
+        <path d="M -13 2 L -10 15 M 13 2 L 10 15" fill="none" stroke={skinPalette.shade} strokeWidth="1.4" opacity="0.85" strokeLinecap="round" />
+      )}
+      {player.faceStyleId === 'broly_berserker' && (
+        <path d="M -13 9 L -7 14" stroke="#B91C1C" strokeWidth="1.4" strokeLinecap="round" opacity="0.75" />
+      )}
 
       {/* Top Hair / Crown */}
       {raceId === 'frieza' ? (
-        <ellipse cx="0" cy="-14" rx="14" ry="8" fill={profile.hairColor} stroke={ink} strokeWidth="1.6" />
+        <g>
+          <ellipse cx="0" cy="-14" rx="14" ry="8" fill={`url(#bio-gem-${uid})`} stroke={ink} strokeWidth="1.6" />
+          <path d="M -7 -16 Q 0 -19 7 -16" fill="none" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.65" strokeLinecap="round" />
+        </g>
       ) : raceId === 'majin' ? (
-        <path
-          d={
-            profile.longTentacle
-              ? 'M -5 -22 C -8 -54, 26 -50, 32 -28 C 20 -32, 10 -28, 6 -20 Z'
-              : 'M -5 -22 Q 2 -44 16 -38 Q 10 -26 6 -20 Z'
-          }
-          fill={skinPalette.skin}
-          stroke={ink}
-          strokeWidth="1.8"
-        />
+        <g>
+          <path
+            d={
+              profile.longTentacle
+                ? 'M -5 -22 C -8 -54, 26 -50, 32 -28 C 20 -32, 10 -28, 6 -20 Z'
+                : 'M -5 -22 Q 2 -44 16 -38 Q 10 -26 6 -20 Z'
+            }
+            fill={skinPalette.skin}
+            stroke={ink}
+            strokeWidth="1.8"
+          />
+          <path d="M -1 -25 Q 4 -37 12 -35" fill="none" stroke="#FFFFFF" strokeWidth="1.3" opacity="0.45" strokeLinecap="round" />
+        </g>
       ) : raceId === 'android' && profile.wings ? (
         <>
-          <path d="M -20 -10 L -26 -42 L -8 -22 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" />
-          <path d="M 20 -10 L 26 -42 L 8 -22 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" />
+          <path d="M -20 -10 L -26 -42 L -8 -22 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M 20 -10 L 26 -42 L 8 -22 Z" fill="#0F172A" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M -10 -22 L 0 -30 L 10 -22 L 5 -14 L -5 -14 Z" fill="#0F172A" stroke={ink} strokeWidth="1.4" />
+          <polygon points="0,-24 4,-19 0,-15 -4,-19" fill="#38BDF8" stroke={ink} strokeWidth="0.9" />
         </>
       ) : isHumanoidHairRace ? (
         <g>
-          {/* Classic Multi-Spike Goku/Vegeta Silhouette */}
-          <path
-            d={
-              profile.hairVariant === 'BEAST_TALL'
-                ? 'M -20 -6 L -42 -26 L -22 -24 L -38 -56 L -12 -38 L 0 -76 L 14 -38 L 40 -54 L 24 -22 L 44 -26 L 20 -6 C 12 -18, -12 -18, -20 -6 Z'
-                : profile.hairVariant === 'SSJ3_LONG'
-                ? 'M -22 -8 L -48 -24 L -26 -24 L -40 -54 L -14 -36 L -2 -68 L 12 -36 L 38 -56 L 26 -24 L 50 -24 L 22 -8 C 14 -20, -14 -20, -22 -8 Z'
-                : profile.hairVariant === 'SPIKY' || profile.hairVariant === 'SSJ2'
-                ? 'M -20 -6 L -44 -20 L -22 -22 L -36 -48 L -12 -32 L -4 -62 L 10 -34 L 34 -52 L 22 -22 L 46 -22 L 20 -6 C 12 -18, -12 -18, -20 -6 Z'
-                : 'M -20 -6 L -44 -10 L -24 -18 L -42 -36 L -16 -28 L -10 -54 L 4 -34 L 28 -58 L 22 -26 L 46 -28 L 24 -10 L 38 -2 L 18 -6 C 10 -18, -10 -18, -18 -6 Z'
-            }
-            fill={profile.hairColor}
-            stroke={ink}
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          {/* Anime Hair Highlight Streaks */}
-          <path
-            d="M -14 -28 L -4 -48 L 2 -28 M 10 -30 L 24 -46 L 18 -24"
-            fill="none"
-            stroke={profile.hairHighlight}
-            strokeWidth="2"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-          {/* Front Bangs */}
-          <path
-            d={
-              profile.hairVariant === 'SSJ3_LONG'
-                ? 'M -10 -18 L -14 -7 L -5 -12 L 0 5 L 6 -12 L 14 -7 L 10 -18 Z'
-                : profile.hairVariant === 'SSJ2' || profile.hairVariant === 'BEAST_TALL'
-                ? 'M -12 -16 L -14 2 L -4 -10 L 0 4 L 6 -10 L 14 2 L 12 -16 Z'
-                : 'M -13 -16 L -16 -2 L -7 -10 L -1 -1 L 5 -11 L 14 -2 L 12 -16 Z'
-            }
-            fill={profile.hairColor}
-            stroke={ink}
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
+          {profile.hairVariant === 'NORMAL' && player.hairStyleId === 'bald' ? (
+            /* Bald (Clean Shaven Cranium) */
+            <g>
+              <path d="M -17 -10 C -19 -28, 19 -28, 17 -10 Z" fill={`url(#skin-grad-${uid})`} stroke={ink} strokeWidth="2" />
+              <path d="M -8 -21 Q 0 -26 8 -21" fill="none" stroke="#FFFFFF" strokeWidth="1.6" opacity="0.65" strokeLinecap="round" />
+              <circle cx="5" cy="-22" r="1.2" fill="#FFFFFF" opacity="0.8" />
+            </g>
+          ) : profile.hairVariant === 'NORMAL' && player.hairStyleId === 'vegeta_widow' ? (
+            /* Vegeta Widow's Peak Upward Flame */
+            <g>
+              <path
+                d="M -18 -6 L -36 -18 L -24 -24 L -30 -58 L -10 -40 L 0 -68 L 10 -40 L 30 -58 L 24 -24 L 36 -18 L 18 -6 C 10 -14, -10 -14, -18 -6 Z"
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path d="M 0 -66 L 9 -39 L 27 -55 L 22 -24 L 34 -18 L 18 -7 L 12 -14 L 0 -16 Z" fill="#020617" opacity="0.2" />
+              <path d="M -6 -32 L 0 -58 L 6 -32 M -18 -26 L -24 -48 M 18 -26 L 24 -48" fill="none" stroke={profile.hairHighlight} strokeWidth="1.8" strokeLinecap="round" opacity="0.75" />
+              <path d="M -12 -16 L -4 -4 L 0 1 L 4 -4 L 12 -16 Z" fill={profile.hairColor} stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+            </g>
+          ) : profile.hairVariant === 'NORMAL' && player.hairStyleId === 'gohan_teen' ? (
+            /* Teen Gohan Spikes */
+            <g>
+              <path
+                d="M -19 -6 L -38 -16 L -20 -22 L -32 -46 L -10 -30 L 4 -64 L 14 -32 L 36 -46 L 22 -20 L 42 -16 L 19 -6 C 10 -16, -10 -16, -19 -6 Z"
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path d="M 4 -62 L 13 -31 L 34 -44 L 20 -20 L 39 -16 L 18 -7 L 2 -16 Z" fill="#020617" opacity="0.2" />
+              <path d="M -8 -26 L 2 -52 L 8 -26 M -20 -24 L -28 -40" fill="none" stroke={profile.hairHighlight} strokeWidth="2" strokeLinecap="round" opacity="0.75" />
+              <path d="M -12 -16 L -16 -2 L -8 -8 L -1 7 L 4 -8 L 14 -2 L 11 -16 Z" fill={profile.hairColor} stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+            </g>
+          ) : profile.hairVariant === 'NORMAL' && player.hairStyleId === 'broly_wild' ? (
+            /* Broly Berserker Wild Mane */
+            <g>
+              <path
+                d="M -22 -6 L -48 -14 L -26 -20 L -46 -42 L -18 -32 L -8 -66 L 8 -36 L 38 -64 L 28 -28 L 50 -36 L 28 -14 L 46 -2 L 22 -6 C 12 -18, -12 -18, -22 -6 Z"
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="2.1"
+                strokeLinejoin="round"
+              />
+              <path d="M 8 -36 L 36 -61 L 26 -28 L 46 -34 L 26 -14 L 42 -4 L 21 -7 L 6 -18 Z" fill="#020617" opacity="0.2" />
+              <path d="M -16 -30 L -6 -56 M 12 -30 L 28 -52" fill="none" stroke={profile.hairHighlight} strokeWidth="2" strokeLinecap="round" opacity="0.75" />
+              <path d="M -14 -16 L -18 2 L -8 -8 L 0 3 L 8 -8 L 18 2 L 14 -16 Z" fill={profile.hairColor} stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+            </g>
+          ) : profile.hairVariant === 'NORMAL' && player.hairStyleId === 'trunks_curtain' ? (
+            /* Future Trunks Parted Curtains */
+            <g>
+              <path
+                d="M -19 -6 L -30 -12 L -20 -28 L -6 -40 L 6 -40 L 20 -28 L 30 -12 L 19 -6 C 12 -18, -12 -18, -19 -6 Z"
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <path d="M -10 -24 Q 0 -34 10 -24" fill="none" stroke={profile.hairHighlight} strokeWidth="1.8" strokeLinecap="round" opacity="0.75" />
+              <path d="M -14 -14 L -18 4 L -6 -2 L -2 -14 Z M 14 -14 L 18 4 L 6 -2 L 2 -14 Z" fill={profile.hairColor} stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+            </g>
+          ) : profile.hairVariant === 'NORMAL' && player.hairStyleId === 'slick_back' ? (
+            /* Slicked Back Fighter */
+            <g>
+              <path
+                d="M -18 -6 L -24 -16 L -16 -28 L -8 -40 L 0 -42 L 8 -40 L 16 -28 L 24 -16 L 18 -6 C 10 -16, -10 -16, -18 -6 Z"
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <path d="M -10 -22 L 0 -36 L 10 -22 M -4 -18 L 0 -30 L 4 -18" fill="none" stroke={profile.hairHighlight} strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+              <path d="M -12 -16 L -8 -4 L 0 -7 L 8 -4 L 12 -16 Z" fill={profile.hairColor} stroke={ink} strokeWidth="1.5" />
+            </g>
+          ) : profile.hairVariant === 'NORMAL' && player.hairStyleId === 'short_spiky' ? (
+            /* Short Athletic Spikes */
+            <g>
+              <path
+                d="M -18 -6 L -30 -12 L -18 -18 L -26 -30 L -10 -24 L 0 -36 L 10 -24 L 26 -30 L 18 -18 L 30 -12 L 18 -6 C 10 -16, -10 -16, -18 -6 Z"
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <path d="M -8 -20 L 0 -30 L 8 -20" fill="none" stroke={profile.hairHighlight} strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+              <path d="M -12 -16 L -14 -2 L -6 -8 L 0 0 L 6 -8 L 14 -2 L 12 -16 Z" fill={profile.hairColor} stroke={ink} strokeWidth="1.5" />
+            </g>
+          ) : (
+            /* Classic Multi-Spike Goku Silhouette / Transformed Styles */
+            <>
+              <path
+                d={
+                  profile.hairVariant === 'BEAST_TALL'
+                    ? 'M -20 -6 L -42 -26 L -22 -24 L -38 -56 L -12 -38 L 0 -76 L 14 -38 L 40 -54 L 24 -22 L 44 -26 L 20 -6 C 12 -18, -12 -18, -20 -6 Z'
+                    : profile.hairVariant === 'SSJ3_LONG'
+                    ? 'M -22 -8 L -48 -24 L -26 -24 L -40 -54 L -14 -36 L -2 -68 L 12 -36 L 38 -56 L 26 -24 L 50 -24 L 22 -8 C 14 -20, -14 -20, -22 -8 Z'
+                    : profile.hairVariant === 'SPIKY' || profile.hairVariant === 'SSJ2'
+                    ? 'M -20 -6 L -44 -20 L -22 -22 L -36 -48 L -12 -32 L -4 -62 L 10 -34 L 34 -52 L 22 -22 L 46 -22 L 20 -6 C 12 -18, -12 -18, -20 -6 Z'
+                    : 'M -20 -6 L -44 -10 L -24 -18 L -42 -36 L -16 -28 L -10 -54 L 4 -34 L 28 -58 L 22 -26 L 46 -28 L 24 -10 L 38 -2 L 18 -6 C 10 -18, -10 -18, -18 -6 Z'
+                }
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              {/* Shadow facet along right-side spikes for crisp 3D cel volume */}
+              <path
+                d="M 4 -32 L 26 -54 L 20 -26 L 42 -26 L 22 -10 L 34 -3 L 16 -7 L 2 -16 Z"
+                fill="#020617"
+                opacity="0.2"
+              />
+              <path
+                d="M -14 -28 L -4 -48 L 2 -28 M 10 -30 L 24 -46 L 18 -24 M -26 -24 L -36 -34"
+                fill="none"
+                stroke={profile.hairHighlight}
+                strokeWidth="2"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              <path
+                d={
+                  profile.hairVariant === 'SSJ3_LONG'
+                    ? 'M -10 -18 L -14 -7 L -5 -12 L 0 5 L 6 -12 L 14 -7 L 10 -18 Z'
+                    : profile.hairVariant === 'SSJ2' || profile.hairVariant === 'BEAST_TALL'
+                    ? 'M -12 -16 L -14 2 L -4 -10 L 0 4 L 6 -10 L 14 2 L 12 -16 Z'
+                    : 'M -13 -16 L -16 -2 L -7 -10 L -1 -1 L 5 -11 L 14 -2 L 12 -16 Z'
+                }
+                fill={profile.hairColor}
+                stroke={ink}
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </>
+          )}
         </g>
       ) : (
         <path d="M -12 -18 Q 0 -24 12 -18" fill="none" stroke={profile.hairColor} strokeWidth="3" strokeLinecap="round" />
       )}
 
-      {/* Fierce Half-Lidded Anime Eyes & Furrowed Brows */}
+      {/* Fierce Half-Lidded Anime Eyes & Furrowed Brows tailored by faceStyleId */}
       {pose === 'MEDITATE' || pose === 'SLEEP' ? (
         <>
           <path d="M -14 -1 L -3 2 M 14 -1 L 3 2" stroke={ink} strokeWidth="2.4" strokeLinecap="round" />
@@ -829,6 +1021,9 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
         </>
       ) : (
         <g>
+          {/* Glabella furrow crease */}
+          <path d="M -1.5 0 L -0.5 3 M 1.5 0 L 0.5 3" stroke={muscleStroke} strokeWidth="1" opacity="0.55" strokeLinecap="round" />
+
           {/* Angry V-brow lines (SSJ3 uses protruding skin brow ridge instead of hair eyebrows) */}
           {profile.noBrows ? (
             <>
@@ -847,6 +1042,24 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
                 strokeLinejoin="round"
               />
             </>
+          ) : player.faceStyleId === 'vegeta_royal' ? (
+            /* Severe V-angled brows for Prince Vegeta */
+            <path
+              d="M -16 -4 L -2 2 L -1 0 M 16 -4 L 2 2 L 1 0"
+              fill="none"
+              stroke={profile.hairColor}
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+          ) : player.faceStyleId === 'stoic_warrior' ? (
+            /* Level calm disciplined brows */
+            <path
+              d="M -15 -1 L -2 0 M 15 -1 L 2 0"
+              fill="none"
+              stroke={profile.hairColor}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
           ) : (
             <path
               d="M -15 -2 L -3 2 L -1 0 M 15 -2 L 3 2 L 1 0"
@@ -856,32 +1069,124 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               strokeLinecap="round"
             />
           )}
-          {/* Sharp Half-Lidded Eye Whites */}
-          <polygon points="-14,1 -4,3 -5,8 -13,8" fill="#FFFFFF" stroke={ink} strokeWidth="1.3" strokeLinejoin="round" />
-          <polygon points="14,1 4,3 5,8 13,8" fill="#FFFFFF" stroke={ink} strokeWidth="1.3" strokeLinejoin="round" />
-          {/* Irises */}
-          <circle cx="-8.5" cy="5.2" r="2.6" fill={profile.eyeColor} />
-          <circle cx="8.5" cy="5.2" r="2.6" fill={profile.eyeColor} />
-          <circle cx="-8.5" cy="5.2" r="1.1" fill={profile.pupilColor} />
-          <circle cx="8.5" cy="5.2" r="1.1" fill={profile.pupilColor} />
-          <circle cx="-9.4" cy="4.2" r="0.7" fill="#FFFFFF" />
-          <circle cx="7.6" cy="4.2" r="0.7" fill="#FFFFFF" />
+
+          {/* Sharp Half-Lidded Eye Whites + Eyelid Shadow */}
+          <polygon
+            points={
+              player.faceStyleId === 'vegeta_royal'
+                ? '-15,0 -4,4 -5,8 -14,7'
+                : player.faceStyleId === 'gohan_intense'
+                ? '-14,1 -3,2.5 -4.5,7.5 -13,7.5'
+                : '-14,1 -4,3 -5,8 -13,8'
+            }
+            fill="#FFFFFF"
+            stroke={ink}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points={
+              player.faceStyleId === 'vegeta_royal'
+                ? '15,0 4,4 5,8 14,7'
+                : player.faceStyleId === 'gohan_intense'
+                ? '14,1 3,2.5 4.5,7.5 13,7.5'
+                : '14,1 4,3 5,8 13,8'
+            }
+            fill="#FFFFFF"
+            stroke={ink}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          {/* Subtle upper eyelid sclera shadow & lower orbital line */}
+          <path d="M -13.5 2 L -4.5 3.6 M 13.5 2 L 4.5 3.6" stroke="#94A3B8" strokeWidth="1" opacity="0.65" />
+          <path d="M -13 9.5 Q -9 10.5 -5.5 9.5 M 13 9.5 Q 9 10.5 5.5 9.5" fill="none" stroke={skinPalette.shade} strokeWidth="1" opacity="0.65" />
+
+          {/* Dual-tone Irises + Specular Highlights */}
+          <circle
+            cx="-8.5"
+            cy="5.2"
+            r={player.faceStyleId === 'broly_berserker' ? 3.1 : 2.6}
+            fill={profile.eyeColor}
+          />
+          <circle
+            cx="8.5"
+            cy="5.2"
+            r={player.faceStyleId === 'broly_berserker' ? 3.1 : 2.6}
+            fill={profile.eyeColor}
+          />
+          <circle cx="-8.5" cy="5.2" r="1.2" fill={profile.pupilColor} />
+          <circle cx="8.5" cy="5.2" r="1.2" fill={profile.pupilColor} />
+          <circle cx="-9.5" cy="4.1" r="0.8" fill="#FFFFFF" />
+          <circle cx="7.5" cy="4.1" r="0.8" fill="#FFFFFF" />
+          <circle cx="-7.5" cy="6.1" r="0.45" fill="#FFFFFF" opacity="0.7" />
+          <circle cx="9.5" cy="6.1" r="0.45" fill="#FFFFFF" opacity="0.7" />
         </g>
       )}
 
-      {/* Nose Shadow */}
-      <path d="M 0 6 L -2 12 L 2 13" fill="none" stroke={ink} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Sculpted 3D Nose Bridge & Nostril Shadow */}
+      <path d="M 0 5 L -2.2 11.8 L 1.6 12.8 L 0 11.2 Z" fill={skinPalette.shade} opacity="0.7" />
+      <path d="M 0 5.5 L -2.2 12 L 1.8 13" fill="none" stroke={ink} strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* Cooler Visor */}
       {profile.visorMask && (
-        <path d="M -14 10 L 14 10 L 9 23 L -9 23 Z" fill="#F8FAFC" stroke={ink} strokeWidth="1.6" />
+        <g>
+          <path d="M -14 10 L 14 10 L 9 23 L -9 23 Z" fill="#F8FAFC" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M -10 13 L 10 13 M -7 17 L 7 17" stroke="#94A3B8" strokeWidth="1.1" />
+        </g>
       )}
 
-      {/* Scouter */}
+      {/* High-Tech Scouter Clamped Authentically to Ear & Framing Eye */}
       {showScouter && !profile.visorMask && (
-        <g>
-          <path d="M 14 -2 L 22 -4 L 22 9 L 15 9 Z" fill="#64748B" stroke={ink} strokeWidth="1.2" />
-          <polygon points="2,1 16,1 15,9 3,9" fill={scouterColor} fillOpacity="0.68" stroke="#F8FAFC" strokeWidth="1.1" />
+        <g id="scouter-unit">
+          {/* Authentic Ear Unit Casing clamping directly to the ear (x: 16 to 26, y: -2 to 13) */}
+          <path
+            d="M 16 -1 C 21 -3, 26 1, 26 8 C 26 13, 21 14, 16 12 Z"
+            fill="#475569"
+            stroke={ink}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          {/* Inner metallic receiver / speaker core */}
+          <circle cx="20.5" cy="6" r="3.2" fill="#1E293B" stroke="#64748B" strokeWidth="0.9" />
+          <circle cx="20.5" cy="6" r="1.4" fill="#0F172A" />
+          {/* Scouter Power / Signal LED dot */}
+          <circle cx="22.5" cy="1.5" r="0.9" fill="#22C55E" />
+          {/* Angled metallic bracket boom wrapping along temple from ear unit to lens hinge */}
+          <path
+            d="M 17 2 L 13 3 L 14 0 L 18 -0.5 Z"
+            fill="#64748B"
+            stroke={ink}
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+          <circle cx="14" cy="1.5" r="1.2" fill="#94A3B8" stroke={ink} strokeWidth="0.8" />
+          {/* Precision Angled Translucent Scouter HUD Lens positioned squarely over right eye */}
+          <polygon
+            points="3.5,-0.5 15.5,-0.5 14.5,9.5 4.5,10.5"
+            fill={scouterColor}
+            fillOpacity="0.72"
+            stroke="#F8FAFC"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+          />
+          {/* Metallic Top Bezel Frame of the Lens */}
+          <path
+            d="M 3 -1.2 L 16 -1.2 L 15.5 0.6 L 3.5 0.6 Z"
+            fill="#334155"
+            stroke={ink}
+            strokeWidth="1"
+          />
+          {/* Specular Glare Slash on Translucent Lens */}
+          <polygon
+            points="5.5,1 10,1 6.5,8.5 4.8,8.5"
+            fill="#FFFFFF"
+            fillOpacity="0.45"
+          />
+          {/* High-Tech HUD Reticle Crosshair over eye iris */}
+          <circle cx="8.5" cy="5.2" r="1.4" fill="none" stroke="#FFFFFF" strokeWidth="0.75" strokeOpacity="0.85" />
+          <line x1="8.5" y1="2.6" x2="8.5" y2="7.8" stroke="#FFFFFF" strokeWidth="0.65" strokeOpacity="0.75" />
+          <line x1="5.9" y1="5.2" x2="11.1" y2="5.2" stroke="#FFFFFF" strokeWidth="0.65" strokeOpacity="0.75" />
+          <circle cx="8.5" cy="5.2" r="0.6" fill="#F8FAFC" />
         </g>
       )}
 
@@ -890,15 +1195,21 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
         pose === 'SLEEP' ? (
           <path d="M -4 15 Q 0 18 4 15" fill="none" stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
         ) : isTransformPose || pose === 'GRAVITY' || pose === 'STRIKE' || pose === 'WEIGHTS' ? (
-          <path d="M -6 15 Q 0 13 6 15 L 5 19 Q 0 21 -5 19 Z" fill="#FFFFFF" stroke={ink} strokeWidth="1.4" />
+          <g>
+            <path d="M -6.5 15 Q 0 13 6.5 15 L 5.5 19.5 Q 0 21.5 -5.5 19.5 Z" fill="#FFFFFF" stroke={ink} strokeWidth="1.4" />
+            <path d="M -5 17.2 L 5 17.2 M -2 15 L -2 19 M 2 15 L 2 19" stroke={ink} strokeWidth="0.85" opacity="0.6" />
+          </g>
         ) : (
-          <path
-            d={alignment === 'EVIL' ? 'M -6 16 Q 1 13 7 17' : 'M -5 16 L 5 15'}
-            fill="none"
-            stroke={ink}
-            strokeWidth="1.7"
-            strokeLinecap="round"
-          />
+          <g>
+            <path
+              d={alignment === 'EVIL' ? 'M -6 16 Q 1 13 7 17' : 'M -5 16 L 5 15'}
+              fill="none"
+              stroke={ink}
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+            <path d="M -2.5 18.5 Q 0 19.5 2.5 18.5" fill="none" stroke={skinPalette.shade} strokeWidth="1" opacity="0.7" />
+          </g>
         )
       )}
 
@@ -928,11 +1239,48 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
     </g>
   );
 
-  // Detailed Fist / Hand helper
+  // Detailed Sculpted Clenched Anime Fist with Knuckle Ridge, Curled Fingers & Thumb Lock
   const renderFist = (x: number, y: number, r = 9, angle = 0) => (
     <g transform={`translate(${x}, ${y}) rotate(${angle})`}>
-      <rect x={-r} y={-r * 0.85} width={r * 2} height={r * 1.7} rx={r * 0.48} fill={skinPalette.skin} stroke={ink} strokeWidth="1.8" />
-      <path d={`M ${-r * 0.45} ${-r * 0.8} L ${-r * 0.45} ${r * 0.15} M 0 ${-r * 0.8} L 0 ${r * 0.2} M ${r * 0.45} ${-r * 0.8} L ${r * 0.45} ${r * 0.15}`} stroke={ink} strokeWidth="1.1" opacity="0.65" />
+      {/* Main fist silhouette */}
+      <path
+        d={`M ${-r * 0.95} ${-r * 0.4} Q ${-r * 0.95} ${-r * 0.9} ${-r * 0.25} ${-r * 0.92} L ${r * 0.5} ${-r * 0.88} Q ${r * 1.05} ${-r * 0.82} ${r * 1.02} ${-r * 0.1} Q ${r * 0.98} ${r * 0.78} ${r * 0.28} ${r * 0.88} L ${-r * 0.55} ${r * 0.82} Q ${-r * 1.0} ${r * 0.65} ${-r * 0.95} ${-r * 0.4} Z`}
+        fill={skinPalette.skin}
+        stroke={ink}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      {/* Lower curled-finger cel shadow */}
+      <path
+        d={`M ${-r * 0.78} ${r * 0.15} L ${r * 0.76} ${r * 0.1} Q ${r * 0.8} ${r * 0.72} ${r * 0.2} ${r * 0.8} L ${-r * 0.5} ${r * 0.74} Z`}
+        fill={skinPalette.shade}
+        opacity="0.48"
+      />
+      {/* Finger separation lines */}
+      <path
+        d={`M ${-r * 0.42} ${-r * 0.82} L ${-r * 0.42} ${r * 0.25} M ${r * 0.04} ${-r * 0.85} L ${r * 0.04} ${r * 0.28} M ${r * 0.5} ${-r * 0.8} L ${r * 0.5} ${r * 0.22}`}
+        stroke={ink}
+        strokeWidth="1.15"
+        opacity="0.72"
+        strokeLinecap="round"
+      />
+      {/* Locked thumb across curled fingers */}
+      <path
+        d={`M ${-r * 0.92} ${r * 0.05} Q ${-r * 0.18} ${-r * 0.14} ${r * 0.22} ${r * 0.22} Q ${r * 0.22} ${r * 0.68} ${-r * 0.52} ${r * 0.68}`}
+        fill={skinPalette.skin}
+        stroke={ink}
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Knuckle specular highlight */}
+      <path
+        d={`M ${-r * 0.55} ${-r * 0.62} L ${r * 0.52} ${-r * 0.6}`}
+        stroke={muscleRim}
+        strokeWidth="1.3"
+        opacity={muscleRimOpacity}
+        strokeLinecap="round"
+      />
     </g>
   );
 
@@ -1011,7 +1359,7 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
         )}
         {/* Left Boot or Anatomical Bare Foot */}
         {showBoots ? (
-          <>
+          <g>
             <path
               d={`M 94 ${bootTopY} L 123 ${bootTopY} L 124 ${floorY} L 82 ${floorY} C 82 ${floorY - 12}, 92 ${bootTopY + 12}, 94 ${bootTopY} Z`}
               fill={bootFill}
@@ -1019,10 +1367,18 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               strokeWidth="2"
               strokeLinejoin="round"
             />
-            {effectiveBootStyle === 'saiyan_boots' && (
-              <rect x="92" y={bootTopY - 2} width="32" height="9" rx="2" fill="#F8FAFC" stroke={ink} strokeWidth="1.4" />
+            {/* Boot Ankle Folds, Toe Cap & Sole Tread */}
+            <path d={`M 83 ${floorY - 4} L 123 ${floorY - 4} L 124 ${floorY} L 82 ${floorY} Z`} fill="#0F172A" opacity="0.82" />
+            <path d={`M 94 ${bootTopY + 12} Q 108 ${bootTopY + 15} 120 ${bootTopY + 11} M 86 ${floorY - 10} Q 96 ${floorY - 12} 104 ${floorY - 7}`} fill="none" stroke="#94A3B8" strokeWidth="1.1" opacity="0.55" strokeLinecap="round" />
+            {effectiveBootStyle === 'saiyan_boots' ? (
+              <g>
+                <rect x="92" y={bootTopY - 2} width="32" height="9" rx="2" fill="#F8FAFC" stroke={ink} strokeWidth="1.4" />
+                <path d={`M 86 ${floorY - 10} Q 96 ${floorY - 15} 105 ${floorY - 5}`} fill="none" stroke="#FACC15" strokeWidth="1.6" strokeLinecap="round" />
+              </g>
+            ) : (
+              <path d={`M 106 ${bootTopY + 2} L 106 ${floorY - 6}`} stroke="#FACC15" strokeWidth="1.3" opacity="0.55" />
             )}
-          </>
+          </g>
         ) : (
           <g>
             {/* Bare Lower Shin, Ankle Bone & Sculpted Toes */}
@@ -1105,7 +1461,7 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
         )}
         {/* Right Boot or Anatomical Bare Foot */}
         {showBoots ? (
-          <>
+          <g>
             <path
               d={`M 197 ${bootTopY} L 227 ${bootTopY} C 230 ${bootTopY + 14}, 240 ${floorY - 12}, 240 ${floorY} L 196 ${floorY} Z`}
               fill={bootFill}
@@ -1113,10 +1469,18 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               strokeWidth="2"
               strokeLinejoin="round"
             />
-            {effectiveBootStyle === 'saiyan_boots' && (
-              <rect x="196" y={bootTopY - 2} width="32" height="9" rx="2" fill="#F8FAFC" stroke={ink} strokeWidth="1.4" />
+            {/* Boot Ankle Folds, Toe Cap & Sole Tread */}
+            <path d={`M 196 ${floorY - 4} L 239 ${floorY - 4} L 240 ${floorY} L 196 ${floorY} Z`} fill="#0F172A" opacity="0.82" />
+            <path d={`M 200 ${bootTopY + 11} Q 212 ${bootTopY + 15} 226 ${bootTopY + 12} M 235 ${floorY - 10} Q 225 ${floorY - 12} 217 ${floorY - 7}`} fill="none" stroke="#94A3B8" strokeWidth="1.1" opacity="0.55" strokeLinecap="round" />
+            {effectiveBootStyle === 'saiyan_boots' ? (
+              <g>
+                <rect x="196" y={bootTopY - 2} width="32" height="9" rx="2" fill="#F8FAFC" stroke={ink} strokeWidth="1.4" />
+                <path d={`M 235 ${floorY - 10} Q 225 ${floorY - 15} 216 ${floorY - 5}`} fill="none" stroke="#FACC15" strokeWidth="1.6" strokeLinecap="round" />
+              </g>
+            ) : (
+              <path d={`M 214 ${bootTopY + 2} L 214 ${floorY - 6}`} stroke="#FACC15" strokeWidth="1.3" opacity="0.55" />
             )}
-          </>
+          </g>
         ) : (
           <g>
             <path
@@ -1322,12 +1686,14 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
 
     return (
       <g>
-        {/* Android Wings */}
+        {/* Bio-Android Translucent Veined Insectoid Wings */}
         {profile.wings && (
-          <>
-            <path d={`M 134 ${y0 + 14} L 76 ${y0 + 46} L 106 ${y0 + 102} L 140 ${y0 + 74} Z`} fill="#0F172A" stroke={ink} strokeWidth="1.8" />
-            <path d={`M 186 ${y0 + 14} L 244 ${y0 + 46} L 214 ${y0 + 102} L 180 ${y0 + 74} Z`} fill="#0F172A" stroke={ink} strokeWidth="1.8" />
-          </>
+          <g>
+            <path d={`M 134 ${y0 + 14} L 76 ${y0 + 46} L 106 ${y0 + 102} L 140 ${y0 + 74} Z`} fill="#0F172A" stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+            <path d={`M 132 ${y0 + 22} L 86 ${y0 + 48} M 134 ${y0 + 38} L 100 ${y0 + 72} M 136 ${y0 + 54} L 110 ${y0 + 88}`} stroke="#22C55E" strokeWidth="1.2" opacity="0.58" strokeLinecap="round" />
+            <path d={`M 186 ${y0 + 14} L 244 ${y0 + 46} L 214 ${y0 + 102} L 180 ${y0 + 74} Z`} fill="#0F172A" stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+            <path d={`M 188 ${y0 + 22} L 234 ${y0 + 48} M 186 ${y0 + 38} L 220 ${y0 + 72} M 184 ${y0 + 54} L 210 ${y0 + 88}`} stroke="#22C55E" strokeWidth="1.2" opacity="0.58" strokeLinecap="round" />
+          </g>
         )}
 
         {/* Flowing Piccolo / Great Saiyaman Cape Behind Torso */}
@@ -1349,16 +1715,60 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
           </g>
         )}
 
-        {/* Pure Saiyan / SSJ4 Tail (Half-Breed Saiyans do NOT have tails) */}
-        {(raceId === 'saiyan' || profile.tailColor) && (
-          <path
-            d={`M 184 ${y0 + 82} C 234 ${y0 + 86}, 246 ${y0 + 46}, 224 ${y0 + 28}`}
-            fill="none"
-            stroke={profile.tailColor || profile.hairColor}
-            strokeWidth="7.5"
-            strokeLinecap="round"
-          />
-        )}
+        {/* Race-Specific Anatomical Tails (Frieza, Destroyer, Bio-droid, Saiyan) */}
+        {raceId === 'frieza' ? (
+          <g>
+            <path
+              d={`M 184 ${y0 + 82} C 242 ${y0 + 86}, 264 ${y0 + 38}, 236 ${y0 + 16}`}
+              fill="none"
+              stroke={ink}
+              strokeWidth="11.5"
+              strokeLinecap="round"
+            />
+            <path
+              d={`M 184 ${y0 + 82} C 242 ${y0 + 86}, 264 ${y0 + 38}, 236 ${y0 + 16}`}
+              fill="none"
+              stroke={form.id === 'fr_golden' || form.id === 'fr_true_golden' ? '#FACC15' : form.id === 'fr_black' ? '#18181B' : '#F1F5F9'}
+              strokeWidth="8.5"
+              strokeLinecap="round"
+            />
+            <path
+              d={`M 226 ${y0 + 56} C 248 ${y0 + 44}, 242 ${y0 + 24}, 236 ${y0 + 16}`}
+              fill="none"
+              stroke="#7E22CE"
+              strokeWidth="4.2"
+              strokeLinecap="round"
+            />
+          </g>
+        ) : raceId === 'god_of_destruction' ? (
+          <g>
+            <path d={`M 184 ${y0 + 82} C 240 ${y0 + 86}, 258 ${y0 + 32}, 234 ${y0 + 12}`} fill="none" stroke={ink} strokeWidth="7.5" strokeLinecap="round" />
+            <path d={`M 184 ${y0 + 82} C 240 ${y0 + 86}, 258 ${y0 + 32}, 234 ${y0 + 12}`} fill="none" stroke="#A78BFA" strokeWidth="5" strokeLinecap="round" />
+          </g>
+        ) : raceId === 'android' && profile.wings ? (
+          <g>
+            <path d={`M 184 ${y0 + 82} C 236 ${y0 + 84}, 250 ${y0 + 42}, 230 ${y0 + 24}`} fill="none" stroke={ink} strokeWidth="10" strokeLinecap="round" />
+            <path d={`M 184 ${y0 + 82} C 236 ${y0 + 84}, 250 ${y0 + 42}, 230 ${y0 + 24}`} fill="none" stroke="#65A30D" strokeWidth="7.2" strokeLinecap="round" />
+            <circle cx="230" cy={y0 + 24} r="3.2" fill="#F97316" stroke={ink} strokeWidth="1.2" />
+          </g>
+        ) : (raceId === 'saiyan' || profile.tailColor) ? (
+          <g>
+            <path
+              d={`M 184 ${y0 + 82} C 234 ${y0 + 86}, 246 ${y0 + 46}, 224 ${y0 + 28}`}
+              fill="none"
+              stroke={ink}
+              strokeWidth="9.5"
+              strokeLinecap="round"
+            />
+            <path
+              d={`M 184 ${y0 + 82} C 234 ${y0 + 86}, 246 ${y0 + 46}, 224 ${y0 + 28}`}
+              fill="none"
+              stroke={profile.tailColor || profile.hairColor}
+              strokeWidth="6.8"
+              strokeLinecap="round"
+            />
+          </g>
+        ) : null}
 
         {/* Main Curved V-Taper Athletic Torso + Lower Gi Skirt/Waist */}
         <path
@@ -1608,7 +2018,7 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
           <path d={`M 124 ${y0} L 196 ${y0} L 186 ${y0 + 72} L 134 ${y0 + 72} Z`} fill="#EA580C" stroke={ink} strokeWidth="1.8" />
         )}
 
-        {/* Saiyan Battle Armor Overlay */}
+        {/* Saiyan Battle Armor Overlay with Beveled Rib Plates & Strap Rivets */}
         {showArmor && (
           <g>
             <path
@@ -1616,11 +2026,19 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               fill={saiyanArmorColor}
               stroke={ink}
               strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M 178 ${y0 + 4} L 195 ${y0 + 4} L 186 ${y0 + 69} L 172 ${y0 + 69} Z`}
+              fill="#020617"
+              opacity="0.16"
             />
             {effectiveArmorStyle === 'armor_royal' ? (
               <>
                 <rect x="136" y={y0 + 4} width="14" height="24" rx="2" fill="#FACC15" stroke={ink} strokeWidth="1.4" />
                 <rect x="170" y={y0 + 4} width="14" height="24" rx="2" fill="#FACC15" stroke={ink} strokeWidth="1.4" />
+                <circle cx="143" cy={y0 + 9} r="1.4" fill="#92400E" />
+                <circle cx="177" cy={y0 + 9} r="1.4" fill="#92400E" />
                 <path d={`M 134 ${y0 + 64} L 186 ${y0 + 64}`} stroke="#FACC15" strokeWidth="3.5" />
               </>
             ) : effectiveArmorStyle === 'armor_sleek' || effectiveArmorStyle === 'armor_whis' ? (
@@ -1641,6 +2059,8 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               <>
                 <rect x="138" y={y0 + 4} width="12" height="24" rx="2" fill="#FACC15" stroke={ink} strokeWidth="1.4" />
                 <rect x="170" y={y0 + 4} width="12" height="24" rx="2" fill="#FACC15" stroke={ink} strokeWidth="1.4" />
+                <circle cx="144" cy={y0 + 9} r="1.4" fill="#92400E" />
+                <circle cx="176" cy={y0 + 9} r="1.4" fill="#92400E" />
               </>
             )}
             {isGravityPhysique ? (
@@ -1661,12 +2081,17 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
                 />
               </g>
             ) : (
-              <path d={`M 142 ${y0 + 40} L 178 ${y0 + 40} M 144 ${y0 + 52} L 176 ${y0 + 52}`} stroke={ink} strokeWidth="1.4" opacity="0.5" />
+              <g>
+                <path d={`M 136 ${y0 + 32} Q 160 ${y0 + 37} 184 ${y0 + 32} M 142 ${y0 + 44} L 178 ${y0 + 44} M 144 ${y0 + 55} L 176 ${y0 + 55}`} fill="none" stroke={ink} strokeWidth="1.4" opacity="0.55" />
+                <path d={`M 134 ${y0 + 16} L 146 ${y0 + 20}`} stroke="#FFFFFF" strokeWidth="1.6" opacity="0.45" strokeLinecap="round" />
+              </g>
             )}
             {effectiveArmorStyle === 'armor_shoulder_pads' && (
               <>
-                <path d={`M 102 ${y0 + 12} L 128 ${y0 - 8} L 136 ${y0 + 16} Z`} fill={saiyanArmorColor} stroke={ink} strokeWidth="1.8" />
-                <path d={`M 218 ${y0 + 12} L 192 ${y0 - 8} L 184 ${y0 + 16} Z`} fill={saiyanArmorColor} stroke={ink} strokeWidth="1.8" />
+                <path d={`M 102 ${y0 + 12} L 128 ${y0 - 8} L 136 ${y0 + 16} Z`} fill={saiyanArmorColor} stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+                <path d={`M 108 ${y0 + 10} L 126 ${y0 - 3}`} stroke="#FFFFFF" strokeWidth="1.4" opacity="0.5" strokeLinecap="round" />
+                <path d={`M 218 ${y0 + 12} L 192 ${y0 - 8} L 184 ${y0 + 16} Z`} fill={saiyanArmorColor} stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+                <path d={`M 212 ${y0 + 10} L 194 ${y0 - 3}`} stroke="#FFFFFF" strokeWidth="1.4" opacity="0.5" strokeLinecap="round" />
               </>
             )}
           </g>
@@ -1681,18 +2106,25 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
               stroke={ink}
               strokeWidth="1.8"
             />
-            {outfitStyle === 'dbz_majin_pants' ? (
-              <rect x="152" y={y0 + 68} width="16" height="13" rx="2" fill="#FACC15" stroke={ink} strokeWidth="1.5" />
+            <path d={`M 134 ${y0 + 73} L 186 ${y0 + 73}`} stroke={ink} strokeWidth="1" opacity="0.35" />
+            {outfitStyle === 'dbz_majin_pants' || raceId === 'majin' ? (
+              <g>
+                <rect x="152" y={y0 + 68} width="16" height="13" rx="2" fill="#FACC15" stroke={ink} strokeWidth="1.5" />
+                <path d={`M 155 ${y0 + 78} L 157 ${y0 + 71} L 160 ${y0 + 76} L 163 ${y0 + 71} L 165 ${y0 + 78}`} fill="none" stroke="#0F172A" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
             ) : outfitStyle === 'dbz_future_trunks' ||
               outfitStyle === 'gt_vegeta_leather' ||
               outfitStyle === 'dbs_trunks_scarf' ||
               outfitStyle === 'db_red_ribbon' ? (
-              <rect x="154" y={y0 + 69} width="12" height="11" rx="2" fill="#CBD5E1" stroke={ink} strokeWidth="1.4" />
+              <g>
+                <rect x="154" y={y0 + 69} width="12" height="11" rx="2" fill="#CBD5E1" stroke={ink} strokeWidth="1.4" />
+                <rect x="157" y={y0 + 72} width="6" height="5" rx="1" fill="#475569" />
+              </g>
             ) : (
               <>
                 <circle cx="160" cy={y0 + 75} r="6.5" fill={outfitStyle === 'gt_goku_gi' ? '#F8FAFC' : outfit.belt} stroke={ink} strokeWidth="1.6" />
-                <path d={`M 155 ${y0 + 80} L 144 ${y0 + 112} L 154 ${y0 + 114} L 160 ${y0 + 82}`} fill={outfitStyle === 'gt_goku_gi' ? '#F8FAFC' : outfit.belt} stroke={ink} strokeWidth="1.6" />
-                <path d={`M 164 ${y0 + 80} L 178 ${y0 + 108} L 168 ${y0 + 112} L 160 ${y0 + 82}`} fill={outfitStyle === 'gt_goku_gi' ? '#F8FAFC' : outfit.belt} stroke={ink} strokeWidth="1.6" />
+                <path d={`M 155 ${y0 + 80} L 144 ${y0 + 112} L 154 ${y0 + 114} L 160 ${y0 + 82}`} fill={outfitStyle === 'gt_goku_gi' ? '#F8FAFC' : outfit.belt} stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+                <path d={`M 164 ${y0 + 80} L 178 ${y0 + 108} L 168 ${y0 + 112} L 160 ${y0 + 82}`} fill={outfitStyle === 'gt_goku_gi' ? '#F8FAFC' : outfit.belt} stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
               </>
             )}
           </g>
@@ -2564,6 +2996,16 @@ export const AnimatedWarriorSprite: React.FC<AnimatedWarriorSpriteProps> = ({
       className={`select-none ${compact ? 'h-full w-full' : 'h-full w-full max-w-[300px]'} ${className}`}
     >
       <defs>
+        <linearGradient id={`skin-grad-${uid}`} x1="0.15" y1="0.1" x2="0.88" y2="0.92">
+          <stop offset="0%" stopColor={skinPalette.skin} />
+          <stop offset="76%" stopColor={skinPalette.skin} />
+          <stop offset="100%" stopColor={skinPalette.shade} />
+        </linearGradient>
+        <radialGradient id={`bio-gem-${uid}`} cx="38%" cy="34%" r="65%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
+          <stop offset="32%" stopColor={profile.hairColor} />
+          <stop offset="100%" stopColor="#090D16" />
+        </radialGradient>
         <linearGradient id={`aura-${uid}`} x1="0" y1="1" x2="0" y2="0">
           <stop offset="0%" stopColor={auraHex} stopOpacity="0.82" />
           <stop offset="48%" stopColor={auraSec} stopOpacity="0.52" />

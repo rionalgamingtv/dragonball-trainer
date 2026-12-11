@@ -478,13 +478,14 @@ export function computePlanetaryTrainingReward(
     Math.round(
       95 *
         momentumScale *
-        Math.pow(planet.powerMultiplier, 1.05) *
+        Math.pow(planet.powerMultiplier, 0.62) *
         gearScale *
         classScale
     )
   );
 
   const statBase = Math.max(2, Math.round(2.5 * planet.statMultiplier * classScale));
+  const zeniMomentum = Math.max(1, Math.pow(momentumScale, 0.35));
 
   return {
     powerGain: basePlGain,
@@ -492,7 +493,7 @@ export function computePlanetaryTrainingReward(
     kiGain: statBase,
     speedGain: statBase,
     enduranceGain: statBase,
-    zeniGain: Math.round(145 * planet.zeniMultiplier),
+    zeniGain: Math.round(145 * planet.zeniMultiplier * zeniMomentum),
     zenkaiGain: player.raceId === 'saiyan' ? Math.round(10 + (planet.zenkaiBonusPct ?? 0) * 45) : 0,
     masteryGain: Math.max(3, Math.round(4 + Math.log2(planet.powerMultiplier + 1) * 2)),
     staminaCost: 25,

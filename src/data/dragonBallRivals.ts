@@ -167,6 +167,18 @@ export const BULMA_RIDICULOUS_WISHES: Array<{
     quote:
       '“Why pick one vanity wish when you’re a billionaire genius? Younger glow, bigger cake, firmer rack — DO IT, SHENRON!”',
   },
+  {
+    wishId: 'RESTORE_CAKE',
+    wishTitle: 'Restore Cake to Normal (Stop Looking Freakish!)',
+    quote:
+      '“Okay Shenron, hold up! It got way too gigantic and freakish! Deflate my cake back to natural athletic proportions before Vegeta or Chi-Chi laugh at me!”',
+  },
+  {
+    wishId: 'SHENRON_REFUSES',
+    wishTitle: 'Shenron Refuses Bulma’s Vanity Wishes!',
+    quote:
+      '“ENOUGH, WOMAN! I am the Eternal Dragon of Earth, not your personal cosmetic plastic surgeon! You have abused my cosmic powers for pure vanity too many times! YOUR WISH IS REFUSED!”',
+  },
 ];
 
 export function hunterToSagaBoss(hunter: DragonBallRivalHunter): SagaBoss {
@@ -491,13 +503,36 @@ export function buildRivalVisualClash(
 }
 
 export function pickBulmaRidiculousWish(bulma: BulmaVanityState): BulmaWishEntry {
+  // If Bulma has used the Dragon Balls too much (7 or more wishes), Shenron refuses!
+  if (bulma.wishesMade >= 7) {
+    const refuseEntry = BULMA_RIDICULOUS_WISHES.find((w) => w.wishId === 'SHENRON_REFUSES')!;
+    return {
+      ...refuseEntry,
+      grantedAt: new Date().toLocaleTimeString(),
+    };
+  }
+
+  // If her cake level is freakish (>= 3), high chance she wishes to restore it to normal
+  if (bulma.cakeLevel >= 3 && Math.random() < 0.65) {
+    const restoreEntry = BULMA_RIDICULOUS_WISHES.find((w) => w.wishId === 'RESTORE_CAKE')!;
+    return {
+      ...restoreEntry,
+      grantedAt: new Date().toLocaleTimeString(),
+    };
+  }
+
   const candidates = BULMA_RIDICULOUS_WISHES.filter((w) => {
+    if (w.wishId === 'SHENRON_REFUSES') return false;
+    if (w.wishId === 'RESTORE_CAKE') return bulma.cakeLevel >= 2;
     if (w.wishId === 'DE_AGE' && bulma.apparentAge <= 18) return false;
-    if (w.wishId === 'BIGGER_CAKE' && bulma.cakeLevel >= 5) return false;
+    if (w.wishId === 'BIGGER_CAKE' && bulma.cakeLevel >= 4) return false;
     if (w.wishId === 'FIRMER_BOOBS' && bulma.firmChestLevel >= 5) return false;
     return true;
   });
-  const pool = candidates.length > 0 ? candidates : BULMA_RIDICULOUS_WISHES;
+  const pool =
+    candidates.length > 0
+      ? candidates
+      : BULMA_RIDICULOUS_WISHES.filter((w) => w.wishId !== 'SHENRON_REFUSES');
   const chosen = pool[Math.floor(Math.random() * pool.length)];
   return {
     ...chosen,
@@ -513,7 +548,23 @@ export function applyBulmaWishToState(
   let cakeLevel = bulma.cakeLevel;
   let firmChestLevel = bulma.firmChestLevel;
 
-  if (entry.wishId === 'DE_AGE') {
+  if (entry.wishId === 'SHENRON_REFUSES') {
+    // Shenron refuses; no vanity alterations granted!
+    return {
+      apparentAge,
+      cakeLevel,
+      firmChestLevel,
+      wishesMade: bulma.wishesMade + 1,
+      lastWishTitle: entry.wishTitle,
+      lastWishQuote: entry.quote,
+      wishLog: [entry, ...bulma.wishLog].slice(0, 15),
+    };
+  }
+
+  if (entry.wishId === 'RESTORE_CAKE') {
+    // Reset cake to normal natural proportions (level 1) so it doesn't look freakish
+    cakeLevel = 1;
+  } else if (entry.wishId === 'DE_AGE') {
     apparentAge = Math.max(18, apparentAge - 5);
   } else if (entry.wishId === 'BIGGER_CAKE') {
     cakeLevel = Math.min(5, cakeLevel + 1);

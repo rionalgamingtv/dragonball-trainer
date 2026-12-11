@@ -661,7 +661,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
   const idleRight = hunters[1] ?? hunters[0];
 
   return (
-    <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-4 sm:p-6 space-y-5">
+    <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-4 sm:p-6 space-y-5">
       {/* Header & Realm Switcher */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
         <div className="space-y-1 max-w-2xl">
@@ -686,10 +686,10 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
               soundEngine.playClick();
               onChangeArenaSet('EARTH');
             }}
-            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap ${
+            className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap ${
               selectedArenaSet === 'EARTH'
                 ? 'bg-emerald-500 text-slate-950'
-                : 'border border-slate-700 bg-[#080D1A] text-slate-300 hover:border-emerald-400/60'
+                : 'border border-slate-700 bg-[#060A12] text-slate-300 hover:border-emerald-400/60'
             }`}
           >
             Earth Control Hunt
@@ -700,10 +700,10 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
               soundEngine.playClick();
               onChangeArenaSet('NAMEK');
             }}
-            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap ${
+            className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap ${
               selectedArenaSet === 'NAMEK'
                 ? 'bg-teal-500 text-slate-950'
-                : 'border border-slate-700 bg-[#080D1A] text-slate-300 hover:border-teal-400/60'
+                : 'border border-slate-700 bg-[#060A12] text-slate-300 hover:border-teal-400/60'
             }`}
           >
             Namek Control Wars
@@ -712,7 +712,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
       </div>
 
       {/* Control Status & Quick Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#060A12] px-4 py-3">
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <div>
             <span className="text-slate-400">Realm Control: </span>
@@ -736,7 +736,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
               soundEngine.playClick();
               onAdvanceHunt();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap"
           >
             <Radar className="h-3.5 w-3.5" />
             Scan &amp; Advance Hunt
@@ -747,7 +747,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
               soundEngine.playClick();
               onAdvanceHunt({ triggerClashInSet: selectedArenaSet });
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 active:scale-[0.98] transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 active:scale-[0.98] transition-all whitespace-nowrap"
           >
             <Swords className="h-3.5 w-3.5" />
             Watch Random Fight
@@ -759,7 +759,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                 soundEngine.playClick();
                 onAdvanceHunt({ boostBulma: true });
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 active:scale-[0.98] transition-all whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 active:scale-[0.98] transition-all whitespace-nowrap"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Help Bulma Radar
@@ -771,7 +771,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
       {/* LIVE VISUAL COMBAT STAGE */}
       <div className="space-y-3">
         <div
-          className={`relative h-60 sm:h-72 w-full overflow-hidden rounded-2xl border border-slate-700 bg-[#050810] ${
+          className={`relative h-60 sm:h-72 w-full overflow-hidden rounded-xl border border-slate-700 bg-[#060A12] ${
             visual.arenaShake ? 'animate-battle-arena-shake' : ''
           }`}
         >
@@ -961,7 +961,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                 >
                   <div className="absolute inset-y-1.5 inset-x-1 rounded-full bg-white/90" />
                 </div>
-                <p className="mt-1 text-center font-display text-xs tracking-wider text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                <p className="mt-1 text-center font-display text-xs tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
                   {visual.beam.label}
                 </p>
               </div>
@@ -1006,7 +1006,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
         </div>
 
         {/* Stage Action & Commentary Bar */}
-        <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3.5 space-y-3">
+        <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-medium text-slate-200">
               {playerDuel
@@ -1022,7 +1022,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                   soundEngine.playClick();
                   playClashSequence(activeClash);
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-slate-200 hover:border-amber-400/60 whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-slate-200 hover:border-amber-400/60 whitespace-nowrap"
               >
                 <RotateCcw className="h-3 w-3" />
                 Replay Fight
@@ -1038,7 +1038,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                     type="button"
                     disabled={duelBusy}
                     onClick={() => executePlayerAction('STRIKE')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-all"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50 transition-all"
                   >
                     <Swords className="h-3.5 w-3.5" />
                     Strike
@@ -1047,7 +1047,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                     type="button"
                     disabled={duelBusy}
                     onClick={() => executePlayerAction('KI_BLAST')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-50 transition-all"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-50 transition-all"
                   >
                     <Zap className="h-3.5 w-3.5" />
                     Ki Blast
@@ -1056,7 +1056,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                     type="button"
                     disabled={duelBusy}
                     onClick={() => executePlayerAction('GUARD')}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50 transition-all"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50 transition-all"
                   >
                     <Shield className="h-3.5 w-3.5" />
                     Guard
@@ -1065,7 +1065,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                     type="button"
                     disabled={duelBusy}
                     onClick={handleAutoFinishDuel}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/50 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50 transition-all"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50 transition-all"
                   >
                     <Flame className="h-3.5 w-3.5" />
                     Auto Finish
@@ -1078,7 +1078,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                       setPlayerDuel(null);
                       setVisual(INITIAL_VISUAL);
                     }}
-                    className="ml-auto rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+                    className="ml-auto rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
                   >
                     Retreat
                   </button>
@@ -1090,7 +1090,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                     setPlayerDuel(null);
                     setVisual(INITIAL_VISUAL);
                   }}
-                  className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                  className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
                 >
                   Back to Hunt Arena
                 </button>
@@ -1105,7 +1105,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                 aria-label="Select Fighter 1"
                 value={customFighterAId}
                 onChange={(e) => setCustomFighterAId(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-[#0D1424] px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none"
+                className="rounded-lg border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none"
               >
                 {hunters.map((h) => (
                   <option key={h.id} value={h.id}>
@@ -1118,7 +1118,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                 aria-label="Select Fighter 2"
                 value={customFighterBId}
                 onChange={(e) => setCustomFighterBId(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-[#0D1424] px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none"
+                className="rounded-lg border border-slate-700 bg-[#0B111E] px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none"
               >
                 {hunters.map((h) => (
                   <option key={h.id} value={h.id}>
@@ -1137,7 +1137,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                     selectedArenaSet
                   );
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
               >
                 <Play className="h-3.5 w-3.5" />
                 Start Visual Fight
@@ -1149,8 +1149,8 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
 
       {/* BULMA BRIEFS DRAGON RADAR & RIDICULOUS WISHES SPOTLIGHT (EARTH) */}
       {selectedArenaSet === 'EARTH' && (
-        <div className="rounded-2xl border border-cyan-500/40 bg-[#080D1A] p-4 sm:p-5 grid gap-4 md:grid-cols-[180px_1fr]">
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-[#050810] p-3">
+        <div className="rounded-xl border border-cyan-500/40 bg-[#060A12] p-4 sm:p-5 grid gap-4 md:grid-cols-[180px_1fr]">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-800 bg-[#0B111E] p-3">
             <div className="h-40 w-36">
               <BulmaSprite
                 bulma={rivalry.bulma}
@@ -1206,7 +1206,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                   soundEngine.playClick();
                   onAdvanceHunt({ boostBulma: true });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition-all whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400 transition-all whitespace-nowrap"
               >
                 <Radar className="h-3.5 w-3.5" />
                 Let Bulma Find Ball ({bulmaHunter.heldBalls.length}/7)
@@ -1214,7 +1214,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
               <button
                 type="button"
                 onClick={() => startPlayerFight(bulmaHunter)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-pink-500/50 bg-pink-500/15 px-3.5 py-2 text-xs font-bold text-pink-200 hover:bg-pink-500/25 transition-all whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-pink-500/50 bg-pink-500/15 px-3.5 py-2 text-xs font-bold text-pink-200 hover:bg-pink-500/25 transition-all whitespace-nowrap"
               >
                 <Swords className="h-3.5 w-3.5" />
                 Fight Bulma for Balls
@@ -1264,10 +1264,10 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
             return (
               <article
                 key={hunter.id}
-                className={`rounded-2xl border p-3.5 flex flex-col justify-between gap-3 ${
+                className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 ${
                   isController
-                    ? 'border-amber-400/60 bg-[#121B2E]'
-                    : 'border-slate-800/80 bg-[#080D1A]'
+                    ? 'border-amber-400/60 bg-[#111A2E]'
+                    : 'border-slate-800/80 bg-[#060A12]'
                 }`}
               >
                 <div className="space-y-2">
@@ -1319,7 +1319,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
                 <button
                   type="button"
                   onClick={() => startPlayerFight(hunter)}
-                  className="w-full rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
+                  className="w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
                 >
                   Fight for Control
                   {hunter.heldBalls.length > 0
@@ -1336,7 +1336,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
 
       {/* RECENT FIGHTS CHRONICLE */}
       {rivalry.recentFights.length > 0 && (
-        <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-4 space-y-2.5">
+        <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-4 space-y-2.5">
           <h4 className="font-display text-lg tracking-wide text-white">
             Recent Visual Dragon Ball Clashes
           </h4>
@@ -1344,7 +1344,7 @@ export const DragonBallRivalryArena: React.FC<DragonBallRivalryArenaProps> = ({
             {rivalry.recentFights.slice(0, 6).map((fight) => (
               <div
                 key={fight.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/70 bg-[#0D1424] px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800/70 bg-[#0B111E] px-3 py-2 text-xs"
               >
                 <div className="min-w-0">
                   <span

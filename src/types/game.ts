@@ -547,6 +547,8 @@ export interface PlayerProgress {
   firstName?: string;
   lastName?: string;
   customName?: string;
+  hairStyleId?: string;
+  faceStyleId?: string;
   hairColor?: string;
   eyeColor?: string;
   outfitStyle?: string;
@@ -704,7 +706,13 @@ export interface PlayerProgress {
   dragonBallRivalry?: DragonBallRivalryState;
 }
 
-export type BulmaWishId = 'DE_AGE' | 'BIGGER_CAKE' | 'FIRMER_BOOBS' | 'GLOW_UP';
+export type BulmaWishId =
+  | 'DE_AGE'
+  | 'BIGGER_CAKE'
+  | 'FIRMER_BOOBS'
+  | 'GLOW_UP'
+  | 'RESTORE_CAKE'
+  | 'SHENRON_REFUSES';
 
 export interface DragonBallRivalHunter {
   id: string;

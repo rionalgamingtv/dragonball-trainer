@@ -485,10 +485,10 @@ export const Windows11InstallerModal: React.FC<Windows11InstallerModalProps> = (
         aria-modal="true"
         aria-labelledby="win11-installer-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-700/80 bg-[#0D1424] shadow-2xl animate-panel-reveal"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-800/90 bg-[#0B111E] shadow-2xl animate-panel-reveal"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-[#0D1424]/95 backdrop-blur-sm px-5 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-[#0B111E]/95 backdrop-blur-sm px-5 py-4">
           <div className="flex items-center gap-2.5">
             <Monitor className="h-5 w-5 text-sky-400 shrink-0" />
             <div>
@@ -507,7 +507,7 @@ export const Windows11InstallerModal: React.FC<Windows11InstallerModalProps> = (
               onClose();
             }}
             aria-label="Close Windows 11 Installer"
-            className="rounded-lg border border-slate-800 bg-[#070B14] p-1.5 text-slate-400 hover:text-white transition-colors"
+            className="rounded-lg border border-slate-800 bg-[#060A12] p-1.5 text-slate-400 hover:text-white transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -515,7 +515,7 @@ export const Windows11InstallerModal: React.FC<Windows11InstallerModalProps> = (
 
         <div className="p-5 space-y-4">
           {/* Option 1: Direct Windows 11 Desktop App Install (PWA) */}
-          <div className="rounded-xl border border-sky-500/40 bg-[#070B14] p-4 space-y-3">
+          <div className="rounded-xl border border-sky-500/40 bg-[#060A12] p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-bold text-white">
@@ -603,7 +603,7 @@ export const Windows11InstallerModal: React.FC<Windows11InstallerModalProps> = (
           </div>
 
           {/* Option 2: Windows 11 Shortcut & Apps Registry Installer (.bat / .ps1 / Terminal) */}
-          <div className="rounded-xl border border-amber-500/40 bg-[#070B14] p-4 space-y-3">
+          <div className="rounded-xl border border-amber-500/40 bg-[#060A12] p-4 space-y-3">
             <div>
               <p className="text-sm font-bold text-white">
                 2. Windows 11 Installer Script &amp; Terminal Command
@@ -754,7 +754,7 @@ export const Windows11InstallerModal: React.FC<Windows11InstallerModalProps> = (
           </div>
 
           {/* Option 3: Build Standalone Native Windows 11 .exe Installer (Electron + NSIS) */}
-          <div className="rounded-xl border border-slate-800 bg-[#070B14] p-4 space-y-2.5">
+          <div className="rounded-xl border border-slate-800 bg-[#060A12] p-4 space-y-2.5">
             <div className="flex items-center gap-2">
               <Terminal className="h-4 w-4 text-slate-400 shrink-0" />
               <p className="text-xs font-bold text-slate-200">
@@ -790,7 +790,7 @@ export const Windows11InstallerModal: React.FC<Windows11InstallerModalProps> = (
           </div>
 
           {/* Section 4: Save Backup & Desktop Transfer */}
-          <div className="rounded-xl border border-slate-800 bg-[#070B14] p-4 space-y-3">
+          <div className="rounded-xl border border-slate-800 bg-[#060A12] p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2">
                 <FolderSync className="h-4 w-4 text-emerald-400 mt-0.5 shrink-0" />

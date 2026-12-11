@@ -6,6 +6,8 @@ import {
   DragonBallOutfitEra,
   EYE_COLOR_PRESETS,
   HAIR_COLOR_PRESETS,
+  HAIR_STYLE_OPTIONS,
+  FACE_STYLE_OPTIONS,
   HEIGHT_MAX_CM,
   HEIGHT_MIN_CM,
   WEIGHT_MAX_LBS,
@@ -71,6 +73,8 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
       bodyType: safeBody,
       heightCm: clampHeightCm(player.heightCm ?? 175),
       weightLbs: clampWeightLbs(player.weightLbs ?? 158),
+      hairStyleId: player.hairStyleId ?? 'goku_classic',
+      faceStyleId: player.faceStyleId ?? 'goku_heroic',
       hairColor: isValidHexColor(player.hairColor) ? player.hairColor : '#171923',
       eyeColor: isValidHexColor(player.eyeColor) ? player.eyeColor : '#111827',
       outfitStyle: player.outfitStyle ?? 'turtle_gi',
@@ -199,7 +203,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
         <button
           type="button"
           onClick={handleRandomizeAll}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#0D1424] px-4 py-2.5 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#0B111E] px-4 py-2.5 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap shrink-0"
         >
           <Dices className="h-4 w-4 text-amber-400" />
           Randomize Warrior
@@ -210,12 +214,12 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
         {/* Left 7 Columns: Structured Character Controls */}
         <div className="lg:col-span-7 space-y-5">
           {/* 1. Name Mode */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+          <section id="cc-identity" className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4 scroll-mt-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-xl tracking-wide text-white">
                 01. Warrior Name
               </h2>
-              <div className="flex items-center gap-1 rounded-2xl bg-[#080D1A] p-1.5 border border-slate-800/90">
+              <div className="flex items-center gap-1 rounded-lg bg-[#060A12] p-1 border border-slate-800">
                 {(
                   [
                     { id: 'FIRST_LAST', label: 'First & Last Name' },
@@ -231,7 +235,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                         soundEngine.playClick();
                         setDraft((prev) => ({ ...prev, nameMode: mode.id }));
                       }}
-                      className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
+                      className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         active
                           ? 'bg-amber-500 text-slate-950'
                           : 'text-slate-300 hover:text-white'
@@ -259,7 +263,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                       setDraft((prev) => ({ ...prev, firstName: e.target.value }))
                     }
                     placeholder="e.g. Son"
-                    className="w-full rounded-xl border border-slate-700/80 bg-[#080D1A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-700/80 bg-[#060A12] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -275,7 +279,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                       setDraft((prev) => ({ ...prev, lastName: e.target.value }))
                     }
                     placeholder="e.g. Gohan"
-                    className="w-full rounded-xl border border-slate-700/80 bg-[#080D1A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-700/80 bg-[#060A12] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -293,7 +297,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                     setDraft((prev) => ({ ...prev, customName: e.target.value }))
                   }
                   placeholder="Enter any custom warrior name..."
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#080D1A] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700/80 bg-[#060A12] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                 />
               </div>
             )}
@@ -304,7 +308,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
           </section>
 
           {/* 2. Gender & Age */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+          <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
             <h2 className="font-display text-xl tracking-wide text-white">
               02. Gender &amp; Age
             </h2>
@@ -330,7 +334,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                         className={`rounded-xl border px-4 py-2.5 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
                           active
                             ? 'border-amber-400 bg-amber-500 text-slate-950'
-                            : 'border-slate-700/80 bg-[#080D1A] text-slate-200 hover:border-slate-500'
+                            : 'border-slate-700/80 bg-[#060A12] text-slate-200 hover:border-slate-500'
                         }`}
                       >
                         {g.label}
@@ -353,7 +357,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                     value={ageText}
                     onChange={(e) => handleAgeInputChange(e.target.value)}
                     onBlur={handleAgeBlur}
-                    className="w-28 rounded-xl border border-slate-700/80 bg-[#080D1A] px-3 py-2 font-mono tabular-nums text-sm text-white focus:border-amber-400 focus:outline-none"
+                    className="w-28 rounded-xl border border-slate-700/80 bg-[#060A12] px-3 py-2 font-mono tabular-nums text-sm text-white focus:border-amber-400 focus:outline-none"
                   />
                   <div className="flex flex-wrap gap-1.5">
                     {[12, 18, 25, 40].map((presetAge) => (
@@ -368,7 +372,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                         className={`rounded-xl border px-3 py-2 text-xs font-mono tabular-nums font-semibold active:scale-[0.98] transition-all ${
                           draft.ageYears === presetAge
                             ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-                            : 'border-slate-700/80 bg-[#080D1A] text-slate-300 hover:border-slate-500'
+                            : 'border-slate-700/80 bg-[#060A12] text-slate-300 hover:border-slate-500'
                         }`}
                       >
                         {presetAge}
@@ -381,7 +385,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
           </section>
 
           {/* 3. Body Type, Height & Weight */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+          <section id="cc-physique" className="scroll-mt-20 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
             <h2 className="font-display text-xl tracking-wide text-white">
               03. Body Type, Height &amp; Weight
             </h2>
@@ -398,10 +402,10 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                       key={bt.id}
                       type="button"
                       onClick={() => handleBodyTypeChange(bt.id)}
-                      className={`rounded-2xl border p-3.5 text-left active:scale-[0.98] transition-all ${
+                      className={`rounded-xl border p-3.5 text-left active:scale-[0.98] transition-all ${
                         active
                           ? 'border-amber-400 bg-amber-500/15'
-                          : 'border-slate-800 bg-[#080D1A] hover:border-slate-600'
+                          : 'border-slate-800 bg-[#060A12] hover:border-slate-600'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -473,7 +477,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
           </section>
 
           {/* 04. Hair, Eyes & Outfit Attire */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+          <section id="cc-style" className="scroll-mt-20 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
             <h2 className="font-display text-xl tracking-wide text-white">
               04. Hair, Eyes &amp; Outfit Attire
             </h2>
@@ -530,13 +534,87 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
               </div>
             </div>
 
+            {/* Face Style Selector (Goku, Vegeta, Gohan, Broly, Stoic, Fierce) */}
+            <div className="space-y-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-between">
+                <span className="block text-xs font-semibold text-slate-300">
+                  Face Style &amp; Eye Contours
+                </span>
+                <span className="text-[11px] text-amber-400 font-medium">
+                  {FACE_STYLE_OPTIONS.find((f) => f.id === draft.faceStyleId)?.label ?? 'Goku Heroic'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {FACE_STYLE_OPTIONS.map((f) => {
+                  const selected = draft.faceStyleId === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setDraft((prev) => ({ ...prev, faceStyleId: f.id }));
+                      }}
+                      className={`rounded-lg border p-2.5 text-left transition-all active:scale-[0.98] ${
+                        selected
+                          ? 'border-amber-400 bg-amber-950/30'
+                          : 'border-slate-800 bg-[#060A12] hover:border-slate-600'
+                      }`}
+                    >
+                      <p className={`text-xs font-bold truncate ${selected ? 'text-amber-300' : 'text-slate-200'}`}>
+                        {f.label}
+                      </p>
+                      <p className="text-[10px] text-slate-400 line-clamp-1">{f.subtitle}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Hair Style Selector (including Bald) */}
+            <div className="space-y-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-between">
+                <span className="block text-xs font-semibold text-slate-300">
+                  Hair Style (Including Bald)
+                </span>
+                <span className="text-[11px] text-amber-400 font-medium">
+                  {HAIR_STYLE_OPTIONS.find((h) => h.id === draft.hairStyleId)?.label ?? 'Goku Classic'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {HAIR_STYLE_OPTIONS.map((h) => {
+                  const selected = draft.hairStyleId === h.id;
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setDraft((prev) => ({ ...prev, hairStyleId: h.id }));
+                      }}
+                      className={`rounded-lg border p-2.5 text-left transition-all active:scale-[0.98] ${
+                        selected
+                          ? 'border-amber-400 bg-amber-950/30'
+                          : 'border-slate-800 bg-[#060A12] hover:border-slate-600'
+                      }`}
+                    >
+                      <p className={`text-xs font-bold truncate ${selected ? 'text-amber-300' : 'text-slate-200'}`}>
+                        {h.label}
+                      </p>
+                      <p className="text-[10px] text-slate-400 line-clamp-1">{h.subtitle}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Outfit Style Selection */}
             <div className="space-y-3 pt-2 border-t border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="block text-xs font-semibold text-slate-300">
                   Body Outfit / Gi Style ({OUTFIT_STYLE_OPTIONS.length} Series Outfits)
                 </span>
-                <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-800/90 bg-[#080D1A] p-1">
+                <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-800/90 bg-[#060A12] p-1">
                   {(
                     [
                       { id: 'ALL', label: `All (${OUTFIT_STYLE_OPTIONS.length})` },
@@ -555,7 +633,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                           soundEngine.playClick();
                           setOutfitEra(tab.id);
                         }}
-                        className={`rounded-xl px-2.5 py-1 text-[11px] font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
+                        className={`rounded-md px-2.5 py-1 text-[11px] font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
                           active
                             ? 'bg-amber-500 text-slate-950'
                             : 'text-slate-300 hover:text-white'
@@ -591,8 +669,8 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                           bootColor: outfit.bootColor ?? prev.bootColor,
                         }));
                       }}
-                      className={`rounded-2xl border p-3 text-left active:scale-[0.98] transition-all ${
-                        active ? 'border-amber-400 bg-amber-500/15' : 'border-slate-800 bg-[#080D1A] hover:border-slate-600'
+                      className={`rounded-lg border p-3 text-left active:scale-[0.98] transition-all ${
+                        active ? 'border-amber-400 bg-amber-500/15' : 'border-slate-800 bg-[#060A12] hover:border-slate-600'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -647,7 +725,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
           </section>
 
           {/* 05. Wristbands & Boots */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+          <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
             <h2 className="font-display text-xl tracking-wide text-white">
               05. Wristbands &amp; Boots
             </h2>
@@ -671,7 +749,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                       wristbandColor: opt ? opt.defaultColor : prev.wristbandColor,
                     }));
                   }}
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#080D1A] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700/80 bg-[#060A12] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
                 >
                   {WRISTBAND_STYLE_OPTIONS.map((wb) => (
                     <option key={wb.id} value={wb.id}>
@@ -711,7 +789,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                       bootColor: opt ? opt.defaultColor : prev.bootColor,
                     }));
                   }}
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#080D1A] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700/80 bg-[#060A12] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
                 >
                   {BOOT_STYLE_OPTIONS.map((bo) => (
                     <option key={bo.id} value={bo.id}>
@@ -736,7 +814,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
           </section>
 
           {/* 06. Saiyan Armor & Scouters */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+          <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-xl tracking-wide text-white">
                 06. Saiyan Armor &amp; Scouters
@@ -764,7 +842,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                     soundEngine.playClick();
                     setDraft((prev) => ({ ...prev, saiyanArmorStyle: e.target.value }));
                   }}
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#080D1A] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700/80 bg-[#060A12] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
                 >
                   {SAIYAN_ARMOR_STYLE_OPTIONS.map((ar) => (
                     <option key={ar.id} value={ar.id}>
@@ -798,7 +876,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                     soundEngine.playClick();
                     setDraft((prev) => ({ ...prev, scouterStyle: e.target.value }));
                   }}
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#080D1A] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-700/80 bg-[#060A12] px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
                 >
                   {SCOUTER_STYLE_OPTIONS.map((sc) => (
                     <option key={sc.id} value={sc.id}>
@@ -838,7 +916,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
           </section>
 
           {/* 07. Race & Soul Alignment */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+          <section id="cc-lineage" className="scroll-mt-20 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-xl tracking-wide text-white">
                 07. Race &amp; Soul Alignment
@@ -864,10 +942,10 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                     key={r.id}
                     type="button"
                     onClick={() => handleRaceChange(r.id)}
-                    className={`rounded-2xl border px-3 py-2.5 text-left active:scale-[0.98] transition-all ${
+                    className={`rounded-lg border px-3 py-2.5 text-left active:scale-[0.98] transition-all ${
                       selected
                         ? `${r.borderColor} ${r.badgeBg}`
-                        : 'border-slate-800 bg-[#080D1A] hover:border-slate-600'
+                        : 'border-slate-800 bg-[#060A12] hover:border-slate-600'
                     }`}
                   >
                     <p className={`text-xs font-bold truncate ${selected ? r.accentText : 'text-slate-200'}`}>
@@ -885,6 +963,15 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
               <strong className={selectedRace.accentText}>{selectedRace.passiveTitle}:</strong>{' '}
               {selectedRace.passiveDescription}
             </p>
+
+            {draft.raceId === 'god_of_destruction' && (
+              <div className="rounded-xl border border-purple-500/60 bg-purple-950/40 p-3 text-xs text-purple-200 space-y-1">
+                <p className="font-bold text-purple-300">Naturally Immortal &amp; Ageless God of Destruction</p>
+                <p className="text-purple-200/90 leading-relaxed">
+                  Destroyers cannot die and are naturally flagged as Immortal. Biological age limits extend to 1,000,000 years with full transformation preservation. Destroyers never answer to King Yemma. Immortality can ONLY be removed through the omnipotent Super Dragon Balls.
+                </p>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
               <div className="space-y-0.5">
@@ -908,12 +995,12 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                         soundEngine.playClick();
                         setDraft((prev) => ({ ...prev, alignment: al }));
                       }}
-                      className={`rounded-xl px-3.5 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
+                      className={`rounded-lg px-3.5 py-2 text-xs font-bold active:scale-[0.98] transition-all whitespace-nowrap ${
                         active
                           ? al === 'GOOD'
                             ? 'bg-emerald-500 text-slate-950'
                             : 'bg-rose-500 text-white'
-                          : 'border border-slate-700/80 bg-[#080D1A] text-slate-300 hover:border-slate-500'
+                          : 'border border-slate-700/80 bg-[#060A12] text-slate-300 hover:border-slate-500'
                       }`}
                     >
                       {al === 'GOOD' ? 'Good (Hero)' : 'Evil (Villain)'}
@@ -934,6 +1021,8 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
             bodyType={draft.bodyType}
             heightCm={draft.heightCm}
             weightLbs={draft.weightLbs}
+            hairStyleId={draft.hairStyleId}
+            faceStyleId={draft.faceStyleId}
             hairColor={draft.hairColor}
             eyeColor={draft.eyeColor}
             outfitStyle={draft.outfitStyle}
@@ -951,14 +1040,14 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
             alignment={draft.alignment}
           />
 
-          <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 space-y-2.5">
+          <div className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 space-y-2.5">
             <button
               type="button"
               onClick={() => {
                 soundEngine.playTransform();
                 onCreateNewWarrior(sanitizedDraft);
               }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
             >
               <Play className="h-4 w-4" />
               {hasExistingSave ? 'Start New Journey With This Warrior' : 'Create Warrior & Start Training'}
@@ -972,7 +1061,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                     soundEngine.playTransform();
                     onApplyToExistingWarrior(sanitizedDraft);
                   }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 active:scale-[0.98] transition-all whitespace-nowrap"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <UserCheck className="h-4 w-4" />
                   Apply Look &amp; Name to Current Save
@@ -991,7 +1080,7 @@ export const CharacterCreatorScreen: React.FC<CharacterCreatorScreenProps> = ({
                 soundEngine.playClick();
                 onCancel();
               }}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-[#080D1A] px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white active:scale-[0.98] transition-all"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#060A12] px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white active:scale-[0.98] transition-all"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-400" />
               Return to Title Menu

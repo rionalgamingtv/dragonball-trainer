@@ -265,7 +265,11 @@ export function computeAfterlifeNodeDrillReward(
     node.masterId ?? player.otherworldTraining?.activeMasterId ?? 'north_kai';
   const masterMeta = getOtherworldKaiMaster(targetMasterId);
 
-  const momentumScale = computeTrainingMomentumMultiplier(player.basePowerLevel);
+  const momentumScale = computeTrainingMomentumMultiplier(
+    player.basePowerLevel,
+    player.divineRank,
+    player.hasGodhood
+  );
   const deadSpiritBonus = player.isDead ? 1.35 : 1.0;
 
   const powerGain = Math.max(
@@ -273,7 +277,7 @@ export function computeAfterlifeNodeDrillReward(
     Math.round(
       90 *
         momentumScale *
-        Math.pow(node.powerMultiplier, 1.08) *
+        Math.pow(node.powerMultiplier, 0.72) *
         deadSpiritBonus
     )
   );
@@ -282,6 +286,7 @@ export function computeAfterlifeNodeDrillReward(
     2,
     Math.round(2.5 * node.statMultiplier * (player.isDead ? 1.25 : 1))
   );
+  const zeniMomentum = Math.max(1, Math.pow(momentumScale, 0.35));
 
   return {
     targetMasterId,
@@ -292,7 +297,7 @@ export function computeAfterlifeNodeDrillReward(
     kiGain: statBase + (targetMasterId === 'east_kai' || targetMasterId === 'supreme_kai' ? 2 : 0),
     speedGain: statBase + (targetMasterId === 'west_kai' ? 2 : 0),
     enduranceGain: statBase + (targetMasterId === 'north_kai' ? 2 : 0),
-    zeniGain: Math.round(110 * node.powerMultiplier),
+    zeniGain: Math.round(110 * node.powerMultiplier * zeniMomentum),
     zenkaiGain: player.raceId === 'saiyan' ? 12 : 0,
     masteryGain: node.masteryBonusXp,
     spiritXpGain: player.isDead ? node.spiritXpBonus : Math.round(node.spiritXpBonus * 0.4),

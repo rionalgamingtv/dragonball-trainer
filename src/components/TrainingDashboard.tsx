@@ -29,7 +29,7 @@ export const TrainingDashboard: React.FC<TrainingDashboardProps> = ({ player }) 
   const growthMultiple = firstEntry.basePower > 0 ? (latestEntry.basePower / firstEntry.basePower).toFixed(1) : '1.0';
 
   return (
-    <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+    <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
         <div>
           <h2 className="flex items-center gap-2 font-display text-xl tracking-wide text-white">
@@ -41,11 +41,11 @@ export const TrainingDashboard: React.FC<TrainingDashboardProps> = ({ player }) 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tabular">
-          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3.5 py-2">
+          <div className="rounded-lg border border-slate-800/80 bg-[#060A12] px-3.5 py-2">
             <span className="text-slate-400">Total Growth: </span>
             <span className="font-bold text-emerald-400">{growthMultiple}x</span>
           </div>
-          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-3.5 py-2">
+          <div className="rounded-lg border border-slate-800/80 bg-[#060A12] px-3.5 py-2">
             <span className="text-slate-400">Timeline Span: </span>
             <span className="font-bold text-amber-300">{chartData.length} Years Recorded</span>
           </div>
@@ -80,7 +80,7 @@ export const TrainingDashboard: React.FC<TrainingDashboardProps> = ({ player }) 
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#070B14',
+                backgroundColor: '#060A12',
                 borderColor: '#1E293B',
                 borderRadius: '8px',
                 color: '#F8FAFC',

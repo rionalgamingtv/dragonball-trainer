@@ -253,7 +253,11 @@ export function computeAfterlifeTickRates(player: PlayerProgress) {
   const targetNode = getAfterlifeNodeById(targetNodeId);
   const realmBoost = 1 + Math.max(0, targetNode.powerMultiplier - 1) * 0.45;
 
-  const momentumScale = computeTrainingMomentumMultiplier(player.basePowerLevel);
+  const momentumScale = computeTrainingMomentumMultiplier(
+    player.basePowerLevel,
+    player.divineRank,
+    player.hasGodhood
+  );
 
   const powerGain = Math.max(
     12,
@@ -285,7 +289,11 @@ export function computeAfterlifeTickRates(player: PlayerProgress) {
 
 export function computeHfilTickRates(player: PlayerProgress) {
   const focus: AfterlifeAutoFocus = player.afterlifeTraining?.focus ?? 'BALANCED';
-  const momentumScale = computeTrainingMomentumMultiplier(player.basePowerLevel);
+  const momentumScale = computeTrainingMomentumMultiplier(
+    player.basePowerLevel,
+    player.divineRank,
+    player.hasGodhood
+  );
   const powerGain = Math.max(10, Math.round(42 * momentumScale));
 
   return {

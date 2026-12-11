@@ -344,7 +344,7 @@ function createFreshWarriorProgress(
 ): PlayerProgress {
   const chosenRace = getRaceById(raceId);
   const bloodline = rollSaiyanBloodline(chosenRace.id);
-  const startBasePL = 50;
+  const startBasePL = chosenRace.id === 'god_of_destruction' ? 250 : 50;
   const statBonus = bloodline.classMeta?.startingStatBonus ?? 0;
   const clampedAge = Math.max(1, Math.min(9999, Math.round(ageYears)));
   const resolvedName = appearance
@@ -376,6 +376,8 @@ function createFreshWarriorProgress(
     customName:
       appearance?.customName?.trim() ||
       (appearance?.nameMode === 'FIRST_LAST' ? resolvedName : resolvedName),
+    hairStyleId: appearance?.hairStyleId ?? INITIAL_PLAYER_PROGRESS.hairStyleId ?? 'goku_classic',
+    faceStyleId: appearance?.faceStyleId ?? INITIAL_PLAYER_PROGRESS.faceStyleId ?? 'goku_heroic',
     hairColor: isValidHexColor(appearance?.hairColor)
       ? appearance.hairColor
       : INITIAL_PLAYER_PROGRESS.hairColor,
@@ -421,6 +423,9 @@ function createFreshWarriorProgress(
       [chosenRace.baseFormId]: 100,
     },
     gravityAcclimation: { 1: 100 },
+    hasImmortality: chosenRace.id === 'god_of_destruction' ? true : false,
+    hasGodhood: chosenRace.id === 'god_of_destruction' ? true : false,
+    divineRank: chosenRace.id === 'god_of_destruction' ? 'godhood' : 'mortal',
     isDead: false,
     afterlifeEndsAt: null,
     afterlifeFallenTo: undefined,
@@ -693,7 +698,7 @@ function loadSavedProgress(): { progress: PlayerProgress; hasSave: boolean } {
       sanitizeFiniteNumber(
         parsed.basePowerLevel,
         INITIAL_PLAYER_PROGRESS.basePowerLevel,
-        1500
+        50
       )
     );
 
@@ -2601,7 +2606,7 @@ export default function App() {
 
         let nextBasePL = Math.min(MAX_POWER_LEVEL, prev.basePowerLevel + powerGain);
         const extraGravityZenkai = isSaiyan && pPrevAccl < 100 ? 10 : 0;
-        let nextZenkai = prev.zenkaiCharge + zenkaiGain + extraGravityZenkai;
+        let nextZenkai = prev.zenkaiCharge + (zenkaiGain ?? 0) + extraGravityZenkai;
         let nextZenkaiCount = prev.zenkaiCount;
 
         let nextLog = prev.trainingActivityLog;
@@ -3240,8 +3245,14 @@ export default function App() {
       const kiGain = Math.round(reward.kiGain * humanKiSpdBonus * potentialBonuses.kiMult);
       const speedGain = Math.round(reward.speedGain * humanKiSpdBonus * potentialBonuses.speedMult);
       const enduranceGain = Math.round(reward.enduranceGain * namekEndBonus * potentialBonuses.strEndMult);
+      const drillMomentum = computeTrainingMomentumMultiplier(
+        prev.basePowerLevel,
+        prev.divineRank,
+        prev.hasGodhood
+      );
+      const zeniMomentum = Math.max(1, Math.pow(drillMomentum, 0.38));
       const zeniGain = Math.round(
-        reward.zeniGain * androidPowerBonus * activeGalaxy.zeniMultiplier * allyMods.zeniMultiplier
+        reward.zeniGain * zeniMomentum * androidPowerBonus * activeGalaxy.zeniMultiplier * allyMods.zeniMultiplier
       );
       const staminaCost =
         prev.hasGodhood || prev.hasImmortality
@@ -3566,6 +3577,18 @@ export default function App() {
       );
       return;
     }
+    if (player.gravityChamberMaintenanceUntil && Date.now() < player.gravityChamberMaintenanceUntil) {
+      showTemporaryBanner(
+        'Gravity Chamber is currently closed for maintenance & cleaning! Re-opens soon.'
+      );
+      return;
+    }
+    if (player.raceId === 'android') {
+      showTemporaryBanner(
+        'Bio-Droids and synthetic androids do not use gravity chamber training!'
+      );
+      return;
+    }
     if (!isInsideGravityChamber(player)) {
       showTemporaryBanner(
         'You are outside the Gravity Chamber! Only inside the Capsule Gravity Chamber can you change gravity.'
@@ -3575,7 +3598,12 @@ export default function App() {
     setPlayer((prev) => {
       if (prev.isDead || !isInsideGravityChamber(prev)) return prev;
       const maxUnlocked = getMaxUnlockedGravity(prev);
-      const clamped = Math.max(1, Math.min(maxUnlocked, Math.round(multiplier)));
+      const isHuman = prev.raceId === 'human';
+      const effectiveMax = isHuman ? Math.min(200, maxUnlocked) : maxUnlocked;
+      if (isHuman && multiplier > 200) {
+        showTemporaryBanner('Humans can only train up to 200x gravity! Exceeding 200x will crush human bones.');
+      }
+      const clamped = Math.max(1, Math.min(effectiveMax, Math.round(multiplier)));
       const matchingTier =
         [...GRAVITY_TIERS]
           .reverse()
@@ -5173,15 +5201,15 @@ export default function App() {
   };
 
   const handlePlayerDeath = (defeatedBy: string) => {
-    if (player.hasGodhood || player.hasImmortality) {
+    if (player.hasGodhood || player.hasImmortality || player.raceId === 'god_of_destruction') {
       showTemporaryBanner(
-        `${player.warriorName} cannot die with ${player.hasGodhood ? 'Divine Godhood' : 'Eternal Immortality'} — King Yemma cannot judge you!`
+        `${player.warriorName} is an immortal divine being — King Yemma holds no authority over a God of Destruction!`
       );
       return;
     }
     setShakeKey((k) => k + 1);
     setPlayer((prev) => {
-      if (prev.hasGodhood || prev.hasImmortality) return prev;
+      if (prev.hasGodhood || prev.hasImmortality || prev.raceId === 'god_of_destruction') return prev;
       return {
         ...prev,
         isDead: true,
@@ -5294,24 +5322,25 @@ export default function App() {
       const g = TRAINING_GEAR.find((item) => item.id === gid);
       return acc + (g ? g.gainMultiplierBonus : 0);
     }, 1);
-    const momentum = computeTrainingMomentumMultiplier(
-      player.basePowerLevel,
-      player.divineRank,
-      player.hasGodhood
-    );
+    const rankFactor =
+      player.divineRank === 'senior_god'
+        ? 1.5
+        : player.divineRank === 'godhood' || player.hasGodhood
+        ? 1.25
+        : 1.0;
     const powerGain = Math.max(
       240,
       Math.round(
-        Math.max(120, player.basePowerLevel * 0.045) *
-          Math.max(1, Math.min(8, Math.sqrt(grav.multiplier) * 0.5)) *
-          Math.min(5, gearMult) *
-          momentum
+        Math.max(240, player.basePowerLevel * 0.14) *
+          Math.min(3.0, 1 + Math.sqrt(grav.multiplier) * 0.08) *
+          (1 + Math.min(1.5, (gearMult - 1) * 0.12)) *
+          rankFactor
       )
     );
-    const statGainEach = Math.max(8, Math.round(14 * Math.sqrt(grav.multiplier) * momentum));
-    const masteryGain = 18;
+    const statGainEach = Math.max(6, Math.round(6 + Math.sqrt(grav.multiplier) * 1.4));
+    const masteryGain = 22;
     const staminaCost = Math.min(player.maxStamina, 55);
-    const zeniCost = Math.min(25000, 350 + (player.timeChamberVisits ?? 0) * 450);
+    const zeniCost = Math.min(250000, 350 + (player.timeChamberVisits ?? 0) * 1200);
     return { powerGain, statGainEach, masteryGain, staminaCost, zeniCost };
   }, [player]);
 
@@ -5878,10 +5907,10 @@ export default function App() {
   };
 
   const handleGrandPriestRematchLoss = () => {
-    if (player.hasGodhood || player.hasImmortality) return;
+    if (player.hasGodhood || player.hasImmortality || player.raceId === 'god_of_destruction') return;
     setShakeKey((k) => k + 1);
     setPlayer((prev) => {
-      if (prev.hasGodhood || prev.hasImmortality) return prev;
+      if (prev.hasGodhood || prev.hasImmortality || prev.raceId === 'god_of_destruction') return prev;
       return {
         ...prev,
         isGrandPriest: false,
@@ -6088,9 +6117,18 @@ export default function App() {
           ? 'Divine godhood relinquished — Grand Zeno returned as Omni-King and the Omni-King title was removed from you.'
           : 'Divine godhood relinquished — returned to mortal status.';
       } else if (wishId === 'REMOVE_IMMORTALITY') {
+        if (prev.raceId === 'god_of_destruction' && !isSuper) {
+          showTemporaryBanner(
+            'The Eternal Dragon recoils: "I lack the divine power to strip immortality from a God of Destruction! Only the Super Dragon Balls can alter a Destroyer’s divine nature!"'
+          );
+          return prev;
+        }
         nextHasImmortality = false;
         wishTitle = 'Relinquish Eternal Immortality';
-        outcomeSummary = 'Eternal immortality relinquished — returned to normal mortal aging.';
+        outcomeSummary =
+          prev.raceId === 'god_of_destruction'
+            ? 'Super Shenron altered your divine physiology — your Destroyer immortality has been revoked, making you mortal.'
+            : 'Eternal immortality relinquished — returned to normal mortal aging.';
       } else if (wishId === 'REVIVE_AFTERLIFE') {
         const wasInHfil = prev.yemmaVerdict === 'HFIL';
         nextIsDead = false;
@@ -6973,7 +7011,7 @@ export default function App() {
   const liveEffectivePL = getEffectivePowerLevel(player);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#070B14] text-slate-100 flex flex-col">
+    <div className="min-h-screen overflow-x-clip bg-[#060A12] text-slate-100 flex flex-col">
       <a
         href="#main-workspace"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-amber-500 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-slate-950"
@@ -6981,117 +7019,75 @@ export default function App() {
         Skip to game workspace
       </a>
 
-      {/* Streamlined 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070B14]/90 backdrop-blur-md">
-        <div className="mx-auto flex w-full app-shell-container items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 py-2.5">
-          {/* Zone 1: Brand Wordmark */}
+      {/* Strict 3-Zone Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060A12]/95 backdrop-blur-md">
+        <div className="mx-auto flex w-full app-shell-container items-center justify-between gap-8 px-4 sm:px-6 py-3">
+          {/* Zone 1: Single-element Brand Wordmark */}
           <button
             type="button"
             onClick={() => setScreen('TITLE_MENU')}
-            className="font-display text-lg sm:text-2xl font-bold tracking-wide text-amber-400 whitespace-nowrap shrink-0 rounded-xl px-1.5 py-0.5 hover:text-amber-300 transition-colors"
+            className="font-display text-xl sm:text-2xl font-bold tracking-wide text-amber-400 whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
           >
             Saiyan Ascent
           </button>
 
-          {/* Zone 2: Live Scouter Telemetry Strip (Playing) OR Overview Links (Menu) */}
+          {/* Zone 2: 4-5 Single-Line Navigation Links */}
           {screen === 'PLAYING' ? (
-            <div className="hidden md:flex items-center gap-3 xl:gap-5 text-xs min-w-0 overflow-hidden">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400">Combat PL</span>
-                <span className="font-mono-tabular font-bold text-amber-300">
-                  {formatPowerNumber(liveEffectivePL)}
-                </span>
-              </div>
-              <span aria-hidden="true" className="text-slate-700">|</span>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400">Zeni</span>
-                <span className="font-mono-tabular font-semibold text-slate-200">
-                  {player.zeni.toLocaleString()} Z
-                </span>
-              </div>
-              <span aria-hidden="true" className="text-slate-700">|</span>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400">Year</span>
-                <span className="font-mono-tabular font-semibold text-slate-200">
-                  {player.worldYear}
-                </span>
-              </div>
-              {player.isOmniKing && (
-                <>
-                  <span aria-hidden="true" className="text-slate-700">|</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-amber-300 whitespace-nowrap">
-                    <Crown className="h-3.5 w-3.5 text-amber-300" />
-                    New Omni-King
-                  </span>
-                </>
-              )}
-              {isKingOfSaiyans(player) && (
-                <>
-                  <span aria-hidden="true" className="text-slate-700">|</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-rose-300 whitespace-nowrap">
-                    <Crown className="h-3.5 w-3.5 text-rose-400" />
-                    King of the Saiyans
-                  </span>
-                </>
-              )}
-              {player.isGrandPriest && (
-                <>
-                  <span aria-hidden="true" className="text-slate-700">|</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-sky-300 whitespace-nowrap">
-                    <Crown className="h-3.5 w-3.5 text-amber-300" />
-                    {player.formerGrandPriestReadyToChallenge
-                      ? 'Rematch Ready'
-                      : formerGpSecRemaining > 0
-                      ? `Grand Priest · ${formatDurationClock(formerGpSecRemaining)}`
-                      : 'New Grand Priest'}
-                  </span>
-                </>
-              )}
-              {player.isDead && (
-                <>
-                  <span aria-hidden="true" className="text-slate-700">|</span>
-                  <span
-                    className={`font-semibold font-mono-tabular whitespace-nowrap ${
-                      player.yemmaVerdict === 'HFIL'
-                        ? 'text-rose-300'
-                        : player.yemmaVerdict === 'PENDING'
-                        ? 'text-amber-300'
-                        : 'text-cyan-300'
+            <nav
+              aria-label="Primary Realms"
+              className="hidden md:flex items-center gap-6 text-sm font-medium"
+            >
+              {primaryHeaderTabs.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveTab(tab.id);
+                    }}
+                    className={`whitespace-nowrap shrink-0 transition-colors underline-offset-8 hover:underline ${
+                      active
+                        ? 'text-amber-300 font-semibold underline decoration-amber-400'
+                        : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    {player.yemmaVerdict === 'PENDING'
-                      ? 'Awaiting King Yemma'
-                      : player.yemmaVerdict === 'HFIL'
-                      ? 'HFIL (Dragon Balls Only)'
-                      : `Otherworld (${formatDurationClock(afterlifeSecRemaining)})`}
-                  </span>
-                </>
-              )}
-              {player.blackStarDoomEndsAt && (
-                <>
-                  <span aria-hidden="true" className="text-slate-700">|</span>
-                  <span className="font-semibold font-mono-tabular text-rose-300 whitespace-nowrap">
-                    Black Star: {formatDurationClock(blackStarDoomSecRemaining)} ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
-                  </span>
-                </>
-              )}
-              {player.omegaShenronActive && player.omegaShenronDoomEndsAt && (
-                <>
-                  <span aria-hidden="true" className="text-slate-700">|</span>
-                  <span className="font-semibold font-mono-tabular text-purple-300 whitespace-nowrap">
-                    Omega Doom: {formatDurationClock(omegaDoomSecRemaining)}
-                  </span>
-                </>
-              )}
-              {trainingMode === 'AUTO' && autoTrainingActive && (
-                <>
-                  <span aria-hidden="true" className="text-slate-700">|</span>
-                  <span className="font-medium text-emerald-300 font-mono-tabular whitespace-nowrap">
-                    Auto +{formatPowerNumber(autoTrainStats.totalPowerGained)} PL
-                  </span>
-                </>
-              )}
-            </div>
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </nav>
+          ) : screen === 'CHARACTER_CREATION' ? (
+            <nav
+              aria-label="Creator Sections"
+              className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400"
+            >
+              <a
+                href="#cc-identity"
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
+              >
+                Identity
+              </a>
+              <a
+                href="#cc-physique"
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
+              >
+                Physique
+              </a>
+              <a
+                href="#cc-style"
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
+              >
+                Style &amp; Gear
+              </a>
+              <a
+                href="#cc-lineage"
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
+              >
+                Race &amp; Soul
+              </a>
+            </nav>
           ) : (
             <nav
               aria-label="Overview sections"
@@ -7099,109 +7095,54 @@ export default function App() {
             >
               <a
                 href="#how-it-works"
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
               >
                 Realms &amp; Sagas
               </a>
               <a
                 href="#transformations-preview"
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
               >
                 Forms
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setScreen('CHARACTER_CREATION');
+                }}
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
+              >
+                Character Creator
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setVolumeModalOpen(true);
+                }}
+                className="hover:text-white hover:underline underline-offset-8 transition-colors whitespace-nowrap shrink-0"
+              >
+                Audio
+              </button>
             </nav>
           )}
 
-          {/* Zone 3: Focused Rounded Utility Controls */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Zone 3: Single Primary Action */}
+          <div className="flex items-center shrink-0">
             {screen === 'PLAYING' ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setQuickJumpOpen(true);
-                  }}
-                  title="Quick Jump to any realm, Dojo section, or setting (Ctrl+K or /)"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-[#0D1424] px-3 py-1.5 text-xs font-semibold text-slate-100 hover:border-amber-400/60 hover:bg-slate-800/80 transition-all duration-150 whitespace-nowrap shrink-0"
-                >
-                  <Search className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">Quick Jump</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setProfileModalOpen(true);
-                  }}
-                  title="Edit Warrior Profile"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
-                >
-                  <User className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="hidden lg:inline">Profile</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setShopModalOpen(true);
-                  }}
-                  title="West City Outfitter Clothing & Gear Shop"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 transition-all duration-150 whitespace-nowrap shrink-0"
-                >
-                  <ShoppingBag className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">Shop</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setA11yModalOpen(true);
-                  }}
-                  title="Display & Accessibility"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
-                >
-                  <Eye className="h-3.5 w-3.5 text-cyan-400" />
-                  <span className="hidden lg:inline">Display</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSoundEnabled((s) => !s)}
-                  title={soundEnabled ? 'Mute Audio' : 'Unmute Audio'}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] p-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
-                >
-                  {soundEnabled ? (
-                    <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-                  ) : (
-                    <VolumeX className="h-3.5 w-3.5 text-slate-500" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setVolumeModalOpen(true);
-                  }}
-                  title="Audio Mixer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-[#0D1424] p-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-800/70 transition-all duration-150 whitespace-nowrap shrink-0"
-                >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
-                </button>
-                <Windows11InstallButton
-                  variant="header"
-                  onOpenModal={() => setWin11InstallerOpen(true)}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setScreen('TITLE_MENU');
-                  }}
-                  className="ml-0.5 rounded-full border border-slate-700 bg-[#131C2E] px-3.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition-all duration-150 whitespace-nowrap shrink-0"
-                >
-                  Menu
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setQuickJumpOpen(true);
+                }}
+                title="Quick Jump to any realm, Dojo section, or setting (Ctrl+K or /)"
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <span>Quick Jump</span>
+              </button>
             ) : screen === 'CHARACTER_CREATION' ? (
               <button
                 type="button"
@@ -7209,7 +7150,7 @@ export default function App() {
                   soundEngine.playClick();
                   setScreen('TITLE_MENU');
                 }}
-                className="rounded-full border border-slate-700 bg-[#131C2E] px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                className="rounded-lg border border-slate-700 bg-[#0B111E] px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
               >
                 Back to Menu
               </button>
@@ -7217,7 +7158,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={startOrContinueGame}
-                className="rounded-full bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                className="rounded-lg bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
               >
                 {hasExistingSave ? 'Continue Training' : 'Start Training'}
               </button>
@@ -7236,28 +7177,28 @@ export default function App() {
           onCancel={() => setScreen('TITLE_MENU')}
         />
       ) : screen === 'TITLE_MENU' ? (
-        <main className="flex-1 mx-auto w-full app-shell-container px-3 sm:px-6 py-4 sm:py-8 space-y-6 sm:space-y-10 animate-panel-reveal">
-          <section className="grid gap-5 lg:gap-8 lg:grid-cols-12 items-stretch rounded-3xl border border-slate-800/90 bg-[#0D1424] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
-            <div className="lg:col-span-6 p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
-              <div className="space-y-2.5 sm:space-y-3">
+        <main className="flex-1 mx-auto w-full app-shell-container px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-10 animate-panel-reveal">
+          <section className="grid gap-6 lg:gap-8 lg:grid-cols-12 items-stretch rounded-2xl border border-slate-800/80 bg-[#0B111E] overflow-hidden">
+            <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-3">
                 <p className="text-xs font-medium text-amber-400">
                   Galaxy · Afterlife · Tournaments · Saga Battles · Dragon Balls
                 </p>
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white [text-wrap:balance]">
                   Train Across the Cosmos. Ascend as the Omni-King.
                 </h1>
-                <p className="text-xs sm:text-sm leading-relaxed text-slate-300 max-w-xl">
-                  Forge your fighter across 8 races, chart DBZ/DBGT/DBS worlds, pick a Kai mentor in Otherworld, battle through Saga bosses up to the Grand Priest and Grand Zeno (up to 990T Power Level), win Tournaments, and summon Shenron, Porunga, or Super Shenron.
+                <p className="text-sm leading-relaxed text-slate-300 max-w-xl">
+                  Forge your fighter across 8 races, chart DBZ/DBGT/DBS worlds, train under Kai mentors in Otherworld, clear Saga bosses through Grand Priest and Grand Zeno, win Tournaments, and summon the Dragon Gods.
                 </p>
               </div>
 
-              {/* Warrior Name, Age & Race Selector */}
-              <div className="rounded-2xl border border-slate-800/90 bg-[#080D1A] p-4 sm:p-5 space-y-3">
-                <div className="flex flex-col sm:flex-row gap-2.5">
+              {/* Warrior Setup — Flush Hairline Section (no nested rounded box) */}
+              <div className="border-t border-b border-slate-800/80 py-5 space-y-4">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1">
                     <label
                       htmlFor="title-warrior-name"
-                      className="block text-xs font-semibold text-slate-300 mb-1"
+                      className="block text-xs font-semibold text-slate-300 mb-1.5"
                     >
                       Warrior Name
                     </label>
@@ -7276,13 +7217,13 @@ export default function App() {
                         }
                       }}
                       placeholder="Name your warrior..."
-                      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                      className="w-full rounded-lg border border-slate-700/80 bg-[#060A12] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                     />
                   </div>
                   <div className="w-full sm:w-44">
                     <label
                       htmlFor="title-warrior-age"
-                      className="block text-xs font-semibold text-slate-300 mb-1"
+                      className="block text-xs font-semibold text-slate-300 mb-1.5"
                     >
                       Age (yrs)
                     </label>
@@ -7334,7 +7275,7 @@ export default function App() {
                             });
                           }
                         }}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono-tabular text-sm text-white focus:border-amber-400 focus:outline-none"
+                        className="w-full rounded-lg border border-slate-700/80 bg-[#060A12] px-3 py-2 font-mono-tabular text-sm text-white focus:border-amber-400 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -7346,7 +7287,7 @@ export default function App() {
                             birthWorldYear: prev.worldYear - 18,
                           }));
                         }}
-                        className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-[11px] font-semibold text-slate-200 hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+                        className="rounded-lg border border-slate-700/80 bg-[#060A12] px-2.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
                       >
                         Reset 18
                       </button>
@@ -7355,18 +7296,18 @@ export default function App() {
                 </div>
 
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <p className="text-xs font-semibold text-slate-300">
                       Warrior Race {hasExistingSave ? '(Locked)' : ''}
                     </p>
                     {hasExistingSave && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-300">
                         <Lock className="h-3 w-3" />
-                        Permanent once created (even with Dragon Balls)
+                        Permanent once created
                       </span>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     {WARRIOR_RACES.map((r) => {
                       const selected = player.raceId === r.id;
                       return (
@@ -7379,14 +7320,14 @@ export default function App() {
                             selected
                               ? `${r.borderColor} ${r.badgeBg}`
                               : hasExistingSave
-                              ? 'border-slate-800/70 bg-slate-900/40 opacity-50 cursor-not-allowed'
-                              : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+                              ? 'border-slate-800/70 bg-[#060A12]/50 opacity-50 cursor-not-allowed'
+                              : 'border-slate-800 bg-[#060A12] hover:border-slate-600'
                           }`}
                         >
-                          <p className={`text-xs font-bold ${selected ? r.accentText : 'text-slate-200'}`}>
+                          <p className={`text-xs font-bold truncate ${selected ? r.accentText : 'text-slate-200'}`}>
                             {r.shortName}
                           </p>
-                          <p className="text-[11px] text-slate-400 truncate">
+                          <p className="text-[11px] font-mono-tabular text-slate-400 truncate">
                             {getFormsForRace(r.id).length} Forms
                           </p>
                         </button>
@@ -7394,80 +7335,77 @@ export default function App() {
                     })}
                   </div>
                   {hasExistingSave && (
-                    <p className="mt-1.5 text-[11px] text-slate-400">
-                      To play as a different race, open <strong className="text-amber-300">Character Creator</strong> and start a new journey.
+                    <p className="mt-2 text-xs text-slate-400">
+                      To switch races, launch a new warrior in <strong className="text-amber-300">Character Creator</strong>.
                     </p>
                   )}
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2.5 text-xs text-slate-300 leading-relaxed">
                     <strong className={activeRace.accentText}>{activeRace.passiveTitle}:</strong>{' '}
                     {activeRace.passiveDescription}
                   </p>
                   {saiyanClassMeta && (
-                    <div className="mt-2 rounded-lg border border-slate-800 bg-slate-900/75 px-3 py-2 text-xs space-y-0.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-slate-400">
-                          Saiyan Bloodline Rank:{' '}
-                          <strong className={saiyanClassMeta.accentText}>
-                            {saiyanClassMeta.label}
-                          </strong>
-                        </span>
-                        <span
-                          className={`font-semibold ${
-                            player.hasLegendaryBloodline ? 'text-lime-300' : 'text-amber-300'
-                          }`}
-                        >
-                          {player.hasLegendaryBloodline
-                            ? 'Legendary SSJ Bloodline'
-                            : 'Standard Bloodline'}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400">{saiyanClassMeta.description}</p>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-slate-800/70 pt-2.5">
+                      <span className="text-slate-400">
+                        Bloodline:{' '}
+                        <strong className={saiyanClassMeta.accentText}>
+                          {saiyanClassMeta.label}
+                        </strong>
+                      </span>
+                      <span
+                        className={`font-semibold ${
+                          player.hasLegendaryBloodline ? 'text-lime-300' : 'text-amber-300'
+                        }`}
+                      >
+                        {player.hasLegendaryBloodline
+                          ? 'Legendary SSJ Bloodline'
+                          : 'Standard Bloodline'}
+                      </span>
                     </div>
                   )}
 
                   {/* Soul Alignment Selector */}
-                  <div className="mt-2.5 rounded-lg border border-slate-800 bg-slate-900/75 px-3 py-2.5 space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-3">
+                    <div>
                       <span className="text-xs font-semibold text-slate-300">
-                        Soul Alignment (King Yemma Judgment)
+                        Soul Alignment
                       </span>
-                      <div className="flex items-center gap-1.5">
-                        {(['GOOD', 'EVIL'] as WarriorAlignment[]).map((al) => {
-                          const currentAl =
-                            player.alignment ?? getDefaultAlignmentForRace(player.raceId);
-                          const active = currentAl === al;
-                          return (
-                            <button
-                              key={al}
-                              type="button"
-                              disabled={player.isDead}
-                              onClick={() => handleUpdateAlignment(al)}
-                              className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                                active
-                                  ? al === 'GOOD'
-                                    ? 'bg-emerald-500 text-slate-950'
-                                    : 'bg-rose-500 text-white'
-                                  : 'border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500'
-                              } disabled:opacity-50 disabled:cursor-not-allowed`}
-                            >
-                              {al === 'GOOD' ? 'Good (Hero)' : 'Evil (Villain)'}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      <p className="text-[11px] text-slate-400">
+                        {player.hasGodhood || player.hasImmortality
+                          ? 'Godhood / Immortality active: King Yemma cannot judge you.'
+                          : (player.alignment ?? getDefaultAlignmentForRace(player.raceId)) === 'EVIL'
+                          ? 'Evil souls go straight to HFIL on death.'
+                          : 'Good souls enter Otherworld on death.'}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-400">
-                      {player.hasGodhood || player.hasImmortality
-                        ? 'Godhood / Immortality active: King Yemma cannot judge you and cannot force you into HFIL.'
-                        : (player.alignment ?? getDefaultAlignmentForRace(player.raceId)) === 'EVIL'
-                        ? 'Evil souls are sent straight to HFIL on death and can only return with Dragon Balls.'
-                        : 'Good souls are allowed into Otherworld on death to travel Snake Way & train at Grand Kai’s Palace.'}
-                    </p>
+                    <div className="flex items-center gap-1 rounded-lg bg-[#060A12] p-1 border border-slate-800">
+                      {(['GOOD', 'EVIL'] as WarriorAlignment[]).map((al) => {
+                        const currentAl =
+                          player.alignment ?? getDefaultAlignmentForRace(player.raceId);
+                        const active = currentAl === al;
+                        return (
+                          <button
+                            key={al}
+                            type="button"
+                            disabled={player.isDead}
+                            onClick={() => handleUpdateAlignment(al)}
+                            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                              active
+                                ? al === 'GOOD'
+                                  ? 'bg-emerald-500 text-slate-950'
+                                  : 'bg-rose-500 text-white'
+                                : 'text-slate-300 hover:text-white'
+                            } disabled:opacity-50 disabled:cursor-not-allowed`}
+                          >
+                            {al === 'GOOD' ? 'Good (Hero)' : 'Evil (Villain)'}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 {bannerMessage && (
                   <div
                     role="status"
@@ -7482,7 +7420,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={startOrContinueGame}
-                    className="rounded-2xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400 transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="rounded-lg bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
                   >
                     {hasExistingSave ? 'Continue Training' : 'Start Training'}
                   </button>
@@ -7492,18 +7430,18 @@ export default function App() {
                       soundEngine.playClick();
                       setScreen('CHARACTER_CREATION');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm font-semibold text-amber-200 hover:bg-amber-500/25 transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#060A12] px-4 py-3 text-xs font-semibold text-amber-300 hover:border-amber-400/60 hover:text-white transition-colors whitespace-nowrap shrink-0"
                   >
-                    <User className="h-4 w-4 text-amber-300" />
+                    <User className="h-4 w-4 text-amber-400" />
                     Character Creator
                   </button>
                   <button
                     type="button"
                     onClick={() => handleCreateRandomSaiyan(true)}
-                    className="inline-flex items-center gap-1.5 rounded-2xl border border-lime-500/50 bg-lime-500/15 px-4 py-3 text-sm font-semibold text-lime-200 hover:bg-lime-500/25 transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#060A12] px-4 py-3 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white transition-colors whitespace-nowrap shrink-0"
                   >
-                    <Dices className="h-4 w-4 text-lime-300" />
-                    Create Random Saiyan
+                    <Dices className="h-4 w-4 text-amber-400" />
+                    Random Saiyan
                   </button>
                   <Windows11InstallButton
                     variant="menu"
@@ -7513,7 +7451,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleResetProgress}
-                      className="rounded-2xl border border-slate-700 bg-slate-800/80 px-5 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-all duration-150 whitespace-nowrap shrink-0"
+                      className="rounded-lg border border-slate-700 bg-[#060A12] px-4 py-3 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white transition-colors whitespace-nowrap shrink-0"
                     >
                       New Journey
                     </button>
@@ -7521,14 +7459,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSoundEnabled((s) => !s)}
-                    className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-slate-300 hover:text-white transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#060A12] px-3.5 py-3 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
                   >
                     {soundEnabled ? (
                       <Volume2 className="h-4 w-4 text-amber-400" />
                     ) : (
                       <VolumeX className="h-4 w-4 text-slate-500" />
                     )}
-                    {soundEnabled ? 'Sound On' : 'Sound Off'}
+                    {soundEnabled ? 'Sound On' : 'Muted'}
                   </button>
                   <button
                     type="button"
@@ -7536,39 +7474,32 @@ export default function App() {
                       soundEngine.playClick();
                       setVolumeModalOpen(true);
                     }}
-                    className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-medium text-slate-300 hover:text-white transition-all duration-150 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#060A12] px-3.5 py-3 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
                   >
                     <SlidersHorizontal className="h-4 w-4 text-amber-400" />
-                    Volume Settings
+                    Mixer
                   </button>
                 </div>
 
                 {hasExistingSave && (
                   <p className="text-xs text-slate-400">
                     Saved Warrior: <span className="font-semibold text-white">{player.warriorName}</span>{' '}
-                    (<span className={activeRace.accentText}>{activeRace.shortName}</span> ·{' '}
-                    <span className="font-mono-tabular text-slate-200">{getPlayerAge(player)} yrs</span> ·{' '}
-                    <span className="font-semibold text-slate-200">
+                    · <span className={activeRace.accentText}>{activeRace.shortName}</span>{' '}
+                    · <span className="font-mono-tabular text-slate-200">{getPlayerAge(player)} yrs</span>{' '}
+                    · <span className="font-semibold text-slate-200">
                       {getFormById(player.activeFormId, player.raceId, player.kaiokenMultiplier).name}
-                    </span>
-                    )
-                    <span aria-hidden="true"> · </span>
-                    <span>
-                      Combat Power{' '}
-                      <strong className="font-mono-tabular text-amber-400">
-                        {formatPowerNumber(getEffectivePowerLevel(player))}
-                      </strong>
-                    </span>
-                    <span aria-hidden="true"> · </span>
-                    <span>
-                      {unlockedInActiveRace} / {activeRaceForms.length} Forms Unlocked
-                    </span>
+                    </span>{' '}
+                    · Combat PL{' '}
+                    <strong className="font-mono-tabular text-amber-400">
+                      {formatPowerNumber(getEffectivePowerLevel(player))}
+                    </strong>{' '}
+                    · {unlockedInActiveRace}/{activeRaceForms.length} Forms
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="lg:col-span-6 relative min-h-[200px] sm:min-h-[260px] lg:min-h-[300px] bg-slate-950">
+            <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[320px] lg:min-h-full bg-[#060A12]">
               <img
                 src={ASSETS.ssjFighter}
                 alt="Martial Warrior"
@@ -7577,36 +7508,39 @@ export default function App() {
                   const img = e.currentTarget;
                   if (img.src !== ASSETS.baseFighter) img.src = ASSETS.baseFighter;
                 }}
-                className="h-full w-full object-cover"
+                className="h-full w-full lg:h-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D1424] via-transparent to-transparent lg:block hidden" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B111E] via-[#0B111E]/25 to-transparent lg:block hidden" />
             </div>
           </section>
 
-          {/* Core Pillars Breakdown */}
-          <section id="how-it-works" className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
+          {/* Core Pillars Breakdown — Unified Architectural Surface */}
+          <section
+            id="how-it-works"
+            className="grid md:grid-cols-2 lg:grid-cols-4 rounded-2xl border border-slate-800/80 bg-[#0B111E] divide-y md:divide-y-0 md:divide-x divide-slate-800/80"
+          >
+            <div className="p-6 space-y-2">
               <p className="font-display text-xl text-amber-400">01. Dojo &amp; Transformations</p>
               <p className="text-sm text-slate-300 leading-relaxed">
                 Train across 8 interactive drills or auto-chamber loops (1x–{MAX_GRAVITY_MULTIPLIER}x), unlock authentic racial transformations, and master 8 warrior classes &amp; species.
               </p>
             </div>
-            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
+            <div className="p-6 space-y-2">
               <p className="font-display text-xl text-sky-400">02. Galaxy &amp; Afterlife Maps</p>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Explore {GALAXY_PLANETS.length} DBZ, DBGT, and DBS planets or enter Otherworld’s Kai planets, Grand Kai Palace, and pick which Kai trains you upon death.
+                Explore {GALAXY_PLANETS.length} DBZ, DBGT, and DBS worlds or enter Otherworld&apos;s Kai grounds, Grand Kai Palace, and choose your Kai mentor upon death.
               </p>
             </div>
-            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
+            <div className="p-6 space-y-2">
               <p className="font-display text-xl text-rose-400">03. Sagas, Grand Priest &amp; Zeno</p>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Battle DB, DBZ (with the Ginyu Force), DBGT, and DBS foes. Defeat the Grand Priest to claim his title (1-week rematch), then topple Grand Zeno to become the New Omni-King!
+                Challenge DB, DBZ, DBGT, and DBS antagonists. Defeat the Grand Priest to claim his title, then surpass Grand Zeno to become the New Omni-King.
               </p>
             </div>
-            <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-2">
+            <div className="p-6 space-y-2">
               <p className="font-display text-xl text-emerald-400">04. Tournaments &amp; Dragon Balls</p>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Compete in the 5-year World Tournament, dead-only Otherworld Tournament, and Tournament of Power, or gather Earth, Namek &amp; Super Dragon Balls to reach the 990T Power ceiling.
+                Compete in the World Tournament, Otherworld Cup, and Tournament of Power, or gather Earth, Namek &amp; Super Dragon Balls toward the 990T Power ceiling.
               </p>
             </div>
           </section>
@@ -7614,9 +7548,9 @@ export default function App() {
           {/* Transformation Showcase Strip */}
           <section
             id="transformations-preview"
-            className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-6 space-y-4"
+            className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-6 space-y-5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-800/80 pb-3">
               <h2 className="font-display text-2xl text-white">
                 {activeRace.name} Transformation Progression
               </h2>
@@ -7628,19 +7562,19 @@ export default function App() {
               {activeRaceForms.map((f) => (
                 <div
                   key={f.id}
-                  className="rounded-2xl border border-slate-800/90 bg-[#080D1A] p-4 space-y-1"
+                  className="rounded-xl border border-slate-800/80 bg-[#060A12] p-4 space-y-1.5"
                 >
                   <p className={`font-display text-lg ${f.accentText}`}>{f.name}</p>
-                  <p className="font-mono-tabular text-xs text-slate-300">
+                  <p className="font-mono-tabular text-xs text-slate-200">
                     {formatFormMultiplier(f.multiplier)} Multiplier
                   </p>
-                  <p className="text-xs text-slate-400">{f.perkSummary}</p>
+                  <p className="text-xs text-slate-400 leading-relaxed">{f.perkSummary}</p>
                 </div>
               ))}
             </div>
             {isSaiyanBloodlineRace(player.raceId) && !player.hasLegendaryBloodline && (
-              <p className="text-xs text-slate-400 border-t border-slate-800 pt-3">
-                Note: <strong className="text-lime-300">Broly&apos;s Legendary Super Saiyan</strong> (125x &amp; 650,000x) is a rare bloodline-exclusive form. Not every created Saiyan warrior gets it — roll <strong className="text-slate-200">Create Random Saiyan</strong> to try awakening the Legendary Bloodline.
+              <p className="text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+                Note: <strong className="text-lime-300">Broly&apos;s Legendary Super Saiyan</strong> (125x &amp; 650,000x) is a rare bloodline-exclusive form. Roll <strong className="text-slate-200">Random Saiyan</strong> to try awakening the Legendary Bloodline.
               </p>
             )}
           </section>
@@ -7649,44 +7583,188 @@ export default function App() {
         /* Active Play Workspace */
         <main
           id="main-workspace"
-          className="flex-1 mx-auto w-full app-shell-container px-2.5 sm:px-5 pt-3 sm:pt-4 pb-20 md:pb-6 space-y-4"
+          className="flex-1 mx-auto w-full app-shell-container px-3 sm:px-6 pt-3 sm:pt-4 pb-20 md:pb-8 space-y-4"
         >
-          {/* Unified Rounded Workspace Realm Dock & Readiness Strip */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424]/95 p-2.5 sm:p-3.5 space-y-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.3)]">
-            {/* Compact Mobile Scouter Strip */}
-            <div className="flex md:hidden flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-slate-800/80 pb-2 text-[11px] px-1">
-              <div className="flex items-center gap-2.5">
-                <span className="text-slate-400">
-                  PL <strong className="font-mono-tabular text-amber-300">{formatPowerNumber(liveEffectivePL)}</strong>
-                </span>
-                <span className="text-slate-400">
-                  Zeni <strong className="font-mono-tabular text-slate-200">{player.zeni.toLocaleString()}</strong>
-                </span>
-                <span className="text-slate-400">
-                  Yr <strong className="font-mono-tabular text-slate-200">{player.worldYear}</strong>
-                </span>
+          {/* Unified Workspace Scouter Telemetry, Utility Bar & Realm Navigation */}
+          <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-3 sm:p-4 space-y-3">
+            {/* Scouter Telemetry Strip + Secondary Utility Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-2.5">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-400">Combat PL</span>
+                  <span className="font-mono-tabular font-bold text-amber-300">
+                    {formatPowerNumber(liveEffectivePL)}
+                  </span>
+                </div>
+                <span aria-hidden="true" className="text-slate-700">·</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-400">Zeni</span>
+                  <span className="font-mono-tabular font-semibold text-slate-200">
+                    {player.zeni.toLocaleString()} Z
+                  </span>
+                </div>
+                <span aria-hidden="true" className="text-slate-700">·</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-slate-400">Year</span>
+                  <span className="font-mono-tabular font-semibold text-slate-200">
+                    {player.worldYear}
+                  </span>
+                </div>
+                {player.isOmniKing && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-700">·</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-amber-300 whitespace-nowrap">
+                      <Crown className="h-3.5 w-3.5 text-amber-300" />
+                      New Omni-King
+                    </span>
+                  </>
+                )}
+                {isKingOfSaiyans(player) && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-700">·</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-rose-300 whitespace-nowrap">
+                      <Crown className="h-3.5 w-3.5 text-rose-400" />
+                      King of the Saiyans
+                    </span>
+                  </>
+                )}
+                {player.isGrandPriest && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-700">·</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-sky-300 whitespace-nowrap">
+                      <Crown className="h-3.5 w-3.5 text-amber-300" />
+                      {player.formerGrandPriestReadyToChallenge
+                        ? 'Rematch Ready'
+                        : formerGpSecRemaining > 0
+                        ? `Grand Priest · ${formatDurationClock(formerGpSecRemaining)}`
+                        : 'New Grand Priest'}
+                    </span>
+                  </>
+                )}
+                {player.isDead && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-700">·</span>
+                    <span
+                      className={`font-semibold font-mono-tabular whitespace-nowrap ${
+                        player.yemmaVerdict === 'HFIL'
+                          ? 'text-rose-300'
+                          : player.yemmaVerdict === 'PENDING'
+                          ? 'text-amber-300'
+                          : 'text-cyan-300'
+                      }`}
+                    >
+                      {player.yemmaVerdict === 'PENDING'
+                        ? 'Awaiting King Yemma'
+                        : player.yemmaVerdict === 'HFIL'
+                        ? 'HFIL (Dragon Balls Only)'
+                        : `Otherworld (${formatDurationClock(afterlifeSecRemaining)})`}
+                    </span>
+                  </>
+                )}
+                {player.blackStarDoomEndsAt && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-700">·</span>
+                    <span className="font-semibold font-mono-tabular text-rose-300 whitespace-nowrap">
+                      Black Star {formatDurationClock(blackStarDoomSecRemaining)} ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
+                    </span>
+                  </>
+                )}
+                {player.omegaShenronActive && player.omegaShenronDoomEndsAt && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-700">·</span>
+                    <span className="font-semibold font-mono-tabular text-purple-300 whitespace-nowrap">
+                      Omega Doom {formatDurationClock(omegaDoomSecRemaining)}
+                    </span>
+                  </>
+                )}
+                {trainingMode === 'AUTO' && autoTrainingActive && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-700">·</span>
+                    <span className="font-medium text-emerald-300 font-mono-tabular whitespace-nowrap">
+                      Auto +{formatPowerNumber(autoTrainStats.totalPowerGained)} PL
+                    </span>
+                  </>
+                )}
               </div>
-              {player.isDead && (
-                <span className="font-mono-tabular font-semibold text-cyan-300">
-                  {player.yemmaVerdict === 'HFIL'
-                    ? 'HFIL'
-                    : player.yemmaVerdict === 'PENDING'
-                    ? 'Yemma Pending'
-                    : `Afterlife ${formatDurationClock(afterlifeSecRemaining)}`}
-                </span>
-              )}
-              {player.blackStarDoomEndsAt && (
-                <span className="font-mono-tabular font-semibold text-rose-300">
-                  Black Star {formatDurationClock(blackStarDoomSecRemaining)} ({player.blackStarDragonBallsCollected?.length ?? 0}/7)
-                </span>
-              )}
-              {player.omegaShenronActive && player.omegaShenronDoomEndsAt && (
-                <span className="font-mono-tabular font-semibold text-purple-300">
-                  Omega {formatDurationClock(omegaDoomSecRemaining)}
-                </span>
-              )}
+
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setProfileModalOpen(true);
+                  }}
+                  title="Edit Warrior Profile"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A12] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                >
+                  <User className="h-3.5 w-3.5 text-amber-400" />
+                  <span>Profile</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setShopModalOpen(true);
+                  }}
+                  title="West City Outfitter Clothing & Gear Shop"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5 text-amber-400" />
+                  <span>Shop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setA11yModalOpen(true);
+                  }}
+                  title="Display & Accessibility"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A12] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Eye className="h-3.5 w-3.5 text-cyan-400" />
+                  <span className="hidden sm:inline">Display</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSoundEnabled((s) => !s)}
+                  title={soundEnabled ? 'Mute Audio' : 'Unmute Audio'}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A12] p-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 transition-colors whitespace-nowrap shrink-0"
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="h-3.5 w-3.5 text-amber-400" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5 text-slate-500" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setVolumeModalOpen(true);
+                  }}
+                  title="Audio Mixer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#060A12] p-1.5 text-xs font-semibold text-slate-200 hover:border-slate-600 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-amber-400" />
+                </button>
+                <Windows11InstallButton
+                  variant="header"
+                  onOpenModal={() => setWin11InstallerOpen(true)}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setScreen('TITLE_MENU');
+                  }}
+                  className="rounded-lg border border-slate-700 bg-[#060A12] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Menu
+                </button>
+              </div>
             </div>
 
+            {/* Segmented Realm Switcher */}
             <nav
               aria-label="Game Workspace"
               className="flex items-center gap-1.5 sm:flex-wrap overflow-x-auto pb-0.5"
@@ -7703,17 +7781,17 @@ export default function App() {
                       setActiveTab(dest.id);
                     }}
                     title={dest.description}
-                    className={`inline-flex items-center gap-1.5 rounded-2xl border px-3 sm:px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       isActive
-                        ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-[0_4px_16px_rgba(245,158,11,0.28)]'
-                        : 'border-slate-800/90 bg-[#080D1A] text-slate-300 hover:border-slate-600 hover:bg-slate-800/70 hover:text-white'
+                        ? 'border-amber-400 bg-amber-500 text-slate-950 font-bold'
+                        : 'border-slate-800 bg-[#060A12] text-slate-300 hover:border-slate-600 hover:text-white'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span>{dest.shortLabel}</span>
                     {a11ySettings.showKeyboardHints && (
                       <kbd
-                        className={`hidden sm:inline-block rounded-lg px-1.5 py-0.5 font-mono-tabular text-[10px] ${
+                        className={`hidden sm:inline-block rounded px-1.5 py-0.5 font-mono-tabular text-[10px] ${
                           isActive
                             ? 'bg-slate-950/20 text-slate-950'
                             : 'bg-slate-800/90 text-slate-400'
@@ -7727,14 +7805,14 @@ export default function App() {
               })}
             </nav>
 
-            {/* Mobile Telemetry Fallback + Readiness Notices */}
+            {/* Banners & Readiness Alerts */}
             {(bannerMessage || readinessItems.length > 0) && (
               <div className="flex flex-col gap-2 border-t border-slate-800/80 pt-2.5">
                 {bannerMessage && (
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-2xl border border-amber-500/40 bg-amber-950/35 px-4 py-2 text-xs font-medium text-amber-200"
+                    className="rounded-lg border border-amber-500/40 bg-amber-950/35 px-3.5 py-2 text-xs font-medium text-amber-200"
                   >
                     {bannerMessage}
                   </div>
@@ -7750,7 +7828,7 @@ export default function App() {
                           soundEngine.playClick();
                           setActiveTab(item.targetTab);
                         }}
-                        className={`flex items-center gap-1.5 sm:gap-2 rounded-2xl border px-3 py-1.5 text-[11px] sm:text-xs text-left transition-all duration-150 ${
+                        className={`flex items-center gap-1.5 sm:gap-2 rounded-lg border px-3 py-1.5 text-[11px] sm:text-xs text-left transition-colors whitespace-nowrap shrink-0 ${
                           item.tone === 'ready'
                             ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200 hover:bg-emerald-950/50'
                             : item.tone === 'warn'
@@ -8012,7 +8090,7 @@ export default function App() {
       {screen === 'PLAYING' && (
         <nav
           aria-label="Mobile Quick Navigation"
-          className="md:hidden fixed bottom-2.5 left-3 right-3 z-30 flex items-center justify-around gap-1 rounded-full border border-slate-700/80 bg-[#0D1424]/95 px-2 py-1.5 shadow-2xl backdrop-blur-md"
+          className="md:hidden fixed bottom-2.5 left-3 right-3 z-30 flex items-center justify-around gap-1 rounded-xl border border-slate-800 bg-[#0B111E]/95 px-2 py-1.5 shadow-2xl backdrop-blur-md"
         >
           {(['DOJO', 'FORMS', 'BATTLES', 'PLANETS'] as ActiveTab[]).map((tabId) => {
             const dest = GAME_NAV_DESTINATIONS.find((d) => d.id === tabId);
@@ -8026,9 +8104,9 @@ export default function App() {
                   soundEngine.playClick();
                   setActiveTab(tabId);
                 }}
-                className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-150 whitespace-nowrap ${
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-amber-500 text-slate-950'
+                    ? 'bg-amber-500 text-slate-950 font-bold'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -8043,7 +8121,7 @@ export default function App() {
               soundEngine.playClick();
               setQuickJumpOpen(true);
             }}
-            className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-[11px] font-bold text-amber-300 whitespace-nowrap"
+            className="flex items-center gap-1 rounded-lg border border-slate-700 bg-[#060A12] px-2.5 py-1.5 text-[11px] font-semibold text-amber-300 whitespace-nowrap shrink-0"
           >
             <Search className="h-3.5 w-3.5 shrink-0" />
             <span>All</span>
@@ -8052,7 +8130,7 @@ export default function App() {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-[#070B14] py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-800/80 bg-[#060A12] py-4 text-center text-xs text-slate-500">
         Saiyan Ascent · Multiversal Training, Saga Battles, Tournaments &amp; Dragon Balls · Progress autosaved locally
       </footer>
 
@@ -8109,14 +8187,14 @@ export default function App() {
           aria-label="Zalama Super Dragon Ball Execution"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
-          <div className="animate-panel-reveal w-full max-w-lg overflow-hidden rounded-3xl border border-amber-400/60 bg-[#0D1424] shadow-2xl">
+          <div className="animate-panel-reveal w-full max-w-lg overflow-hidden rounded-2xl border border-amber-400/60 bg-[#0B111E] shadow-2xl">
             <div className="relative h-56 w-full bg-black">
               <img
                 src={ASSETS.zalamaDragonGod}
                 alt="Dragon God Zalama"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D1424] via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B111E] via-transparent to-transparent" />
             </div>
             <div className="p-6 space-y-4">
               <div className="flex items-center gap-2 text-rose-400">
@@ -8138,7 +8216,7 @@ export default function App() {
                     setZalamaDeathModalOpen(false);
                     setActiveTab('OTHERWORLD');
                   }}
-                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 active:scale-[0.98] transition-all"
+                  className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 transition-colors"
                 >
                   Enter Afterlife
                 </button>
@@ -8155,21 +8233,30 @@ export default function App() {
           aria-label="Omega Shenron Unleashed"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
         >
-          <div className="animate-panel-reveal w-full max-w-md rounded-3xl border border-rose-500/60 bg-[#0D1424] p-6 space-y-4 shadow-2xl">
+          <div className="animate-panel-reveal w-full max-w-md rounded-2xl border border-rose-500/60 bg-[#0B111E] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-2 text-rose-400">
               <AlertTriangle className="h-5 w-5" />
               <h3 className="font-display text-2xl tracking-wide text-white">
-                Omega Shenron Awakened!
+                Omega Shenron Awakened
               </h3>
             </div>
             <p className="text-sm leading-relaxed text-slate-200">
               Overusing the <strong className="text-emerald-300">Earth Dragon Balls</strong> flooded them with negative energy!{' '}
-              <strong className="text-rose-300">Omega Shenron</strong> has emerged — defeat him while transformed into{' '}
-              <strong className="text-amber-300">Super Saiyan 4 (SSJ4)</strong> within{' '}
+              <strong className="text-rose-300">Omega Shenron</strong> has emerged — defeat him{' '}
+              {isSaiyanBloodlineRace(player.raceId) ? (
+                <>
+                  while transformed into <strong className="text-amber-300">Super Saiyan 4 (SSJ4)</strong>
+                </>
+              ) : (
+                <>
+                  in an <strong className="text-amber-300">advanced racial transformation</strong>
+                </>
+              )}{' '}
+              within{' '}
               <strong className="font-mono-tabular text-white">
                 {omegaDoomSecRemaining > 0 ? formatDurationClock(omegaDoomSecRemaining) : '30:00'}
               </strong>{' '}
-              or he will destroy the entire universe!
+              or he will destroy the entire universe.
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <button
@@ -8178,7 +8265,7 @@ export default function App() {
                   soundEngine.playClick();
                   setOmegaModalOpen(false);
                 }}
-                className="rounded-xl border border-slate-700/80 bg-[#080D1A] px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white active:scale-[0.98] transition-all"
+                className="rounded-lg border border-slate-700 bg-[#060A12] px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
               >
                 Dismiss
               </button>
@@ -8190,7 +8277,7 @@ export default function App() {
                   setPendingBattleBossId('omega_shenron');
                   setActiveTab('BATTLES');
                 }}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 active:scale-[0.98] transition-all"
+                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 transition-colors"
               >
                 Face Omega Shenron
               </button>
@@ -8211,8 +8298,8 @@ export default function App() {
             aria-label="Grand Priest Restores the Universe"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
           >
-            <div className="animate-panel-reveal w-full max-w-2xl overflow-hidden rounded-3xl border border-cyan-400/70 bg-[#080D1A] shadow-2xl">
-              <div className="relative h-56 sm:h-64 w-full overflow-hidden bg-gradient-to-b from-indigo-950 via-[#070B14] to-amber-950/35 p-4 flex items-end justify-between">
+            <div className="animate-panel-reveal w-full max-w-2xl overflow-hidden rounded-2xl border border-cyan-400/70 bg-[#0B111E] shadow-2xl">
+              <div className="relative h-56 sm:h-64 w-full overflow-hidden bg-gradient-to-b from-indigo-950 via-[#060A12] to-amber-950/35 p-4 flex items-end justify-between">
                 <div
                   className="pointer-events-none absolute inset-0 opacity-75"
                   style={{
@@ -8241,7 +8328,7 @@ export default function App() {
                 <div className="flex items-center gap-2 text-cyan-300">
                   <Sparkles className="h-5 w-5 text-amber-300" />
                   <h3 className="font-display text-2xl sm:text-3xl tracking-wide text-white">
-                    Universe Destroyed &amp; Restored by the Grand Priest!
+                    Universe Restored by the Grand Priest
                   </h3>
                 </div>
                 <p className="text-sm leading-relaxed text-slate-200">
@@ -8251,7 +8338,7 @@ export default function App() {
                   <strong className="text-amber-300">Super Dragon Balls</strong> to restore the entire universe
                   {grandPriestRestoreEvent.restoredPlanetsCount > 0
                     ? ` (bringing back all ${grandPriestRestoreEvent.restoredPlanetsCount} destroyed planets)`
-                    : ''}!
+                    : ''}.
                 </p>
                 <p className="text-xs text-slate-400">
                   Earth&apos;s Negative Energy, stone seals, and all planetary destruction across the galaxy have been completely purified and restored.
@@ -8263,7 +8350,7 @@ export default function App() {
                       soundEngine.playClick();
                       setGrandPriestRestoreEvent(null);
                     }}
-                    className="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
+                    className="rounded-lg bg-amber-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition-colors"
                   >
                     Return to Restored Universe
                   </button>
@@ -8281,16 +8368,16 @@ export default function App() {
           aria-label="Black Star Planet Explosion"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
-          <div className="animate-panel-reveal w-full max-w-md rounded-3xl border border-rose-500/70 bg-[#0D1424] p-6 space-y-4 shadow-2xl">
+          <div className="animate-panel-reveal w-full max-w-md rounded-2xl border border-rose-500/70 bg-[#0B111E] p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-2 text-rose-400">
               <AlertTriangle className="h-5 w-5" />
               <h3 className="font-display text-2xl tracking-wide text-white">
-                {blackStarExplodedPlanetName} Exploded!
+                {blackStarExplodedPlanetName} Exploded
               </h3>
             </div>
             <p className="text-sm leading-relaxed text-slate-200">
               The 1-year deadline expired before all 7{' '}
-              <strong className="text-rose-300">Black Star Dragon Balls</strong> were recovered!{' '}
+              <strong className="text-rose-300">Black Star Dragon Balls</strong> were recovered.{' '}
               <strong className="text-white">{blackStarExplodedPlanetName}</strong> was obliterated by the cosmic backlash.
               Only <strong className="text-teal-300">Namekian Porunga</strong>,{' '}
               <strong className="text-rose-300">Ultimate Shenron</strong>, or{' '}
@@ -8303,7 +8390,7 @@ export default function App() {
                   soundEngine.playClick();
                   setBlackStarExplodedPlanetName(null);
                 }}
-                className="rounded-xl border border-slate-700/80 bg-[#080D1A] px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white active:scale-[0.98] transition-all"
+                className="rounded-lg border border-slate-700 bg-[#060A12] px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
               >
                 Dismiss
               </button>
@@ -8314,7 +8401,7 @@ export default function App() {
                   setBlackStarExplodedPlanetName(null);
                   setActiveTab('DRAGON_BALLS');
                 }}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 active:scale-[0.98] transition-all"
+                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 transition-colors"
               >
                 Open Dragon Balls
               </button>

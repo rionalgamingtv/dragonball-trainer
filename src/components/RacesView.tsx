@@ -80,7 +80,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Active Warrior Lineage & Identity Controls */}
-      <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-5">
+      <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -99,7 +99,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCharacterCreator}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition-all whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition-all whitespace-nowrap shrink-0"
               >
                 <UserCheck className="h-3.5 w-3.5 text-amber-300" />
                 Character Creator
@@ -109,7 +109,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
               <button
                 type="button"
                 onClick={onCreateRandomSaiyan}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-lime-500/50 bg-lime-500/15 px-3.5 py-2 text-xs font-semibold text-lime-200 hover:bg-lime-500/25 transition-all whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-lime-500/50 bg-lime-500/15 px-3.5 py-2 text-xs font-semibold text-lime-200 hover:bg-lime-500/25 transition-all whitespace-nowrap shrink-0"
               >
                 <Dices className="h-3.5 w-3.5 text-lime-300" />
                 New Random Saiyan
@@ -121,7 +121,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
                 soundEngine.playClick();
                 onNavigateTab('FORMS');
               }}
-              className="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition-all whitespace-nowrap shrink-0"
+              className="rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400/60 hover:text-white transition-all whitespace-nowrap shrink-0"
             >
               Open Transformations
             </button>
@@ -131,7 +131,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
                 soundEngine.playClick();
                 onNavigateTab('DOJO');
               }}
-              className="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               Train in Dojo
             </button>
@@ -142,7 +142,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
           {/* Active Identity & Age Form */}
           <form
             onSubmit={handleSaveIdentity}
-            className="lg:col-span-7 rounded-2xl border border-slate-800/80 bg-[#080D1A] p-4 sm:p-5 space-y-4"
+            className="lg:col-span-7 rounded-xl border border-slate-800/80 bg-[#060A12] p-4 sm:p-5 space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-slate-400">
@@ -164,7 +164,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
                   maxLength={24}
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-700 bg-[#0B111E] px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
                 />
               </div>
 
@@ -180,12 +180,12 @@ export const RacesView: React.FC<RacesViewProps> = ({
                     max={9999}
                     value={ageInput}
                     onChange={(e) => setAgeInput(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 font-mono-tabular text-sm text-white focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-700 bg-[#0B111E] px-3.5 py-2 font-mono-tabular text-sm text-white focus:border-amber-400 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleResetAgeTo18}
-                    className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-all whitespace-nowrap shrink-0"
+                    className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-all whitespace-nowrap shrink-0"
                   >
                     Reset to 18
                   </button>
@@ -193,7 +193,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-3.5 space-y-2">
+            <div className="rounded-xl border border-slate-800/80 bg-[#0B111E] p-3.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-300">
                   Soul Alignment (King Yemma Judgment)
@@ -209,7 +209,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
                         type="button"
                         disabled={player.isDead}
                         onClick={() => onUpdateAlignment(al)}
-                        className={`rounded-xl px-3 py-1 text-[11px] font-bold transition-all ${
+                        className={`rounded-lg px-3 py-1 text-[11px] font-bold transition-all ${
                           active
                             ? al === 'GOOD'
                               ? 'bg-emerald-500 text-slate-950'
@@ -257,7 +257,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
               >
                 <UserCheck className="h-3.5 w-3.5" />
                 Save Identity &amp; Age
@@ -266,7 +266,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
           </form>
 
           {/* Active Race Trait & Saiyan Class Card */}
-          <div className="lg:col-span-5 rounded-2xl border border-slate-800/80 bg-[#080D1A] p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div className="lg:col-span-5 rounded-xl border border-slate-800/80 bg-[#060A12] p-4 sm:p-5 flex flex-col justify-between space-y-3">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-slate-400">
@@ -334,12 +334,12 @@ export const RacesView: React.FC<RacesViewProps> = ({
                   soundEngine.playClick();
                   setSelectedPreviewRaceId(race.id);
                 }}
-                className={`cursor-pointer rounded-2xl border p-4 sm:p-5 flex flex-col justify-between space-y-4 transition-colors ${
+                className={`cursor-pointer rounded-xl border p-4 sm:p-5 flex flex-col justify-between space-y-4 transition-colors ${
                   isActive
                     ? `${race.borderColor} ${race.badgeBg}`
                     : isSelected
-                    ? 'border-slate-600 bg-[#131C2E]'
-                    : 'border-slate-800/90 bg-[#0D1424] hover:border-slate-700'
+                    ? 'border-slate-600 bg-[#111A2E]'
+                    : 'border-slate-800/80 bg-[#0B111E] hover:border-slate-700'
                 }`}
               >
                 <div className="space-y-2">
@@ -358,7 +358,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
                     )}
                   </div>
 
-                  <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3.5 space-y-1">
+                  <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3.5 space-y-1">
                     <p className="text-xs font-semibold text-slate-200">{race.passiveTitle}</p>
                     <p className="text-xs text-slate-400 leading-relaxed">
                       {race.passiveDescription}
@@ -411,7 +411,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
       </section>
 
       {/* Selected Race Progression Preview */}
-      <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-amber-400 shrink-0" />
@@ -437,7 +437,7 @@ export const RacesView: React.FC<RacesViewProps> = ({
                 soundEngine.playClick();
                 onNavigateTab('FORMS');
               }}
-              className="rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition-all whitespace-nowrap shrink-0"
+              className="rounded-lg border border-amber-400/60 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition-all whitespace-nowrap shrink-0"
             >
               Manage Active Forms
             </button>
@@ -451,12 +451,12 @@ export const RacesView: React.FC<RacesViewProps> = ({
             return (
               <div
                 key={form.id}
-                className={`rounded-2xl border p-3.5 space-y-1 ${
+                className={`rounded-xl border p-3.5 space-y-1 ${
                   isCurrent
                     ? 'border-amber-400 bg-amber-500/10'
                     : isUnlocked
-                    ? 'border-emerald-500/40 bg-[#080D1A]'
-                    : 'border-slate-800/80 bg-[#080D1A]'
+                    ? 'border-emerald-500/40 bg-[#060A12]'
+                    : 'border-slate-800/80 bg-[#060A12]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">

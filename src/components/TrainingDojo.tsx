@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Award, Compass, Dumbbell, Flame, HeartPulse, History, Lock, MapPin, Moon, Pause, Play, ShieldCheck, Shirt, ShoppingBag, Sparkles, Swords, Target, Zap } from 'lucide-react';
+import { AlertTriangle, Award, Compass, Dumbbell, Flame, HeartPulse, History, Lock, MapPin, Moon, Pause, Play, ShieldCheck, Shirt, ShoppingBag, Sparkles, Swords, Target, Wrench, Zap } from 'lucide-react';
 import {
   BOOT_STYLE_OPTIONS,
   DragonBallOutfitEra,
@@ -29,6 +29,7 @@ import {
   getLiftCapacityLbs,
   getNextSequentialGravityTier,
   getRaceById,
+  getRaceGravityTrainingEfficiency,
   getSaiyanTrainingModifiers,
   getTrainingStageLocation,
 } from '../data/gameData';
@@ -203,7 +204,19 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
   const activeGravity = getEffectiveGravityConfig(player);
   const activeStage = getTrainingStageLocation(player.activeTrainingLocationId);
   const isInGravityChamber = activeGravity.inGravityChamber;
-  const gravityControlsDisabled = Boolean(player.isDead) || !isInGravityChamber;
+  const isMaintenanceActive = Boolean(
+    player.gravityChamberMaintenanceUntil && Date.now() < player.gravityChamberMaintenanceUntil
+  );
+  const maintenanceSecRemaining =
+    isMaintenanceActive && player.gravityChamberMaintenanceUntil
+      ? Math.max(0, Math.ceil((player.gravityChamberMaintenanceUntil - Date.now()) / 1000))
+      : 0;
+  const isHuman = player.raceId === 'human';
+  const isAndroid = player.raceId === 'android';
+  const humanMaxGravity = 200;
+  const raceGravityEff = getRaceGravityTrainingEfficiency(player.raceId);
+  const gravityControlsDisabled =
+    Boolean(player.isDead) || !isInGravityChamber || isMaintenanceActive || isAndroid;
   const activeGalaxyPlanet = getActiveGalaxyPlanet(player);
   const activeKaiPlanet = getActiveKaiPlanet(player);
   const saiyanTraining = getSaiyanTrainingModifiers(player);
@@ -1287,8 +1300,8 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Smooth Rounded Dojo Hub Switcher */}
-      <div className="rounded-3xl border border-slate-800/90 bg-[#0D1424]/95 p-3 sm:p-4 space-y-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
+      {/* Dojo Hub Switcher */}
+      <div className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-3 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <span className="font-semibold text-slate-200">Dojo Hubs</span>
@@ -1328,10 +1341,10 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                   soundEngine.playClick();
                   setDojoHub(hub.id);
                 }}
-                className={`rounded-2xl border px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 ${
+                className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-[0_4px_14px_rgba(245,158,11,0.25)]'
-                    : 'border-slate-800/90 bg-[#080D1A] text-slate-300 hover:border-slate-600 hover:bg-slate-800/70 hover:text-white'
+                    ? 'border-amber-400 bg-amber-500 text-slate-950'
+                    : 'border-slate-800/90 bg-[#060A12] text-slate-300 hover:border-slate-600 hover:bg-slate-800/70 hover:text-white'
                 }`}
               >
                 {hub.label}
@@ -1344,7 +1357,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       {/* Drill Selection & Active Chamber (Primary Interactive Cockpit Above the Fold) */}
       {showTrainHub && (
         <div className="space-y-5 animate-panel-reveal">
-      <section id="dojo-drills" className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <section id="dojo-drills" className="scroll-mt-24 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-4 sm:p-6 space-y-4 sm:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl tracking-wide text-white">
@@ -1522,7 +1535,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
             });
           };
           return (
-            <div className="rounded-lg border border-slate-800 bg-[#070B14] p-4 space-y-3">
+            <div className="rounded-lg border border-slate-800 bg-[#060A12] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-white">Training Stage Wardrobe</h3>
@@ -1851,7 +1864,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         )}
 
         {/* Manual vs Auto Training Mode Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#060A12] p-2">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -1860,7 +1873,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 soundEngine.playClick();
                 onChangeTrainingMode('MANUAL');
               }}
-              className={`rounded-xl px-4 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
+              className={`rounded-lg px-4 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
                 trainingMode === 'MANUAL'
                   ? 'bg-amber-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
@@ -1875,7 +1888,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 soundEngine.playClick();
                 onChangeTrainingMode('AUTO');
               }}
-              className={`rounded-xl px-4 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
+              className={`rounded-lg px-4 py-2 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
                 trainingMode === 'AUTO'
                   ? 'bg-emerald-500 text-slate-950'
                   : 'text-slate-300 hover:text-white'
@@ -1886,7 +1899,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#080D1A] p-1">
+            <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0B111E] p-1">
               <span className="text-[11px] font-semibold text-slate-400 px-2">Speed:</span>
               {(
                 [
@@ -1929,7 +1942,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         </div>
 
         {trainingMode === 'AUTO' ? (
-          <div className="rounded-lg border border-emerald-500/35 bg-[#070B14] p-5 space-y-4">
+          <div className="rounded-lg border border-emerald-500/35 bg-[#060A12] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-lg text-white">Automatic Gravity Chamber Loop</h3>
@@ -2204,7 +2217,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
         </div>
 
         {/* Drill Playable Canvas Area */}
-        <div className="rounded-lg border border-slate-800 bg-[#070B14] p-5">
+        <div className="rounded-lg border border-slate-800 bg-[#060A12] p-5">
           {selectedDrill === 'STRIKE_TIMING' && (
             <div className="space-y-5">
               <div className="flex items-center justify-between text-xs text-slate-300">
@@ -2675,14 +2688,86 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       </section>
 
       {/* Gravity Chamber Controls */}
-        <section id="dojo-gravity" className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+        <section id="dojo-gravity" className="scroll-mt-24 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
           <div>
             <h3 className="font-display text-xl tracking-wide text-white">
-              Gravity Training (1x – {MAX_GRAVITY_MULTIPLIER}x)
+              Gravity Training (1x – {isHuman ? humanMaxGravity : MAX_GRAVITY_MULTIPLIER}x)
             </h3>
             <p className="text-xs text-slate-400">
-              Balanced Gravity training: boosts Body Acclimation, Zenkai, and Stat growth up to 500x while capping Gravity Chamber PL gains below normal training regardless of training speed. Reach 100% body acclimation at your current gravity before advancing higher.
+              Balanced Gravity training: boosts Body Acclimation, Zenkai, and Stat growth while capping Gravity Chamber PL gains below normal training regardless of training speed. Reach 100% body acclimation at your current gravity before advancing higher.
             </p>
+          </div>
+
+          {isMaintenanceActive && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/60 bg-amber-950/35 p-4">
+              <div className="flex items-center gap-3">
+                <div className="rounded-xl bg-amber-500/20 p-2 text-amber-300">
+                  <Wrench className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-amber-200">
+                    Gravity Chamber Closed for Repairs & Cleaning
+                  </p>
+                  <p className="text-xs text-amber-300/80">
+                    Routine 10-minute maintenance in progress. Capsule generators are offline. Please train in other stages (Kami’s Lookout, Whis’ Staff, etc.) in the meantime.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium text-slate-300">Re-opens in:</span>
+                <span className="font-mono-tabular text-sm font-bold text-amber-300 bg-black/50 px-3 py-1 rounded-lg border border-amber-500/40">
+                  {Math.floor(maintenanceSecRemaining / 60)}m {maintenanceSecRemaining % 60}s
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Racial Gravity Adaptation & Limits */}
+          <div className="rounded-xl border border-slate-800 bg-[#060A12] p-3.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-slate-200">{race.name} Gravity Adaptation:</span>
+                <span
+                  className={`font-mono-tabular font-bold ${
+                    isAndroid
+                      ? 'text-rose-400'
+                      : raceGravityEff.plMultiplier >= 1.2
+                      ? 'text-emerald-400'
+                      : raceGravityEff.plMultiplier >= 0.8
+                      ? 'text-cyan-400'
+                      : raceGravityEff.plMultiplier >= 0.4
+                      ? 'text-amber-400'
+                      : 'text-purple-400'
+                  }`}
+                >
+                  {raceGravityEff.difficultyLabel} ({raceGravityEff.plMultiplier}x PL Gains)
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-400 font-mono-tabular">
+                {isAndroid
+                  ? 'Gravity Incompatible'
+                  : isHuman
+                  ? '200x Gravity Human Cap'
+                  : `${race.name} physiology`}
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">{raceGravityEff.note}</p>
+            {isHuman && (
+              <div className="rounded-lg border border-rose-500/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-200 flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+                <span>
+                  <strong>Human Limit:</strong> Humans can only train up to <strong>200x gravity</strong>. Exceeding 200x will crush mortal human bones and cause fatal collapse!
+                </span>
+              </div>
+            )}
+            {isAndroid && (
+              <div className="rounded-lg border border-amber-500/50 bg-amber-950/30 px-3 py-2 text-xs text-amber-200 flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                <span>
+                  <strong>Bio-Droid Physiology:</strong> Bio-Droids and synthetic androids do not benefit from gravity chamber training (0x PL gain). Train in Dojo drills, the Wilds, or Otherworld!
+                </span>
+              </div>
+            )}
           </div>
 
           {!isInGravityChamber && (
@@ -2699,20 +2784,21 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
               {onUpdateChamberClothing && (
                 <button
                   type="button"
+                  disabled={isMaintenanceActive}
                   onClick={() => {
                     soundEngine.playClick();
                     onUpdateChamberClothing(() => ({ activeTrainingLocationId: 'gravity_chamber' }));
                   }}
-                  className="rounded-md border border-amber-400/50 bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0"
+                  className="rounded-md border border-amber-400/50 bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
                 >
-                  Go Inside Chamber
+                  {isMaintenanceActive ? 'Chamber Closed' : 'Go Inside Chamber'}
                 </button>
               )}
             </div>
           )}
 
           {/* 1x to 500x Precision Dial */}
-          <div className="rounded-lg border border-amber-500/30 bg-[#070B14] p-3.5 space-y-3">
+          <div className="rounded-lg border border-amber-500/30 bg-[#060A12] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-baseline gap-2">
                 <span className="text-xs text-slate-400">
@@ -2723,7 +2809,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 </span>
                 <span className="text-[11px] text-slate-400">
                   {isInGravityChamber
-                    ? `(Unlocked: ${activeGravity.maxUnlocked}x / ${MAX_GRAVITY_MULTIPLIER}x)`
+                    ? `(Unlocked: ${activeGravity.maxUnlocked}x / ${isHuman ? humanMaxGravity : MAX_GRAVITY_MULTIPLIER}x)`
                     : `(Fixed · Chamber: ${activeGravity.chamberMultiplier}x)`}
                 </span>
               </div>
@@ -2741,7 +2827,10 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 </button>
                 <button
                   type="button"
-                  disabled={gravityControlsDisabled || activeGravity.multiplier >= activeGravity.maxUnlocked}
+                  disabled={
+                    gravityControlsDisabled ||
+                    activeGravity.multiplier >= (isHuman ? Math.min(humanMaxGravity, activeGravity.maxUnlocked) : activeGravity.maxUnlocked)
+                  }
                   onClick={() => {
                     soundEngine.playClick();
                     onSetCustomGravity(activeGravity.multiplier + 1);
@@ -2759,23 +2848,28 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
             <input
               type="range"
               min={1}
-              max={MAX_GRAVITY_MULTIPLIER}
+              max={isHuman ? humanMaxGravity : MAX_GRAVITY_MULTIPLIER}
               disabled={gravityControlsDisabled}
               value={activeGravity.multiplier}
               onChange={(e) => onSetCustomGravity(Number(e.target.value))}
-              aria-label={`Gravity multiplier from 1x to ${MAX_GRAVITY_MULTIPLIER}x`}
+              aria-label={`Gravity multiplier from 1x to ${isHuman ? humanMaxGravity : MAX_GRAVITY_MULTIPLIER}x`}
               className="w-full accent-amber-500 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             />
 
             <div className="flex flex-wrap gap-1.5">
               {[1, 2, 5, 10, 25, 50, 75, 100, 150, 200, 300, 400, 500].map((gVal) => {
-                const locked = gravityControlsDisabled || gVal > activeGravity.maxUnlocked;
+                const isOverHuman = isHuman && gVal > humanMaxGravity;
+                const locked =
+                  gravityControlsDisabled ||
+                  gVal > activeGravity.maxUnlocked ||
+                  isOverHuman;
                 const active = activeGravity.multiplier === gVal;
                 return (
                   <button
                     key={gVal}
                     type="button"
                     disabled={locked}
+                    title={isOverHuman ? 'Humans cannot train past 200x gravity (crush hazard)' : undefined}
                     onClick={() => {
                       soundEngine.playClick();
                       onSetCustomGravity(gVal);
@@ -2788,7 +2882,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                         : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                     }`}
                   >
-                    {gVal}x
+                    {isOverHuman ? 'Crush' : `${gVal}x`}
                   </button>
                 );
               })}
@@ -2796,7 +2890,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
           </div>
 
           {/* Body Acclimation & Collapse Risk Status */}
-          <div className="rounded-lg border border-slate-800 bg-[#070B14] p-3.5 space-y-2">
+          <div className="rounded-lg border border-slate-800 bg-[#060A12] p-3.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-slate-200">
                 Body Acclimation at {activeGravity.multiplier}x Gravity
@@ -2870,7 +2964,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
               </div>
 
               <div className="grid gap-2 sm:grid-cols-3 text-xs">
-                <div className="rounded border border-slate-800 bg-[#070B14] px-2.5 py-1.5">
+                <div className="rounded border border-slate-800 bg-[#060A12] px-2.5 py-1.5">
                   <p className="text-slate-400">Body Used ({activeGravity.maxUnlocked}x)</p>
                   <p
                     className={`font-mono-tabular font-semibold ${
@@ -2880,7 +2974,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                     {maxGravityAcclimationPct}% / 100%
                   </p>
                 </div>
-                <div className="rounded border border-slate-800 bg-[#070B14] px-2.5 py-1.5">
+                <div className="rounded border border-slate-800 bg-[#060A12] px-2.5 py-1.5">
                   <p className="text-slate-400">Base PL Req</p>
                   <p
                     className={`font-mono-tabular font-semibold ${
@@ -2892,7 +2986,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                     {formatPowerNumber(nextGravityTier.requiredBasePL)}
                   </p>
                 </div>
-                <div className="rounded border border-slate-800 bg-[#070B14] px-2.5 py-1.5">
+                <div className="rounded border border-slate-800 bg-[#060A12] px-2.5 py-1.5">
                   <p className="text-slate-400">Calibration Cost</p>
                   <p
                     className={`font-mono-tabular font-semibold ${
@@ -2934,7 +3028,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                     className={`rounded-md border px-2 py-1.5 text-left transition-colors ${
                       active
                         ? 'border-amber-400 bg-amber-500 text-slate-950'
-                        : 'border-slate-800 bg-[#070B14] text-slate-200 hover:border-slate-600'
+                        : 'border-slate-800 bg-[#060A12] text-slate-200 hover:border-slate-600'
                     } disabled:opacity-45 disabled:cursor-not-allowed`}
                   >
                     <div className="font-mono-tabular text-xs font-bold leading-tight">
@@ -2964,7 +3058,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
       {showGearHub && (
         <div className="space-y-5 animate-panel-reveal">
           {/* Training Gear & Clothes */}
-          <section id="dojo-gear" className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-3">
+          <section id="dojo-gear" className="scroll-mt-24 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="font-display text-xl tracking-wide text-white">Capsule Corp Gear &amp; Clothes</h3>
@@ -2979,7 +3073,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                 soundEngine.playClick();
                 onBuySenzu();
               }}
-              className="flex items-center gap-1.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-45 transition-all duration-150 whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-45 transition-all duration-150 whitespace-nowrap shrink-0"
             >
               <HeartPulse className="h-3.5 w-3.5" />
               Buy Senzu (300 Z)
@@ -2994,7 +3088,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
               return (
                 <div
                   key={gear.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-[#080D1A] p-3.5"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#060A12] p-3.5"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-100 truncate">{gear.name}</p>
@@ -3014,7 +3108,7 @@ export const TrainingDojo: React.FC<TrainingDojoProps> = ({
                         soundEngine.playVictory();
                         onBuyGear(gear.id);
                       }}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0"
+                      className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-slate-700 disabled:opacity-45 transition-colors whitespace-nowrap shrink-0"
                     >
                       Buy ({gear.costZeni.toLocaleString()} Z)
                     </button>
@@ -3220,7 +3314,7 @@ const DojoActivityLog: React.FC<{ entries: TrainingActivityEntry[] }> = ({ entri
     <section
       id="dojo-activity"
       aria-label="Training Dojo Activity Log"
-      className="scroll-mt-24 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-3"
+      className="scroll-mt-24 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -3238,7 +3332,7 @@ const DojoActivityLog: React.FC<{ entries: TrainingActivityEntry[] }> = ({ entri
       </div>
 
       {entries.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-800 bg-[#080D1A] px-4 py-5 text-center">
+        <div className="rounded-xl border border-dashed border-slate-800 bg-[#060A12] px-4 py-5 text-center">
           <p className="text-xs text-slate-400">
             No significant training events logged yet. Complete drills, set lifting or speed records, master higher Gravity chambers, unlock transformations, or equip Capsule Corp gear to record milestones.
           </p>
@@ -3251,11 +3345,11 @@ const DojoActivityLog: React.FC<{ entries: TrainingActivityEntry[] }> = ({ entri
             return (
               <li
                 key={entry.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2.5 transition-colors hover:border-slate-700"
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#060A12] px-4 py-2.5 transition-colors hover:border-slate-700"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${meta.iconBgClass}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${meta.iconBgClass}`}
                   >
                     <CategoryIcon className="h-4 w-4" />
                   </div>

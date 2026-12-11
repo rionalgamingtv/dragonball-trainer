@@ -39,10 +39,10 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #070B14;
+    background-color: #060A12;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(245, 158, 11, 0.08), transparent 65%),
-      radial-gradient(ellipse 60% 45% at 88% 15%, rgba(56, 189, 248, 0.05), transparent 60%);
+      radial-gradient(ellipse 75% 42% at 50% -12%, rgba(245, 158, 11, 0.065), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 88% 12%, rgba(56, 189, 248, 0.04), transparent 60%);
     color: #F1F5F9;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
@@ -70,12 +70,12 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #070B14;
+    background: #060A12;
   }
 
   ::-webkit-scrollbar-thumb {
     background: #1E293B;
-    border-radius: 9999px;
+    border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -83,14 +83,18 @@
   }
 }
 
+html.a11y-high-contrast .bg-\[\#060A12\],
 html.a11y-high-contrast .bg-\[\#070B14\],
+html.a11y-high-contrast .bg-\[\#080D1A\],
 html.a11y-high-contrast .bg-\[\#0B101B\] {
-  background-color: #040710 !important;
+  background-color: #02050B !important;
 }
 
+html.a11y-high-contrast .bg-\[\#0B111E\],
 html.a11y-high-contrast .bg-\[\#0D1320\],
+html.a11y-high-contrast .bg-\[\#0D1424\],
 html.a11y-high-contrast .bg-\[\#111827\] {
-  background-color: #0B1120 !important;
+  background-color: #0A101D !important;
 }
 
 html.a11y-high-contrast .border-slate-800 {

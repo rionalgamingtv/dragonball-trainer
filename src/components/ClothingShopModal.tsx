@@ -196,7 +196,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
       aria-labelledby="clothing-shop-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-4"
     >
-      <div className="w-full max-w-4xl rounded-3xl border border-slate-700/80 bg-[#0D1424] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-panel-reveal">
+      <div className="w-full max-w-4xl rounded-2xl border border-slate-800/90 bg-[#0B111E] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-panel-reveal">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 sm:px-6 py-4">
           <div className="flex items-center gap-3">
@@ -231,7 +231,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
         </div>
 
         {/* Visual Put On / Take Off Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#070B14] px-4 sm:px-6 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#060A12] px-4 sm:px-6 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -324,7 +324,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                       className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 ${
                         isEquipped
                           ? 'border-amber-400 bg-amber-500/10'
-                          : 'border-slate-800 bg-[#070B14]'
+                          : 'border-slate-800 bg-[#060A12]'
                       }`}
                     >
                       <div className="space-y-1">
@@ -397,7 +397,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                 const isOwned = isNone || ownedArmors.has(ar.id) || player.saiyanArmorStyle === ar.id;
                 const price = getGearZeniPrice('ARMOR', ar.id);
                 return (
-                  <div key={ar.id} className="rounded-xl border border-slate-800 bg-[#070B14] p-4 flex items-center justify-between gap-3">
+                  <div key={ar.id} className="rounded-xl border border-slate-800 bg-[#060A12] p-4 flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-bold text-white">{ar.label}</p>
                       <p className="font-mono-tabular text-xs text-amber-300 mt-0.5">
@@ -447,7 +447,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                 const isOwned = isNone || ownedWristbands.has(wb.id) || player.wristbandStyle === wb.id;
                 const price = getGearZeniPrice('WRISTBAND', wb.id);
                 return (
-                  <div key={wb.id} className="rounded-xl border border-slate-800 bg-[#070B14] p-4 flex items-center justify-between gap-3">
+                  <div key={wb.id} className="rounded-xl border border-slate-800 bg-[#060A12] p-4 flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-bold text-white">{wb.label}</p>
                       <p className="font-mono-tabular text-xs text-amber-300 mt-0.5">
@@ -496,7 +496,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                 const isOwned = isNone || ownedBoots.has(bo.id) || player.bootStyle === bo.id;
                 const price = getGearZeniPrice('BOOT', bo.id);
                 return (
-                  <div key={bo.id} className="rounded-xl border border-slate-800 bg-[#070B14] p-4 flex items-center justify-between gap-3">
+                  <div key={bo.id} className="rounded-xl border border-slate-800 bg-[#060A12] p-4 flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-bold text-white">{bo.label}</p>
                       <p className="font-mono-tabular text-xs text-amber-300 mt-0.5">
@@ -545,7 +545,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                 const isOwned = isNone || ownedScouters.has(sc.id) || player.scouterStyle === sc.id;
                 const price = getGearZeniPrice('SCOUTER', sc.id);
                 return (
-                  <div key={sc.id} className="rounded-xl border border-slate-800 bg-[#070B14] p-4 flex items-center justify-between gap-3">
+                  <div key={sc.id} className="rounded-xl border border-slate-800 bg-[#060A12] p-4 flex items-center justify-between gap-3">
                     <div>
                       <p className="text-sm font-bold text-white">{sc.label}</p>
                       <p className="font-mono-tabular text-xs text-amber-300 mt-0.5">
@@ -588,7 +588,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
 
           {category === 'SUPPLIES' && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-emerald-500/40 bg-[#070B14] p-4 flex items-center justify-between gap-3">
+              <div className="rounded-xl border border-emerald-500/40 bg-[#060A12] p-4 flex items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <Heart className="h-4 w-4 text-emerald-400" />
@@ -618,7 +618,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                 </button>
               </div>
 
-              <div className="rounded-xl border border-sky-500/40 bg-[#070B14] p-4 flex items-center justify-between gap-3">
+              <div className="rounded-xl border border-sky-500/40 bg-[#060A12] p-4 flex items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <Shield className="h-4 w-4 text-sky-400" />
@@ -658,7 +658,7 @@ export const ClothingShopModal: React.FC<ClothingShopModalProps> = ({
                 </button>
               </div>
 
-              <div className="sm:col-span-2 rounded-xl border border-slate-800 bg-[#070B14] p-4 flex items-center justify-between gap-3">
+              <div className="sm:col-span-2 rounded-xl border border-slate-800 bg-[#060A12] p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-slate-300">
                   <Sparkles className="h-4 w-4 text-amber-400 shrink-0" />
                   <span>

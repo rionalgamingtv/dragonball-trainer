@@ -311,6 +311,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
   const unlockedForms = getAvailableFormsForPlayer(player).filter((f) =>
     player.unlockedForms.includes(f.id)
   );
+  const isSaiyanBloodline = player.raceId === 'saiyan' || player.raceId === 'half_saiyan';
   const learnedTechs = useMemo(
     () => sanitizeLearnedTechniques(player.learnedTechniques),
     [player.learnedTechniques]
@@ -657,11 +658,24 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
     let nextEnemyHp = Math.max(0, rawEnemyHp);
     const nextTotalDamage = state.totalDamage + finalPlayerDmg;
 
-    // Omega Shenron can ONLY be defeated while transformed into SSJ4!
-    if (boss.id === 'omega_shenron' && nextEnemyHp <= 0 && player.activeFormId !== 'ssj4') {
+    // Omega Shenron defeat condition:
+    // Saiyans require SSJ4 to purify minus karma.
+    // Non-Saiyan races do not need SSJ4 if they are transformed into an advanced racial form with sufficient power!
+    const canDefeatOmega = isSaiyanBloodline
+      ? player.activeFormId === 'ssj4'
+      : activeForm.multiplier > 1 &&
+        (activeForm.multiplier >= 40 ||
+          player.basePowerLevel * activeForm.multiplier >= boss.powerLevel * 0.5);
+
+    if (boss.id === 'omega_shenron' && nextEnemyHp <= 0 && !canDefeatOmega) {
       nextEnemyHp = Math.max(1, Math.round(state.enemyMaxHp * 0.15));
       nextLogs.unshift(
-        'Omega Shenron regenerated through Minus Energy! He can ONLY be defeated in Super Saiyan 4 (SSJ4) form!'
+        isSaiyanBloodline
+          ? 'Omega Shenron regenerated through Minus Energy! Saiyan warriors can ONLY defeat him in Super Saiyan 4 (SSJ4) form!'
+          : `Omega Shenron regenerated through Minus Energy! As a ${player.raceId.replace(
+              '_',
+              ' '
+            )}, transform into an advanced racial form with sufficient power to destroy him!`
       );
     }
 
@@ -813,9 +827,15 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
       guardReflectNote = ` (Guarded Ultimate — Reflected ${formatPowerNumber(shockReflect)}!)`;
     }
 
-    // Racial & Form Regeneration (Namekian +3%, Majin +4%, Super Saiyan God +4%)
+    // Racial & Form Regeneration (Destroyer +15%, Majin +4%, Namekian +3%, Super Saiyan God +4%)
     const regenPct =
-      (player.raceId === 'namekian' ? 0.03 : player.raceId === 'majin' ? 0.04 : 0) +
+      (player.raceId === 'god_of_destruction'
+        ? 0.15
+        : player.raceId === 'namekian'
+        ? 0.03
+        : player.raceId === 'majin'
+        ? 0.04
+        : 0) +
       (activeForm.id === 'ssg' || (activeForm.id as string) === 'half_ssg' ? 0.04 : 0);
     const regenHeal = regenPct > 0 ? Math.round(state.playerMaxHp * regenPct) : 0;
 
@@ -1043,11 +1063,12 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
       0.03,
       Math.min(beerusTier ? 5.2 : 7.5, Math.pow(effectivePL / Math.max(1, boss.powerLevel), beerusTier ? 0.28 : 0.31))
     );
-    const friezaDmgBonus = player.raceId === 'frieza' ? 1.1 : 1;
+    const raceDmgBonus =
+      player.raceId === 'god_of_destruction' ? 1.3 : player.raceId === 'frieza' ? 1.1 : 1;
     const kaiokenStrikeBonus = isKaiokenFormId(activeForm.id) ? 1.15 : 1;
     const statFactor =
       (1 + Math.min(2.6, Math.sqrt(Math.max(1, effectiveStats.strength + effectiveStats.kiControl)) * 0.032)) *
-      friezaDmgBonus;
+      raceDmgBonus;
     const isZenoFight = Boolean(boss.isZeno || boss.id === 'grand_zeno');
     const bossMitigation = getBossMitigationFactor(boss);
     const parryChance = getBossParryChance(boss, battle.bossBlindedTurns > 0);
@@ -1204,10 +1225,11 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
       0.03,
       Math.min(beerusTier ? 5.2 : 7.5, Math.pow(effectivePL / Math.max(1, boss.powerLevel), beerusTier ? 0.28 : 0.31))
     );
-    const friezaDmgBonus = player.raceId === 'frieza' ? 1.1 : 1;
+    const raceDmgBonus =
+      player.raceId === 'god_of_destruction' ? 1.3 : player.raceId === 'frieza' ? 1.1 : 1;
     const statFactor =
       (1 + Math.min(2.6, Math.sqrt(Math.max(1, effectiveStats.strength + effectiveStats.kiControl)) * 0.032)) *
-      friezaDmgBonus;
+      raceDmgBonus;
     const baseMitigation = getBossMitigationFactor(boss);
     const pierceMitigation =
       tech.effectType === 'PIERCE' || tech.effectType === 'DESTRUCTION'
@@ -1358,7 +1380,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
   return (
     <div className="space-y-5">
       {/* Compact Editorial Arena Header */}
-      <section className="grid overflow-hidden rounded-3xl border border-slate-800/90 bg-[#0D1424] md:grid-cols-12">
+      <section className="grid overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0B111E] md:grid-cols-12">
         <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-rose-300">
@@ -1379,7 +1401,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             </p>
           </div>
         </div>
-        <div className="relative md:col-span-4 min-h-[130px] bg-slate-950 border-t md:border-t-0 md:border-l border-slate-800">
+        <div className="relative md:col-span-4 min-h-[130px] bg-[#060A12] border-t md:border-t-0 md:border-l border-slate-800/80">
           {!bgFailed ? (
             <img
               src={ASSETS.arenaWasteland}
@@ -1391,13 +1413,13 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-rose-950/50 via-slate-900 to-slate-950" />
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D1424] via-transparent to-transparent hidden md:block" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B111E] via-transparent to-transparent hidden md:block" />
         </div>
       </section>
 
       {/* Omni-King Throne Banner */}
       {player.isOmniKing && (
-        <section className="rounded-3xl border border-amber-400/70 bg-[#1B1726] p-5 flex flex-wrap items-center justify-between gap-4">
+        <section className="rounded-2xl border border-amber-500/50 bg-[#0B111E] p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-amber-300">
               <Crown className="h-5 w-5 text-amber-300" />
@@ -1420,7 +1442,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             <button
               type="button"
               onClick={() => startBossFight(zenoBoss, false, false, true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <AlertTriangle className="h-4 w-4" />
               Defend Omni-King Throne vs Zeno
@@ -1431,7 +1453,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
 
       {/* Omega Shenron Negative Energy Unleashed Banner */}
       {player.omegaShenronActive && !battle && (
-        <section className="rounded-3xl border border-purple-500/60 bg-purple-950/35 p-5 flex flex-wrap items-center justify-between gap-4">
+        <section className="rounded-2xl border border-purple-500/50 bg-[#0B111E] p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-sm font-bold text-purple-200">
               Omega Shenron Released — Negative Energy Crisis!{' '}
@@ -1454,7 +1476,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
               const omega = SAGA_BOSSES.find((b) => b.id === 'omega_shenron');
               if (omega) startBossFight(omega, false);
             }}
-            className="rounded-xl bg-purple-500 px-4 py-2 text-xs font-bold text-white hover:bg-purple-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+            className="rounded-lg bg-purple-500 px-4 py-2 text-xs font-bold text-white hover:bg-purple-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
           >
             Confront Omega Shenron
           </button>
@@ -1463,7 +1485,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
 
       {/* Grand Priest Title & 1-Week Otherworld Exile Tracker */}
       {player.isGrandPriest && (
-        <section className="rounded-3xl border border-cyan-400/60 bg-[#131F33] p-5 flex flex-wrap items-center justify-between gap-4">
+        <section className="rounded-2xl border border-cyan-500/45 bg-[#0B111E] p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-cyan-200">
               <Crown className="h-5 w-5 text-amber-300" />
@@ -1484,7 +1506,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             <button
               type="button"
               onClick={() => startBossFight(grandPriestBoss, true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <AlertTriangle className="h-4 w-4" />
               Accept Title Defense Rematch
@@ -1494,7 +1516,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
       )}
 
       {saiyanKing && (
-        <section className="rounded-3xl border border-rose-500/50 bg-[#1B1220] p-5 flex flex-wrap items-center justify-between gap-4">
+        <section className="rounded-2xl border border-rose-500/45 bg-[#0B111E] p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-rose-200">
               <Crown className="h-5 w-5 text-amber-300" />
@@ -1517,7 +1539,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             <button
               type="button"
               onClick={() => startBossFight(kingVegetaBoss, false, true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <AlertTriangle className="h-4 w-4" />
               Accept Throne Defense vs King Vegeta
@@ -1528,8 +1550,8 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
 
       {/* Active Boss Battle */}
       {battle ? (
-        <section className="rounded-3xl border border-rose-500/45 bg-[#0D1424] p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-3">
+        <section className="rounded-2xl border border-rose-500/45 bg-[#0B111E] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 pb-3">
             <div>
               <p className="text-xs font-semibold text-rose-300">
                 {battle.boss.saga} · Turn {battle.turn}
@@ -1555,7 +1577,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                     soundEngine.playClick();
                     setBattleWardrobeOpen((open) => !open);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                     battleWardrobeOpen
                       ? 'border-amber-400 bg-amber-500/20 text-amber-200'
                       : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400/60 hover:text-white'
@@ -1575,7 +1597,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                     soundEngine.playClick();
                     setBattle(null);
                   }}
-                  className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
+                  className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 >
                   Return to Saga Roster
                 </button>
@@ -1588,7 +1610,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                     soundEngine.playClick();
                     setBattle(null);
                   }}
-                  className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-all"
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap shrink-0"
                 >
                   Retreat
                 </button>
@@ -1598,7 +1620,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
 
           {/* Live Animated Visual Battle Stage */}
           <div
-            className={`relative h-56 sm:h-64 md:h-72 w-full overflow-hidden rounded-2xl border border-slate-700 bg-[#060913] ${
+            className={`relative h-56 sm:h-64 md:h-72 w-full overflow-hidden rounded-xl border border-slate-700/90 bg-[#060A12] ${
               combatVisual.arenaShake ? 'animate-battle-arena-shake' : ''
             }`}
           >
@@ -1613,7 +1635,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             ) : (
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-900 via-[#0D1320] to-slate-950" />
             )}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060913] via-[#060913]/20 to-[#060913]/65" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060A12] via-[#060A12]/20 to-[#060A12]/65" />
 
             {/* Dual Aura Ground Lighting */}
             <div
@@ -1626,7 +1648,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             {/* Top HUD Readout Over Stage */}
             <div className="relative z-20 flex items-start justify-between gap-2 px-2.5 sm:px-4 pt-2.5 sm:pt-3">
               <div className="space-y-0.5 min-w-0">
-                <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-300 drop-shadow truncate max-w-[115px] sm:max-w-none">
+                <p className="text-[11px] sm:text-xs font-bold text-emerald-300 drop-shadow truncate max-w-[125px] sm:max-w-none">
                   {player.warriorName} · {activeForm.shortName}
                 </p>
                 <p className="font-mono-tabular text-[10px] sm:text-[11px] text-slate-200 drop-shadow">
@@ -1635,22 +1657,22 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
               </div>
 
               <div className="text-center shrink-0">
-                <span className="font-display text-xs sm:text-base tracking-widest text-amber-300 drop-shadow">
-                  TURN {battle.turn}
+                <span className="font-display text-xs sm:text-base tracking-wider text-amber-300 drop-shadow">
+                  Turn {battle.turn}
                 </span>
                 {battle.bossIntent === 'CHARGING_ULTIMATE' && battle.outcome === 'ONGOING' && (
                   <p className="text-[10px] sm:text-[11px] font-bold text-rose-300 drop-shadow">
-                    ALERT: Guard Incoming Ultimate!
+                    Guard incoming Ultimate
                   </p>
                 )}
               </div>
 
               <div className="space-y-0.5 text-right min-w-0">
-                <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-300 drop-shadow truncate max-w-[115px] sm:max-w-none">
+                <p className="text-[11px] sm:text-xs font-bold text-rose-300 drop-shadow truncate max-w-[125px] sm:max-w-none">
                   {battle.boss.name}
-                  {battle.bossEnraged ? ' (ENRAGED)' : ''}
+                  {battle.bossEnraged ? ' · Enraged' : ''}
                 </p>
-                <p className="font-mono-tabular text-[10px] sm:text-[11px] text-amber-200 drop-shadow truncate max-w-[115px] sm:max-w-none">
+                <p className="font-mono-tabular text-[10px] sm:text-[11px] text-amber-200 drop-shadow truncate max-w-[125px] sm:max-w-none">
                   {getBossIntentLabel(battle.bossIntent, battle.boss, battle.bossGuarding)}
                 </p>
               </div>
@@ -1780,7 +1802,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
 
           {/* HP & Ki Bars */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-slate-800 bg-[#070B14] p-4 space-y-2.5">
+            <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-4 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-emerald-300">
                   {player.warriorName} ({activeForm.shortName})
@@ -1808,7 +1830,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-[#070B14] p-4 space-y-2.5">
+            <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-4 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-rose-300">
                   {battle.boss.name}
@@ -1865,7 +1887,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             };
             const eras: DragonBallOutfitEra[] = ['DB', 'DBZ', 'DBGT', 'DBS'];
             return (
-              <div className="rounded-lg border border-amber-500/35 bg-[#070B14] p-3.5 space-y-2.5">
+              <div className="rounded-xl border border-amber-500/35 bg-[#060A12] p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-amber-200">
                     Mid-Battle Wardrobe — Add, Remove, or Switch Clothing
@@ -2012,14 +2034,24 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
               Your Scouter Power Level exceeds Grand Zeno — finish him to ascend as the New Omni-King!
             </p>
           )}
-          {battle.boss.id === 'omega_shenron' && player.activeFormId !== 'ssj4' && (
-            <p className="text-xs font-semibold text-purple-300">
-              Warning: Omega Shenron can ONLY be defeated while transformed into Super Saiyan 4 (SSJ4)!
-            </p>
+          {battle.boss.id === 'omega_shenron' && (
+            isSaiyanBloodline ? (
+              player.activeFormId !== 'ssj4' && (
+                <p className="text-xs font-semibold text-purple-300">
+                  Warning: Saiyan warriors can ONLY defeat Omega Shenron while transformed into Super Saiyan 4 (SSJ4)!
+                </p>
+              )
+            ) : (
+              (player.activeFormId === 'base' || player.basePowerLevel * activeForm.multiplier < battle.boss.powerLevel * 0.65) && (
+                <p className="text-xs font-semibold text-purple-300">
+                  Warning: As a {player.raceId.replace('_', ' ')}, you do not need SSJ4, but you must be transformed into your racial form with sufficient power to destroy Omega Shenron!
+                </p>
+              )
+            )
           )}
 
           {battle.outcome === 'BOSS_RETREATED' && (
-            <div className="rounded-2xl border border-amber-400/60 bg-amber-950/30 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-xl border border-amber-400/60 bg-amber-950/30 p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1 max-w-2xl">
                 <p className="text-sm font-bold text-amber-200">
                   {battle.boss.name} Retreated — Immortal / Divine Victory!
@@ -2032,7 +2064,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
           )}
 
           {battle.outcome === 'THROWN_OUT' && (
-            <div className="rounded-2xl border border-rose-500/55 bg-rose-950/35 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-xl border border-rose-500/55 bg-rose-950/35 p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1 max-w-2xl">
                 <p className="text-sm font-bold text-rose-200">
                   Thrown Out of the Saiyan Palace — Alive in the Wastes of Vegeta
@@ -2049,7 +2081,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                     setBattle(null);
                     onNavigateTab('PLANETS');
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 >
                   <Flame className="h-3.5 w-3.5" />
                   Train in Wastes of Vegeta
@@ -2066,7 +2098,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                   type="button"
                   disabled={isAnimatingTurn}
                   onClick={() => handleBattleAction('STRIKE')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50 transition-all"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-50 transition-all"
                 >
                   <Swords className="h-3.5 w-3.5" />
                   Strike
@@ -2075,7 +2107,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                   type="button"
                   disabled={isAnimatingTurn}
                   onClick={() => handleBattleAction('KI_BLAST')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-sky-400 active:scale-[0.98] disabled:opacity-50 transition-all"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-3 py-2.5 text-xs font-bold text-slate-950 hover:bg-sky-400 active:scale-[0.98] disabled:opacity-50 transition-all"
                 >
                   <Zap className="h-3.5 w-3.5" />
                   Ki Blast
@@ -2084,7 +2116,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                   type="button"
                   disabled={isAnimatingTurn}
                   onClick={() => handleBattleAction('GUARD')}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold disabled:opacity-50 transition-all ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold disabled:opacity-50 transition-all ${
                     battle.bossIntent === 'CHARGING_ULTIMATE'
                       ? 'border border-emerald-400 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
                       : 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
@@ -2114,7 +2146,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                       ),
                     });
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-45 transition-all"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-45 transition-all"
                 >
                   <HeartPulse className="h-3.5 w-3.5" />
                   Senzu ({player.senzuBeans})
@@ -2124,7 +2156,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                     type="button"
                     disabled={battle.zenkaiCharge < 100 || isAnimatingTurn}
                     onClick={() => handleBattleAction('ZENKAI')}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-500 px-3 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] disabled:bg-slate-900 disabled:text-slate-500 disabled:border disabled:border-slate-800 transition-all"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-500 px-3 py-2.5 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] disabled:bg-slate-900 disabled:text-slate-500 disabled:border disabled:border-slate-800 transition-all"
                   >
                     <Flame className="h-3.5 w-3.5" />
                     Zenkai ({Math.round(battle.zenkaiCharge)}%)
@@ -2134,7 +2166,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
 
               {/* Equipped Signature Ki Techniques */}
               {equippedTechIds.length > 0 && (
-                <div className="rounded-2xl border border-sky-500/30 bg-[#080D1A] p-3.5 space-y-2">
+                <div className="rounded-xl border border-sky-500/30 bg-[#060A12] p-3.5 space-y-2">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-semibold text-sky-300">
                       Equipped Signature Ki Techniques
@@ -2158,7 +2190,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                           type="button"
                           disabled={disabled}
                           onClick={() => handleUseTechnique(tech.id)}
-                          className="flex items-center justify-between gap-2 rounded-xl border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-left text-xs font-semibold text-sky-100 hover:bg-sky-500/20 disabled:opacity-45 disabled:cursor-not-allowed transition-all"
+                          className="flex items-center justify-between gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-left text-xs font-semibold text-sky-100 hover:bg-sky-500/20 disabled:opacity-45 disabled:cursor-not-allowed transition-all"
                         >
                           <span className="truncate">
                             {tech.name} <span className="text-sky-300">Lv{rank}</span>
@@ -2175,7 +2207,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
 
               {/* Z-Fighter Tag-Team Ally Assist */}
               {activeAlly && (
-                <div className="rounded-2xl border border-amber-500/30 bg-[#080D1A] p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-xl border border-amber-500/30 bg-[#060A12] p-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-amber-300">
                       Tag-Team Partner: {activeAlly.name} · {activeAlly.assistName}
@@ -2186,7 +2218,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                     type="button"
                     disabled={battle.allyAssistCooldown > 0 || isAnimatingTurn}
                     onClick={handleUseAllyAssist}
-                    className="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:bg-slate-900 disabled:text-slate-500 disabled:border disabled:border-slate-800 transition-all whitespace-nowrap shrink-0"
+                    className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:bg-slate-900 disabled:text-slate-500 disabled:border disabled:border-slate-800 transition-all whitespace-nowrap shrink-0"
                   >
                     {battle.allyAssistCooldown > 0
                       ? `Assist Ready in ${battle.allyAssistCooldown}t`
@@ -2196,7 +2228,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
               )}
 
               {/* Mid-Battle Form Switcher */}
-              <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3.5 space-y-2">
+              <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3.5 space-y-2">
                 <p className="text-[11px] font-semibold text-slate-400">
                   Transform Mid-Battle
                 </p>
@@ -2228,7 +2260,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                           }, 580);
                           animTimersRef.current.push(timer);
                         }}
-                        className={`rounded-xl px-2.5 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
+                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
                           isActive
                             ? 'bg-amber-500 text-slate-950'
                             : 'border border-slate-700 bg-slate-900 text-slate-300 hover:text-white disabled:opacity-40'
@@ -2263,7 +2295,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
           )}
 
           {/* Combat Feed */}
-          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-4 space-y-1.5">
+          <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-4 space-y-1.5">
             {battle.log.map((entry, idx) => (
               <p
                 key={idx}
@@ -2278,7 +2310,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
         <>
           {/* Era Filters */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800/90 bg-[#0D1424] p-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800/80 bg-[#0B111E] p-1.5">
               {(
                 [
                   { id: 'ALL', label: `All Eras (${SAGA_BOSSES.length})` },
@@ -2315,7 +2347,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                       soundEngine.playClick();
                       setEraFilter(tab.id);
                     }}
-                    className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                       active ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'
                     }`}
                   >
@@ -2331,7 +2363,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
           </div>
 
           {/* Selected Boss Spotlight */}
-          <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-semibold text-amber-300">{selectedBoss.saga}</span>
@@ -2386,7 +2418,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
             <button
               type="button"
               onClick={() => startBossFight(selectedBoss, false)}
-              className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-5 py-3 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-5 py-3 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <Swords className="h-4 w-4" />
               Challenge {selectedBoss.name.split(' (')[0]}
@@ -2409,8 +2441,8 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                   }}
                   className={`cursor-pointer flex flex-col justify-between rounded-2xl border p-4 sm:p-5 space-y-3 transition-colors ${
                     selected
-                      ? 'border-amber-400/80 bg-[#131C2E]'
-                      : 'border-slate-800/80 bg-[#0D1424] hover:border-slate-700'
+                      ? 'border-amber-400/80 bg-[#111A2E]'
+                      : 'border-slate-800/80 bg-[#0B111E] hover:border-slate-700'
                   }`}
                 >
                   <div className="space-y-1.5">
@@ -2440,21 +2472,23 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                       >
                         {boss.isZeno
                           ? defeatedCount > 0
-                            ? `GOD · ZENO ×${defeatedCount}`
+                            ? `God · Zeno ×${defeatedCount}`
                             : isAboveZenoPL
-                            ? 'GOD · READY'
-                            : 'GOD · OMNI-KING'
+                            ? 'God · Ready'
+                            : 'God · Omni-King'
                           : boss.id === 'grand_priest'
-                          ? 'GOD · ALMOST UNBEATABLE'
+                          ? 'God · Almost Unbeatable'
                           : boss.id === 'whis'
-                          ? 'IMMORTAL · ANGEL'
+                          ? 'Immortal · Angel'
                           : boss.id === 'beerus'
-                          ? 'GOD OF DESTRUCTION'
+                          ? 'God of Destruction'
                           : boss.id === 'omega_shenron'
-                          ? 'SSJ4 ONLY'
+                          ? isSaiyanBloodline
+                            ? 'SSJ4 Required'
+                            : 'Form Required'
                           : defeatedCount > 0
-                          ? `WON ×${defeatedCount}`
-                          : 'CHALLENGER'}
+                          ? `Won ×${defeatedCount}`
+                          : 'Challenger'}
                       </span>
                     </div>
 
@@ -2478,7 +2512,7 @@ export const SagaBattleArena: React.FC<SagaBattleArenaProps> = ({
                       setSelectedBossId(boss.id);
                       startBossFight(boss, false);
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-100 hover:border-rose-400/70 hover:bg-rose-500/15 transition-all"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-[#060A12] px-3 py-2 text-xs font-bold text-slate-100 hover:border-rose-400/70 hover:bg-rose-500/15 transition-all"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-rose-400" />
                     Fight {boss.name.split(' (')[0]}

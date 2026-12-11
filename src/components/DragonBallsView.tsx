@@ -525,9 +525,20 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
     {
       id: 'REMOVE_IMMORTALITY',
       title: 'Relinquish Eternal Immortality',
-      description: 'Give up eternal immortality and return to normal mortal aging.',
-      disabled: !player.hasImmortality,
-      disabledReason: 'Immortality Not Active',
+      description:
+        player.raceId === 'god_of_destruction'
+          ? selectedSet === 'SUPER'
+            ? 'Super Shenron strips divine immortality from your Destroyer body and returns you to mortal status.'
+            : 'Only the Super Dragon Balls possess the divine authority to strip immortality from a God of Destruction!'
+          : 'Give up eternal immortality and return to normal mortal aging.',
+      disabled:
+        !player.hasImmortality ||
+        (player.raceId === 'god_of_destruction' && selectedSet !== 'SUPER'),
+      disabledReason: !player.hasImmortality
+        ? 'Immortality Not Active'
+        : player.raceId === 'god_of_destruction' && selectedSet !== 'SUPER'
+        ? 'Super Dragon Balls Required for Destroyers'
+        : undefined,
     },
     {
       id: 'REVIVE_AFTERLIFE',
@@ -642,6 +653,21 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       return;
     }
 
+    if (wish.id === 'REMOVE_IMMORTALITY' && player.raceId === 'god_of_destruction' && selectedSet !== 'SUPER') {
+      soundEngine.playClick();
+      setRefusalPopup({
+        dragonName:
+          selectedSet === 'EARTH'
+            ? 'Shenron (Earth Dragon Balls)'
+            : selectedSet === 'NAMEK'
+            ? 'Porunga (Namekian Dragon Balls)'
+            : 'Ultimate Shenron (Black Star Dragon Balls)',
+        message:
+          'A God of Destruction is an eternal divine being! Only the omnipotent Super Dragon Balls forged by Zalama possess the power to strip a Destroyer of their immortality!',
+      });
+      return;
+    }
+
     soundEngine.playTransform();
     setSummoningWish(true);
     setActiveSummonVisual({
@@ -680,7 +706,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
     <div className="space-y-5">
       {/* Critical Alerts: Omega Shenron / Namekian Stone / Zalama Risk */}
       {player.omegaShenronActive && (
-        <div className="rounded-3xl border border-rose-500/70 bg-rose-950/50 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl border border-rose-500/70 bg-rose-950/50 p-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
             <div>
@@ -704,7 +730,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       )}
 
       {blackStarDoomActive && (
-        <div className="rounded-3xl border border-rose-500/75 bg-rose-950/55 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl border border-rose-500/75 bg-rose-950/55 p-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
             <div>
@@ -724,7 +750,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       )}
 
       {namekPermanentStone && (
-        <div className="rounded-3xl border border-slate-600 bg-slate-900/90 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl border border-slate-600 bg-slate-900/90 p-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Lock className="h-5 w-5 text-slate-300 shrink-0 mt-0.5" />
             <div>
@@ -740,7 +766,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       )}
 
       {/* Visual Eternal Dragon Summoning Stage */}
-      <section className="overflow-hidden rounded-3xl border border-slate-800/90 bg-[#0D1424]">
+      <section className="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0B111E]">
         <div className="p-5 sm:p-6 border-b border-slate-800 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
@@ -784,14 +810,14 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                       soundEngine.playClick();
                       setSelectedSet(d.type);
                     }}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                    className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                       active
                         ? isBlackStarBtn
                           ? 'bg-rose-600 text-white'
                           : 'bg-amber-500 text-slate-950'
                         : isBlackStarBtn && blackStarDoomActive
                         ? 'border border-rose-500/70 bg-rose-950/40 text-rose-200 hover:border-rose-400'
-                        : 'border border-slate-700 bg-[#080D1A] text-slate-200 hover:border-amber-400/60'
+                        : 'border border-slate-700 bg-[#060A12] text-slate-200 hover:border-amber-400/60'
                     }`}
                   >
                     {`${d.shortTitle} (${count}/7)`}
@@ -871,7 +897,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       </section>
 
       {/* 7-Ball Tracker + Passive Collection + Overuse Meters */}
-      <section className={`rounded-3xl border bg-[#0D1424] p-4 sm:p-6 space-y-4 ${currentMeta.borderColor}`}>
+      <section className={`rounded-2xl border bg-[#0B111E] p-4 sm:p-6 space-y-4 ${currentMeta.borderColor}`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
             <h3 className={`font-display text-2xl tracking-wide ${currentMeta.accentText}`}>
@@ -880,7 +906,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
             <p className="text-xs text-slate-400">{currentMeta.subtitle}</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2 text-xs font-mono-tabular text-slate-300">
+          <div className="rounded-xl border border-slate-800/80 bg-[#060A12] px-4 py-2 text-xs font-mono-tabular text-slate-300">
             {selectedSet === 'BLACK_STAR' ? (
               blackStarDoomActive ? (
                 <span className="flex items-center gap-1.5 text-rose-300">
@@ -937,7 +963,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
             return (
               <div
                 key={star}
-                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-slate-800/80 bg-[#080D1A] p-2 sm:p-2.5"
+                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-slate-800/80 bg-[#060A12] p-2 sm:p-2.5"
               >
                 <div className="scale-90 sm:scale-100">
                   <DragonBallOrb
@@ -965,7 +991,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
         </div>
 
         {/* Discovery Source Guidance */}
-        <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-3 text-xs text-slate-300">
+        <div className="rounded-xl border border-slate-800/80 bg-[#060A12] px-4 py-3 text-xs text-slate-300">
           {selectedSet === 'BLACK_STAR' ? (
             <span>
               <strong className="text-rose-300">Black Star Recovery Rule:</strong> Gather Black Star Dragon Balls via <strong>Galaxy Space Flights</strong>, planetary training, or <strong>Kami’s Lookout</strong> drills. Once used, you have <strong>1 year (10:00)</strong> to recover all 7 (every Space Flight guarantees 1 ball during the countdown!) or <strong>{blackStarDoomActive ? blackStarDoomPlanetLabel : currentTargetPlanetLabel}</strong> explodes!
@@ -1046,10 +1072,10 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
             return (
               <article
                 key={w.id}
-                className={`flex flex-col justify-between rounded-2xl border p-4 sm:p-5 space-y-3 transition-colors ${
+                className={`flex flex-col justify-between rounded-xl border p-4 sm:p-5 space-y-3 transition-colors ${
                   w.highlight
-                    ? 'border-amber-400/70 bg-[#131C2E]'
-                    : 'border-slate-800/90 bg-[#0D1424]'
+                    ? 'border-amber-400/70 bg-[#111A2E]'
+                    : 'border-slate-800/80 bg-[#0B111E]'
                 }`}
               >
                 <div className="space-y-1.5">
@@ -1075,7 +1101,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                   type="button"
                   disabled={disabled}
                   onClick={() => handleMakeWish(w)}
-                  className={`w-full rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+                  className={`w-full rounded-lg px-4 py-2.5 text-xs font-bold transition-all ${
                     !disabled
                       ? selectedSet === 'BLACK_STAR'
                         ? 'bg-rose-600 text-white hover:bg-rose-500 active:scale-[0.98]'
@@ -1098,7 +1124,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
       </section>
 
       {/* Other Fighters: Canonical Divine Beings + Saga Battle Arena Bosses + Immortal / Godhood Ascension */}
-      <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-xl tracking-wide text-white">
@@ -1118,7 +1144,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
           {CANONICAL_DIVINE_CHARACTERS.map((char) => (
             <div
               key={char.id}
-              className="rounded-2xl border border-amber-500/35 bg-[#080D1A] p-3.5 space-y-1.5"
+              className="rounded-xl border border-amber-500/35 bg-[#060A12] p-3.5 space-y-1.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-white">{char.name}</span>
@@ -1155,7 +1181,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
               return (
                 <div
                   key={fighter.id}
-                  className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3.5 flex flex-col justify-between gap-2.5"
+                  className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3.5 flex flex-col justify-between gap-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -1193,7 +1219,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                               namekReady ? 'NAMEK' : 'SUPER'
                             )
                           }
-                          className="flex-1 rounded-xl border border-teal-500/40 bg-teal-500/15 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 hover:bg-teal-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                          className="flex-1 rounded-lg border border-teal-500/40 bg-teal-500/15 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 hover:bg-teal-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
                         >
                           Grant Immortal ({namekReady ? 'Porunga' : 'Super'})
                         </button>
@@ -1208,7 +1234,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                               'SUPER'
                             )
                           }
-                          className="flex-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                          className="flex-1 rounded-lg border border-amber-500/45 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
                         >
                           Grant Godhood (Super)
                         </button>
@@ -1225,7 +1251,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                             'SUPER'
                           )
                         }
-                        className="w-full rounded-xl border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
+                        className="w-full rounded-lg border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap"
                       >
                         Relinquish {status === 'GODHOOD' ? 'Godhood' : 'Immortality'} (Super DB)
                       </button>
@@ -1240,13 +1266,13 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
 
       {/* Wish History */}
       {player.wishHistory.length > 0 && (
-        <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-3">
+        <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-3">
           <h3 className="font-display text-xl tracking-wide text-white">Wish Chronicle</h3>
           <div className="space-y-2">
             {player.wishHistory.slice(0, 6).map((entry, idx) => (
               <div
                 key={idx}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/80 bg-[#080D1A] px-4 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-[#060A12] px-4 py-2.5 text-xs"
               >
                 <div>
                   <span className="font-semibold text-amber-300">{entry.wishTitle}</span>
@@ -1269,7 +1295,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
           aria-labelledby="dragon-refusal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
-          <div className="animate-panel-reveal w-full max-w-md rounded-3xl border border-rose-500/60 bg-[#0D1424] p-6 shadow-2xl space-y-4">
+          <div className="animate-panel-reveal w-full max-w-md rounded-2xl border border-rose-500/60 bg-[#0B111E] p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 text-rose-300">
                 <AlertTriangle className="h-5 w-5 shrink-0" />
@@ -1284,7 +1310,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                 type="button"
                 aria-label="Close refusal popup"
                 onClick={() => setRefusalPopup(null)}
-                className="rounded-full border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white transition-colors"
+                className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1303,7 +1329,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                   soundEngine.playClick();
                   setRefusalPopup(null);
                 }}
-                className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
+                className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all"
               >
                 Understood
               </button>
@@ -1321,9 +1347,9 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
           <div
-            className={`animate-panel-reveal relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border bg-[#080D1A] shadow-2xl ${activeSummonVisual.meta.borderColor}`}
+            className={`animate-panel-reveal relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border bg-[#0B111E] shadow-2xl ${activeSummonVisual.meta.borderColor}`}
           >
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#050810]">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#060A12]">
               {!failedImages[activeSummonVisual.meta.type] ? (
                 <img
                   src={activeSummonVisual.meta.imageSrc}
@@ -1340,13 +1366,13 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
               ) : (
                 <DragonFallbackArt meta={activeSummonVisual.meta} />
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080D1A] via-transparent to-black/30" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B111E] via-transparent to-black/30" />
 
               <button
                 type="button"
                 aria-label="Close dragon summon"
                 onClick={() => setActiveSummonVisual(null)}
-                className="absolute right-3 top-3 rounded-full border border-slate-700 bg-slate-950/80 p-2 text-slate-200 hover:bg-slate-800 transition-colors"
+                className="absolute right-3 top-3 rounded-lg border border-slate-700 bg-slate-950/80 p-2 text-slate-200 hover:bg-slate-800 transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1391,7 +1417,7 @@ export const DragonBallsView: React.FC<DragonBallsViewProps> = ({
                     soundEngine.playClick();
                     setActiveSummonVisual(null);
                   }}
-                  className="rounded-xl bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap"
+                  className="rounded-lg bg-amber-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   Continue
                 </button>

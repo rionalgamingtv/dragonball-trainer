@@ -211,10 +211,10 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     unlockPowerLevel: 3000000,
     unlockRequiredGravity: 100,
     unlockStats: [
-      { stat: 'strength', value: 300, label: '300+ Strength' },
-      { stat: 'speed', value: 250, label: '250+ Speed' },
-      { stat: 'kiControl', value: 500, label: '500+ Ki Control' },
-      { stat: 'endurance', value: 1000, label: '1,000+ Endurance' },
+      { stat: 'strength', value: 32, label: '32+ Strength' },
+      { stat: 'speed', value: 32, label: '32+ Speed' },
+      { stat: 'kiControl', value: 36, label: '36+ Ki Control' },
+      { stat: 'endurance', value: 40, label: '40+ Endurance' },
     ],
     auraColor: '#FACC15',
     auraSecondary: '#FEF08A',
@@ -235,7 +235,7 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.14,
     unlockPowerLevel: 4200000,
-    unlockStat: { stat: 'strength', value: 42, label: '42 Strength' },
+    unlockStat: { stat: 'strength', value: 48, label: '48 Strength' },
     requiresLegendaryBloodline: true,
     auraColor: '#84CC16',
     auraSecondary: '#FACC15',
@@ -260,10 +260,10 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     unlockRequiredGravity: 200,
     unlockPriorFormMastery: { formId: 'ssj1', level: 1, label: 'SSJ Mastery Lv. 1' },
     unlockStats: [
-      { stat: 'strength', value: 700, label: '700+ Strength' },
-      { stat: 'speed', value: 650, label: '650+ Speed' },
-      { stat: 'kiControl', value: 1500, label: '1,500+ Ki Control' },
-      { stat: 'endurance', value: 2000, label: '2,000+ Endurance' },
+      { stat: 'strength', value: 55, label: '55+ Strength' },
+      { stat: 'speed', value: 50, label: '50+ Speed' },
+      { stat: 'kiControl', value: 55, label: '55+ Ki Control' },
+      { stat: 'endurance', value: 60, label: '60+ Endurance' },
     ],
     auraColor: '#FACC15',
     auraSecondary: '#60A5FA',
@@ -287,10 +287,10 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     unlockRequiredGravity: 300,
     unlockPriorFormMastery: { formId: 'ussj2', level: 1, label: 'SSJ Grade 2 Lv. 1' },
     unlockStats: [
-      { stat: 'strength', value: 1000, label: '1,000+ Strength' },
-      { stat: 'speed', value: 950, label: '950+ Speed' },
-      { stat: 'kiControl', value: 3000, label: '3,000+ Ki Control' },
-      { stat: 'endurance', value: 3500, label: '3,500+ Endurance' },
+      { stat: 'strength', value: 72, label: '72+ Strength' },
+      { stat: 'speed', value: 65, label: '65+ Speed' },
+      { stat: 'kiControl', value: 72, label: '72+ Ki Control' },
+      { stat: 'endurance', value: 80, label: '80+ Endurance' },
     ],
     auraColor: '#EAB308',
     auraSecondary: '#FEF08A',
@@ -314,10 +314,10 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     unlockRequiredGravity: 500,
     unlockPriorFormMastery: { formId: 'ussj', level: 1, label: 'SSJ Grade 3 Lv. 1' },
     unlockStats: [
-      { stat: 'strength', value: 1400, label: '1,400+ Strength' },
-      { stat: 'speed', value: 1650, label: '1,650+ Speed' },
-      { stat: 'kiControl', value: 6000, label: '6,000+ Ki Control' },
-      { stat: 'endurance', value: 5000, label: '5,000+ Endurance' },
+      { stat: 'strength', value: 95, label: '95+ Strength' },
+      { stat: 'speed', value: 100, label: '100+ Speed' },
+      { stat: 'kiControl', value: 105, label: '105+ Ki Control' },
+      { stat: 'endurance', value: 110, label: '110+ Endurance' },
     ],
     auraColor: '#FDE047',
     auraSecondary: '#60A5FA',
@@ -341,10 +341,10 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     requiresOtherworld: true,
     unlockPriorFormMastery: { formId: 'ssj2', level: 2, label: 'SSJ2 Mastery Lv. 2' },
     unlockStats: [
-      { stat: 'strength', value: 3000, label: '3,000+ Strength' },
-      { stat: 'speed', value: 4400, label: '4,400+ Speed' },
-      { stat: 'kiControl', value: 12000, label: '12,000+ Ki Control' },
-      { stat: 'endurance', value: 20000, label: '20,000+ Endurance' },
+      { stat: 'strength', value: 135, label: '135+ Strength' },
+      { stat: 'speed', value: 140, label: '140+ Speed' },
+      { stat: 'kiControl', value: 150, label: '150+ Ki Control' },
+      { stat: 'endurance', value: 155, label: '155+ Endurance' },
     ],
     auraColor: '#F59E0B',
     auraSecondary: '#FEF08A',
@@ -367,10 +367,10 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     unlockPowerLevel: 50000000,
     unlockPriorFormMastery: { formId: 'ssj3', level: 1, label: 'SSJ3 Mastery Lv. 1' },
     unlockStats: [
-      { stat: 'strength', value: 5000, label: '5,000+ Strength' },
-      { stat: 'speed', value: 6000, label: '6,000+ Speed' },
-      { stat: 'kiControl', value: 20000, label: '20,000+ Ki Control' },
-      { stat: 'endurance', value: 30000, label: '30,000+ Endurance' },
+      { stat: 'strength', value: 165, label: '165+ Strength' },
+      { stat: 'speed', value: 170, label: '170+ Speed' },
+      { stat: 'kiControl', value: 180, label: '180+ Ki Control' },
+      { stat: 'endurance', value: 190, label: '190+ Endurance' },
     ],
     auraColor: '#F59E0B',
     auraSecondary: '#DC2626',
@@ -394,10 +394,10 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     requiresGoldenOozaru: true,
     unlockPriorFormMastery: { formId: 'golden_oozaru', level: 1, label: 'Golden Oozaru Form Achieved' },
     unlockStats: [
-      { stat: 'strength', value: 10000, label: '10,000+ Strength' },
-      { stat: 'speed', value: 12000, label: '12,000+ Speed' },
-      { stat: 'kiControl', value: 40000, label: '40,000+ Ki Control' },
-      { stat: 'endurance', value: 60000, label: '60,000+ Endurance' },
+      { stat: 'strength', value: 195, label: '195+ Strength' },
+      { stat: 'speed', value: 200, label: '200+ Speed' },
+      { stat: 'kiControl', value: 205, label: '205+ Ki Control' },
+      { stat: 'endurance', value: 215, label: '215+ Endurance' },
     ],
     auraColor: '#DC2626',
     auraSecondary: '#F59E0B',
@@ -419,8 +419,8 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     evadeBonus: 0.24,
     unlockPowerLevel: 80000000,
     unlockStats: [
-      { stat: 'kiControl', value: 220, label: '220 Ki Control' },
-      { stat: 'endurance', value: 210, label: '210 Endurance' },
+      { stat: 'kiControl', value: 230, label: '230 Ki Control' },
+      { stat: 'endurance', value: 225, label: '225 Endurance' },
     ],
     unlockPriorFormMastery: { formId: 'ssj4', level: 2, label: 'SSJ4 Mastery Lv. 2' },
     auraColor: '#F43F5E',
@@ -442,7 +442,7 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.28,
     unlockPowerLevel: 120000000,
-    unlockStat: { stat: 'kiControl', value: 260, label: '260 Ki Control' },
+    unlockStat: { stat: 'kiControl', value: 265, label: '265 Ki Control' },
     unlockPriorFormMastery: { formId: 'ssg', level: 2, label: 'SSJ God Mastery Lv. 2' },
     auraColor: '#38BDF8',
     auraSecondary: '#BAE6FD',
@@ -464,8 +464,8 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     evadeBonus: 0.32,
     unlockPowerLevel: 180000000,
     unlockStats: [
-      { stat: 'kiControl', value: 280, label: '280 Ki Control' },
-      { stat: 'endurance', value: 260, label: '260 Endurance' },
+      { stat: 'kiControl', value: 295, label: '295 Ki Control' },
+      { stat: 'endurance', value: 285, label: '285 Endurance' },
     ],
     unlockPriorFormMastery: { formId: 'ssb', level: 2, label: 'SSJ Blue Mastery Lv. 2' },
     auraColor: '#38BDF8',
@@ -491,7 +491,7 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     unlockPowerLevel: 260000000,
     unlockStats: [
       { stat: 'strength', value: 340, label: '340 Strength' },
-      { stat: 'endurance', value: 300, label: '300 Endurance' },
+      { stat: 'endurance', value: 315, label: '315 Endurance' },
     ],
     unlockPriorFormMastery: { formId: 'lssj', level: 2, label: 'Broly LSSJ Mastery Lv. 2' },
     requiresLegendaryBloodline: true,
@@ -515,7 +515,7 @@ export const SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.48,
     unlockPowerLevel: 250000000,
-    unlockStat: { stat: 'speed', value: 320, label: '320 Speed' },
+    unlockStat: { stat: 'speed', value: 335, label: '335 Speed' },
     unlockPriorFormMastery: { formId: 'ssb', level: 3, label: 'SSJ Blue Mastery Lv. 3' },
     auraColor: '#E2E8F0',
     auraSecondary: '#7DD3FC',
@@ -580,10 +580,10 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     unlockPowerLevel: 2500000,
     unlockRequiredGravity: 100,
     unlockStats: [
-      { stat: 'strength', value: 350, label: '350+ Strength' },
-      { stat: 'speed', value: 350, label: '350+ Speed' },
-      { stat: 'kiControl', value: 700, label: '700+ Ki Control' },
-      { stat: 'endurance', value: 2000, label: '2,000+ Endurance' },
+      { stat: 'strength', value: 30, label: '30+ Strength' },
+      { stat: 'speed', value: 30, label: '30+ Speed' },
+      { stat: 'kiControl', value: 34, label: '34+ Ki Control' },
+      { stat: 'endurance', value: 38, label: '38+ Endurance' },
     ],
     auraColor: '#FACC15',
     auraSecondary: '#FEF08A',
@@ -604,7 +604,7 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     hpDrainPerTurn: 0,
     evadeBonus: 0.14,
     unlockPowerLevel: 3800000,
-    unlockStat: { stat: 'strength', value: 38, label: '38 Strength' },
+    unlockStat: { stat: 'strength', value: 45, label: '45 Strength' },
     requiresLegendaryBloodline: true,
     auraColor: '#84CC16',
     auraSecondary: '#FACC15',
@@ -629,10 +629,10 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     unlockRequiredGravity: 300,
     unlockPriorFormMastery: { formId: 'half_ssj1', level: 1, label: 'SSJ Mastery Lv. 1' },
     unlockStats: [
-      { stat: 'strength', value: 1700, label: '1,700+ Strength' },
-      { stat: 'speed', value: 1650, label: '1,650+ Speed' },
-      { stat: 'kiControl', value: 3500, label: '3,500+ Ki Control' },
-      { stat: 'endurance', value: 5000, label: '5,000+ Endurance' },
+      { stat: 'strength', value: 60, label: '60+ Strength' },
+      { stat: 'speed', value: 60, label: '60+ Speed' },
+      { stat: 'kiControl', value: 65, label: '65+ Ki Control' },
+      { stat: 'endurance', value: 70, label: '70+ Endurance' },
     ],
     auraColor: '#FACC15',
     auraSecondary: '#60A5FA',
@@ -657,10 +657,10 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     unlockRequiredGravity: 300,
     unlockPriorFormMastery: { formId: 'half_ussj2', level: 1, label: 'SSJ Grade 2 Lv. 1' },
     unlockStats: [
-      { stat: 'strength', value: 3000, label: '3,000+ Strength' },
-      { stat: 'speed', value: 2950, label: '2,950+ Speed' },
-      { stat: 'kiControl', value: 6000, label: '6,000+ Ki Control' },
-      { stat: 'endurance', value: 6500, label: '6,500+ Endurance' },
+      { stat: 'strength', value: 80, label: '80+ Strength' },
+      { stat: 'speed', value: 80, label: '80+ Speed' },
+      { stat: 'kiControl', value: 85, label: '85+ Ki Control' },
+      { stat: 'endurance', value: 90, label: '90+ Endurance' },
     ],
     auraColor: '#EAB308',
     auraSecondary: '#FEF08A',
@@ -684,10 +684,10 @@ export const HALF_SAIYAN_FORMS: SaiyanForm[] = [
     unlockRequiredGravity: 500,
     unlockPriorFormMastery: { formId: 'half_ssj1', level: 1, label: 'SSJ Mastery Lv. 1' },
     unlockStats: [
-      { stat: 'strength', value: 5400, label: '5,400+ Strength' },
-      { stat: 'speed', value: 6650, label: '6,650+ Speed' },
-      { stat: 'kiControl', value: 12000, label: '12,000+ Ki Control' },
-      { stat: 'endurance', value: 15000, label: '15,000+ Endurance' },
+      { stat: 'strength', value: 100, label: '100+ Strength' },
+      { stat: 'speed', value: 110, label: '110+ Speed' },
+      { stat: 'kiControl', value: 115, label: '115+ Ki Control' },
+      { stat: 'endurance', value: 120, label: '120+ Endurance' },
     ],
     auraColor: '#FDE047',
     auraSecondary: '#60A5FA',
@@ -930,26 +930,6 @@ export const NAMEKIAN_FORMS: SaiyanForm[] = [
     hasLightning: false,
     description: 'Focused Namekian fighter harnessing inner stillness and cellular regeneration.',
     perkSummary: 'Zero Ki drain · Regenerates +3% HP per battle turn',
-  },
-  {
-    id: 'nam_kaioken',
-    name: 'Namekian Kaioken x5',
-    shortName: 'Kaioken x5',
-    multiplier: 5,
-    kiDrainPerTurn: 8,
-    hpDrainPerTurn: 0.022,
-    evadeBonus: 0.08,
-    unlockPowerLevel: 8000,
-    unlockStat: { stat: 'kiControl', value: 14, label: '14 Ki Control' },
-    auraColor: '#EF4444',
-    auraSecondary: '#34D399',
-    accentText: 'text-rose-400',
-    borderGlow: 'border-rose-500/60',
-    imageSrc: ASSETS.baseFighter,
-    imageFilter: 'hue-rotate(30deg) saturate(1.4) drop-shadow(0 0 18px rgba(239,68,68,0.65))',
-    hasLightning: false,
-    description: 'King Kai’s amplification balanced by Namekian cellular resilience, scalable from x5 up to x20.',
-    perkSummary: '5x–20x Power · Offset recoil with Namekian regen',
   },
   {
     id: 'nam_giant',
@@ -1414,12 +1394,12 @@ export const ANDROID_FORMS: SaiyanForm[] = [
     id: 'and_perfect',
     name: 'Perfect Cell',
     shortName: 'Perfect',
-    multiplier: 1500,
+    multiplier: 450,
     kiDrainPerTurn: 14,
     hpDrainPerTurn: 0,
     evadeBonus: 0.22,
-    unlockPowerLevel: 12000000,
-    unlockStat: { stat: 'endurance', value: 70, label: '70 Endurance' },
+    unlockPowerLevel: 3000000,
+    unlockStat: { stat: 'endurance', value: 55, label: '55 Endurance' },
     unlockPriorFormMastery: { formId: 'and_semi', level: 1, label: 'Semi-Perfect Lv. 1' },
     auraColor: '#FACC15',
     auraSecondary: '#34D399',
@@ -1429,7 +1409,7 @@ export const ANDROID_FORMS: SaiyanForm[] = [
     imageFilter: 'hue-rotate(40deg) contrast(1.15) saturate(1.2) drop-shadow(0 0 20px rgba(52,211,153,0.75))',
     hasLightning: true,
     description: 'Flawless golden-emerald aura uniting Saiyan, Namekian, and Frieza combat cells.',
-    perkSummary: '1,500x Power · Flawless martial execution · +22% Evade',
+    perkSummary: '450x Power · Flawless martial execution · +22% Evade',
   },
   {
     id: 'and_super_perfect',
@@ -1439,7 +1419,7 @@ export const ANDROID_FORMS: SaiyanForm[] = [
     kiDrainPerTurn: 20,
     hpDrainPerTurn: 0,
     evadeBonus: 0.4,
-    unlockPowerLevel: 80000000,
+    unlockPowerLevel: 60000000,
     unlockStat: { stat: 'kiControl', value: 210, label: '210 Ki Control' },
     unlockPriorFormMastery: { formId: 'and_perfect', level: 3, label: 'Perfect Form Lv. 3' },
     auraColor: '#FDE047',
@@ -1482,8 +1462,8 @@ export const DESTROYER_FORMS: SaiyanForm[] = [
     kiDrainPerTurn: 36,
     hpDrainPerTurn: 0,
     evadeBonus: 0.48,
-    unlockPowerLevel: 250000000,
-    unlockStat: { stat: 'speed', value: 320, label: '320 Speed' },
+    unlockPowerLevel: 120000000,
+    unlockStat: { stat: 'speed', value: 240, label: '240 Speed' },
     auraColor: '#E2E8F0',
     auraSecondary: '#7DD3FC',
     accentText: 'text-cyan-200',
@@ -1552,23 +1532,23 @@ const BASE_GRAVITY_TIERS: GravityTier[] = Array.from(
   (_, index) => {
     const mult = index + 1;
     const id = `g${mult}`;
-    let name = `${mult}x Gravity Chamber (${mult} PL/s)`;
-    let desc = `Calibrated to ${mult}x Earth gravity, yielding ${mult} PL/sec during auto-training.`;
+    let name = `${mult}x Gravity Chamber`;
+    let desc = `Calibrated to ${mult}x Earth gravity, amplifying conditioning and scaled Base PL gains.`;
     if (mult === 1) {
-      name = '1x Earth Dojo (1 PL/s)';
-      desc = 'Standard 1x planetary gravity yielding 1 PL per second.';
+      name = '1x Earth Dojo';
+      desc = 'Standard 1x planetary gravity conditioning.';
     } else if (mult === 2) {
-      name = '2x Stepped Gravity Pod (2 PL/s)';
-      desc = 'Double Earth gravity yielding 2 PL per second.';
+      name = '2x Stepped Gravity Pod';
+      desc = 'Double Earth gravity conditioning pod.';
     } else if (mult === 10) {
-      name = '10x King Kai Gravity (10 PL/s)';
-      desc = 'Dense 10x gravity yielding 10 PL per second.';
+      name = '10x King Kai Gravity';
+      desc = 'Dense 10x gravity calibration for foundational breakthroughs.';
     } else if (mult === 50) {
-      name = '50x Heavy Gravity (50 PL/s)';
-      desc = 'Heavy 50x gravity chamber yielding 50 PL per second.';
+      name = '50x Heavy Gravity';
+      desc = 'Heavy 50x gravity chamber reinforcing combat durability.';
     } else if (mult === 100) {
-      name = '100x Extreme Gravity (100 PL/s)';
-      desc = 'Reinforced 100x extreme gravity room yielding 100 PL per second.';
+      name = '100x Extreme Gravity';
+      desc = 'Reinforced 100x extreme gravity room for Super Saiyan conditioning.';
     }
 
     const { gainBoost, staminaCost } = computeGravityTierMetrics(mult);
@@ -1597,59 +1577,59 @@ const EXTREME_GRAVITY_MILESTONES: Array<{
 }> = [
   {
     mult: 150,
-    name: '150x Heavy Chamber (150 PL/s)',
-    desc: 'Reinforced 150x Capsule Corp upgrade yielding 150 PL per second.',
+    name: '150x Heavy Chamber',
+    desc: 'Reinforced 150x Capsule Corp upgrade intensifying power and stat conditioning.',
     costZeni: 20000,
-    requiredBasePL: 75000,
+    requiredBasePL: 45000,
   },
   {
     mult: 200,
-    name: '200x Hyper-Gravity (200 PL/s)',
-    desc: 'Heavy Capsule Corp overhaul yielding 200 PL per second.',
+    name: '200x Hyper-Gravity',
+    desc: 'Heavy Capsule Corp overhaul at the upper limit of mortal Earthling resilience.',
     costZeni: 35000,
-    requiredBasePL: 220000,
+    requiredBasePL: 150000,
   },
   {
     mult: 250,
-    name: '250x Deep Core Chamber (250 PL/s)',
-    desc: 'Crushing 250x gravity yielding 250 PL per second.',
+    name: '250x Deep Core Chamber',
+    desc: 'Crushing 250x gravity simulator for battle-hardened warriors.',
     costZeni: 55000,
-    requiredBasePL: 650000,
+    requiredBasePL: 420000,
   },
   {
     mult: 300,
-    name: '300x Royal Wing (300 PL/s)',
-    desc: 'Vegeta’s intense 300x gravity wing yielding 300 PL per second.',
+    name: '300x Royal Wing',
+    desc: 'Vegeta’s intense 300x gravity wing for ascended Super Saiyan conditioning.',
     costZeni: 80000,
-    requiredBasePL: 1400000,
+    requiredBasePL: 950000,
   },
   {
     mult: 350,
-    name: '350x Hyper-Extreme (350 PL/s)',
-    desc: 'Relentless 350x training pressure yielding 350 PL per second.',
+    name: '350x Hyper-Extreme',
+    desc: 'Relentless 350x training pressure pushing endurance beyond mortal limits.',
     costZeni: 115000,
-    requiredBasePL: 2800000,
+    requiredBasePL: 1900000,
   },
   {
     mult: 400,
-    name: '400x Ultra Chamber (400 PL/s)',
-    desc: 'Pre-Buu Vegeta 400x calibration yielding 400 PL per second.',
+    name: '400x Ultra Chamber',
+    desc: 'Pre-Buu Vegeta 400x calibration forged for elite combat breakthroughs.',
     costZeni: 160000,
-    requiredBasePL: 5500000,
+    requiredBasePL: 3800000,
   },
   {
     mult: 450,
-    name: '450x Quantum Forge (450 PL/s)',
-    desc: 'Near-apex 450x gravity simulator yielding 450 PL per second.',
+    name: '450x Quantum Forge',
+    desc: 'Near-apex 450x gravity simulator tempering late-Z mastery.',
     costZeni: 225000,
-    requiredBasePL: 10000000,
+    requiredBasePL: 7500000,
   },
   {
     mult: 500,
-    name: '500x Apex Gravity Singularity (500 PL/s)',
-    desc: 'Maximum 500x Capsule Corp gravity calibration yielding 500 PL per second.',
+    name: '500x Apex Gravity Singularity',
+    desc: 'Maximum 500x Capsule Corp gravity calibration required for SSJ2 breakthroughs.',
     costZeni: 320000,
-    requiredBasePL: 18000000,
+    requiredBasePL: 12000000,
   },
 ];
 
@@ -3419,11 +3399,24 @@ export function computeGravityStrainRisk(
       reason: '1x Earth baseline gravity — safe for all training.',
     };
   }
-  if (player.isDead || player.hasImmortality || player.hasGodhood) {
+
+  // Humans can only train up to 200 times gravity; anything higher crushes mortal human bones
+  if (player.raceId === 'human' && multiplier > 200) {
+    return {
+      deathRiskPct: 100,
+      riskLevel: 'CRITICAL',
+      reason:
+        'Humans can only withstand up to 200x gravity! Exceeding 200x gravity will crush and obliterate your mortal human body (100% fatal collapse risk).',
+    };
+  }
+
+  if (player.isDead || player.hasImmortality || player.hasGodhood || player.raceId === 'god_of_destruction') {
     return {
       deathRiskPct: 0,
       riskLevel: 'SAFE',
-      reason: player.hasGodhood
+      reason: player.raceId === 'god_of_destruction'
+        ? 'God of Destruction divine immortality effortlessly endures all gravity strain.'
+        : player.hasGodhood
         ? 'Divine Godhood transcends mortal physical collapse in extreme gravity.'
         : player.hasImmortality
         ? 'Immortal body endures gravity strain without fatal collapse.'
@@ -3480,6 +3473,84 @@ export function isInsideGravityChamber(player: PlayerProgress): boolean {
   return (player.activeTrainingLocationId ?? 'gravity_chamber') === 'gravity_chamber';
 }
 
+/**
+ * Race-specific Gravity Chamber Training Efficiencies:
+ * - Saiyans: Hard to Gravity train - Slow Powerlevel Gains (0.5x)
+ * - Half-breed: Not as hard - Medium Power level gains (0.85x)
+ * - Namekians: Easy to train - Fast power level Gains (1.4x)
+ * - Bio-droid: Doesn't use gravity training (0 PL gain / Incompatible)
+ * - Freeza: Really hard to Gravity train - Slow Powerlevel gains (0.35x)
+ * - Destroyers: Extremely Difficult to gravity train - Really Really slow powerlevel gains (0.15x)
+ * - Humans: Standard (1.0x), but strictly capped at 200x gravity max
+ * - Majin: Standard (1.0x)
+ */
+export function getRaceGravityTrainingEfficiency(raceId: WarriorRaceId): {
+  canUseGravityChamber: boolean;
+  plMultiplier: number;
+  difficultyLabel: string;
+  note: string;
+} {
+  switch (raceId) {
+    case 'saiyan':
+      return {
+        canUseGravityChamber: true,
+        plMultiplier: 0.5,
+        difficultyLabel: 'Hard (Slow PL Gains)',
+        note: 'Saiyans find Gravity training hard — slow power level gains under compressed mass.',
+      };
+    case 'half_saiyan':
+      return {
+        canUseGravityChamber: true,
+        plMultiplier: 0.85,
+        difficultyLabel: 'Medium (Moderate PL Gains)',
+        note: 'Half-breed hybrids adapt with medium power level gains.',
+      };
+    case 'namekian':
+      return {
+        canUseGravityChamber: true,
+        plMultiplier: 1.4,
+        difficultyLabel: 'Easy (Fast PL Gains)',
+        note: 'Namekians train easily in gravity — fast power level gains from cellular regeneration.',
+      };
+    case 'android':
+      return {
+        canUseGravityChamber: false,
+        plMultiplier: 0,
+        difficultyLabel: 'Incompatible (Bio-Droid)',
+        note: 'Bio-droids do not use gravity training. Power is gained through martial stages & absorption.',
+      };
+    case 'frieza':
+      return {
+        canUseGravityChamber: true,
+        plMultiplier: 0.35,
+        difficultyLabel: 'Really Hard (Slow PL Gains)',
+        note: 'Frieza race finds gravity training really hard — slow power level gains.',
+      };
+    case 'god_of_destruction':
+      return {
+        canUseGravityChamber: true,
+        plMultiplier: 0.15,
+        difficultyLabel: 'Extremely Difficult (Really Really Slow)',
+        note: 'Destroyers find mortal gravity training extremely difficult — really really slow power level gains.',
+      };
+    case 'human':
+      return {
+        canUseGravityChamber: true,
+        plMultiplier: 1.0,
+        difficultyLabel: 'Standard (Max 200x Cap)',
+        note: 'Humans train at normal rates, but can only withstand up to 200x gravity before being crushed.',
+      };
+    case 'majin':
+    default:
+      return {
+        canUseGravityChamber: true,
+        plMultiplier: 1.0,
+        difficultyLabel: 'Standard (Normal PL Gains)',
+        note: 'Malleable cellular anatomy absorbs gravity strain evenly.',
+      };
+  }
+}
+
 export function getEffectiveGravityConfig(player: PlayerProgress): {
   multiplier: number;
   chamberMultiplier: number;
@@ -3490,7 +3561,8 @@ export function getEffectiveGravityConfig(player: PlayerProgress): {
   acclimationPct: number;
   inGravityChamber: boolean;
 } {
-  const maxUnlocked = Math.min(MAX_GRAVITY_MULTIPLIER, getMaxUnlockedGravity(player));
+  const rawMax = Math.min(MAX_GRAVITY_MULTIPLIER, getMaxUnlockedGravity(player));
+  const maxUnlocked = player.raceId === 'human' ? Math.min(200, rawMax) : rawMax;
   const activeTier =
     GRAVITY_TIERS.find((g) => g.id === player.activeGravityId) ?? GRAVITY_TIERS[0];
   const rawMult =
@@ -3526,8 +3598,8 @@ export function getEffectiveGravityConfig(player: PlayerProgress): {
 }
 
 /**
- * Shared progression curve: slow, grounded early gains around 1,500 PL,
- * accelerating smoothly through mid-game DBZ and late-game DBGT/DBS thresholds.
+ * Shared progression curve: grounded early Dragon Ball gains (~0.27x at 50 PL),
+ * ramping cleanly along a ^0.74 power-law through DBZ, DBGT, and DBS without stalling.
  */
 export function computeTrainingMomentumMultiplier(
   basePowerLevel: number,
@@ -3536,10 +3608,11 @@ export function computeTrainingMomentumMultiplier(
 ): number {
   const safePL = Math.max(50, Number.isFinite(basePowerLevel) ? basePowerLevel : 50);
   const baseMult =
-    safePL < 15000
-      ? 0.16 + (safePL / 15000) * 0.84
-      : 1 + Math.pow((safePL - 15000) / 10000, 0.36) * 0.32;
-  const rankFactor = divineRank === 'senior_god' ? 5.0 : (divineRank === 'godhood' || hasGodhood ? 2.5 : 1.0);
+    safePL < 2000
+      ? 0.25 + (safePL / 2000) * 0.75
+      : Math.pow(safePL / 2000, 0.74);
+  const rankFactor =
+    divineRank === 'senior_god' ? 5.0 : divineRank === 'godhood' || hasGodhood ? 2.5 : 1.0;
   return baseMult * rankFactor;
 }
 
@@ -3567,11 +3640,18 @@ export function computeManualDrillFinalPL(
 
   const isGravityChamber =
     (player.activeTrainingLocationId ?? 'gravity_chamber') === 'gravity_chamber';
+  const raceEff = getRaceGravityTrainingEfficiency(player.raceId);
+
+  // Bio-droids cannot use gravity chamber training
+  if (isGravityChamber && !raceEff.canUseGravityChamber) {
+    return 0;
+  }
+
   // Normal training stages earn full 1.25x training bonus;
-  // Gravity Chamber is capped at 0.85x regardless of gravity tier (1x-500x)
-  // so Gravity Chamber training NEVER outpaces Normal Training.
-  const stageTrainingFactor = isGravityChamber ? 0.85 : 1.25;
-  const minFloor = isGravityChamber ? 11 : 16;
+  // Gravity Chamber gains are scaled by race efficiency (Saiyans: 0.5x, Half-breed: 0.85x, Namek: 1.4x, Frieza: 0.35x, Destroyer: 0.15x)
+  const raceGravityFactor = isGravityChamber ? raceEff.plMultiplier : 1;
+  const stageTrainingFactor = isGravityChamber ? 0.85 * raceGravityFactor : 1.25;
+  const minFloor = isGravityChamber ? Math.max(1, Math.round(11 * raceGravityFactor)) : 16;
 
   return Math.max(
     minFloor,
@@ -3643,6 +3723,25 @@ export function computeDojoAutoCycleReward(
   const mentorMods = getActiveMentorModifiers(player);
   const potentialBonuses = getPotentialBonuses(player);
   const zSoulMods = getActiveZSoulModifiers(player);
+  const isChamber = isInsideGravityChamber(player);
+  const raceEff = getRaceGravityTrainingEfficiency(player.raceId);
+
+  // Bio-droids cannot use gravity chamber training
+  if (isChamber && !raceEff.canUseGravityChamber) {
+    return {
+      powerGain: 0,
+      zeniGain: 0,
+      strengthGain: 0,
+      kiGain: 0,
+      speedGain: 0,
+      enduranceGain: 0,
+      masteryGain: 0,
+      staminaCost: 0,
+      blockedByRace: true,
+      blockReason: raceEff.note,
+    };
+  }
+
   const staminaCost = Math.max(
     1,
     Math.round(
@@ -3660,16 +3759,43 @@ export function computeDojoAutoCycleReward(
   const humanKiSpdBonus = player.raceId === 'human' ? 1.15 : 1;
   const namekEndBonus = player.raceId === 'namekian' ? 1.15 : 1;
 
-  // Gravity Chamber Auto-Training is capped at 70% of Normal Training PL/sec
-  // so Gravity Chamber training NEVER outpaces Normal Training at any gravity tier or speed.
-  const normalPLPerSec = estimateNormalTrainingPLPerSec(player, galaxyPowerMultiplier);
-  const gravityAutoCap = Math.max(1, Math.floor(normalPLPerSec * 0.7));
-  const powerGain = Math.max(
-    1,
-    Math.min(MAX_GRAVITY_MULTIPLIER, Math.round(activeGravity.multiplier), gravityAutoCap)
+  const gearMultiplier = player.ownedGearIds.reduce((acc, gearId) => {
+    const item = TRAINING_GEAR.find((g) => g.id === gearId);
+    return acc + (item ? item.gainMultiplierBonus : 0);
+  }, 1);
+  const momentumScale = computeTrainingMomentumMultiplier(
+    player.basePowerLevel,
+    player.divineRank,
+    player.hasGodhood
   );
+  const activeKai = getActiveKaiPlanet(player);
+  const worldFactor =
+    1 +
+    Math.max(0, galaxyPowerMultiplier - 1) * 0.25 +
+    Math.max(0, activeKai.powerMultiplier - 1) * 0.16;
+  const chamberIntensity = 0.65 + Math.pow(activeGravity.multiplier, 0.42) * 0.35;
+  const uncappedAutoPower =
+    10 *
+    momentumScale *
+    gearMultiplier *
+    chamberIntensity *
+    worldFactor *
+    saiyanTraining.gainMultiplier *
+    mentorMods.drillPLMultiplier *
+    allyMods.plMultiplier *
+    potentialBonuses.basePLMult;
+
+  // Gravity Chamber Auto-Training stays <= 72% of Normal Training PL/sec
+  const normalPLPerSec = estimateNormalTrainingPLPerSec(player, galaxyPowerMultiplier);
+  const gravityAutoCap = Math.max(1, Math.floor(normalPLPerSec * 0.72));
+  const rawPowerGain = Math.min(gravityAutoCap, Math.max(1, Math.round(uncappedAutoPower)));
+  const raceGravityMult = isChamber ? raceEff.plMultiplier : 1;
+  const powerGain = Math.max(1, Math.round(rawPowerGain * raceGravityMult));
+
+  const zeniMomentum = Math.max(1, Math.pow(momentumScale, 0.45));
   const zeniGain = Math.round(
     (25 + activeGravity.multiplier * 1.4) *
+      zeniMomentum *
       androidPowerBonus *
       allyMods.zeniMultiplier *
       zSoulMods.zeniMultiplier
@@ -3951,8 +4077,7 @@ export function isKaiokenFormId(id: SaiyanFormId): boolean {
   return (
     id === 'kaioken' ||
     id === 'half_kaioken' ||
-    id === 'human_kaioken' ||
-    id === 'nam_kaioken'
+    id === 'human_kaioken'
   );
 }
 
@@ -4320,14 +4445,17 @@ export function applyLivingYearAgeEffects(
   const birthWorldYear = getNextBirthWorldYearForYearAdvance(prev, yearsAdvanced);
   const prevAge = getPlayerAge(prev);
   const nextAge = getPlayerAge({ worldYear: nextWorldYear, birthWorldYear });
-  const isAgeless = Boolean(prev.hasImmortality || prev.hasGodhood);
+  const isDestroyer = prev.raceId === 'god_of_destruction';
+  const isAgeless = Boolean(prev.hasImmortality || prev.hasGodhood || isDestroyer);
+  const transLockAge = isDestroyer ? 1_000_000 : AGE_TRANSFORMATION_LOCK_AGE;
+  const statDeclineStart = isDestroyer ? 1_000_000 : AGE_STAT_DECLINE_START;
 
   const baseStrength = currentStats?.strength ?? prev.strength;
   const baseKi = currentStats?.kiControl ?? prev.kiControl;
   const baseSpeed = currentStats?.speed ?? prev.speed;
   const baseEndurance = currentStats?.endurance ?? prev.endurance;
 
-  const shouldDrain = !isAgeless && nextAge > AGE_STAT_DECLINE_START && nextAge > prevAge;
+  const shouldDrain = !isAgeless && nextAge > statDeclineStart && nextAge > prevAge;
   const drainStat = (val: number) =>
     shouldDrain ? Math.max(1, val - Math.max(1, Math.floor(val * 0.02))) : val;
 
@@ -4341,13 +4469,17 @@ export function applyLivingYearAgeEffects(
   let activeFormId = prev.activeFormId;
   let ageAlertBanner: string | null = null;
 
-  if (!isAgeless && nextAge > AGE_TRANSFORMATION_LOCK_AGE && currentForm.multiplier > 1) {
+  if (nextAge > transLockAge && currentForm.multiplier > 1) {
     activeFormId = race.baseFormId;
     const baseForm = getFormById(race.baseFormId, prev.raceId, prev.kaiokenMultiplier);
-    ageAlertBanner = `Age ${nextAge}: Past age 90, mortal bodies lose transformations. Reverted to ${baseForm.shortName} — wish for Youth or adjust Age in Races!`;
-  } else if (!isAgeless && prevAge <= AGE_TRANSFORMATION_LOCK_AGE && nextAge > AGE_TRANSFORMATION_LOCK_AGE) {
-    ageAlertBanner = `Age ${nextAge}: Past age 90, transformations are sealed due to mortal aging.`;
-  } else if (!isAgeless && prevAge <= AGE_STAT_DECLINE_START && nextAge > AGE_STAT_DECLINE_START) {
+    ageAlertBanner = isDestroyer
+      ? `Age ${nextAge}: Past 1,000,000 years of cosmic existence, Destroyer vitality recedes to ${baseForm.shortName}.`
+      : `Age ${nextAge}: Past age 90, mortal bodies lose transformations. Reverted to ${baseForm.shortName} — wish for Youth or adjust Age in Races!`;
+  } else if (!isAgeless && prevAge <= transLockAge && nextAge > transLockAge) {
+    ageAlertBanner = isDestroyer
+      ? `Age ${nextAge}: Reached 1,000,000 years of cosmic Destroyer existence.`
+      : `Age ${nextAge}: Past age 90, transformations are sealed due to mortal aging.`;
+  } else if (!isAgeless && prevAge <= statDeclineStart && nextAge > statDeclineStart) {
     ageAlertBanner = `Age ${nextAge}: Past age 80, mortal aging begins draining your core attributes.`;
   }
 

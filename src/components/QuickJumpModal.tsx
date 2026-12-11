@@ -298,7 +298,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-700/70 bg-[#0D1424] shadow-2xl animate-panel-reveal"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B111E] shadow-2xl animate-panel-reveal"
       >
         <div className="flex items-center gap-3 border-b border-slate-800/80 px-5 py-3.5">
           <Search className="h-4 w-4 text-amber-400 shrink-0" />
@@ -322,7 +322,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close Quick Jump"
-            className="rounded-full border border-slate-700/80 bg-slate-900/90 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors shrink-0"
+            className="rounded-lg border border-slate-700/80 bg-[#060A12] p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -330,7 +330,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
 
         <div className="max-h-[65vh] overflow-y-auto p-4 sm:p-5 space-y-5">
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-800 bg-[#080D1A] px-4 py-8 text-center text-sm text-slate-400">
+            <div className="rounded-xl border border-dashed border-slate-800 bg-[#060A12] px-4 py-8 text-center text-sm text-slate-400">
               No matching realm or tool found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -352,10 +352,10 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
                             onSelect(item.target);
                             onClose();
                           }}
-                          className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-[#080D1A] px-3.5 py-2.5 text-left transition-all duration-150 hover:border-amber-400/50 hover:bg-slate-900/90"
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#060A12] px-3.5 py-2.5 text-left transition-all duration-150 hover:border-amber-400/50 hover:bg-slate-900/90"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 group-hover:border-amber-400/40">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0B111E] border border-slate-800 group-hover:border-amber-400/40">
                               <Icon className={`h-4 w-4 ${item.accentClass}`} />
                             </div>
                             <div className="min-w-0">

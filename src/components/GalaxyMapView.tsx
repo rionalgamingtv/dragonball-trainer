@@ -145,7 +145,7 @@ const PlanetSphereGraphic: React.FC<{
         className="relative h-full w-full overflow-hidden rounded-full border transition-opacity"
         style={{
           borderColor: `${planet.planetAtmosphere}AA`,
-          background: `radial-gradient(circle at 32% 28%, ${planet.planetAtmosphere} 0%, ${planet.planetSurface} 58%, #070B14 100%)`,
+          background: `radial-gradient(circle at 32% 28%, ${planet.planetAtmosphere} 0%, ${planet.planetSurface} 58%, #060A12 100%)`,
           boxShadow: isLocked
             ? 'none'
             : `0 0 ${Math.round(sizePx * 0.45)}px ${planet.planetSurface}66`,
@@ -258,7 +258,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Compact Physical Galaxy Map Header & Era Filter */}
-      <section className="rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-3">
+      <section className="rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-sky-300 font-medium">
@@ -306,7 +306,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-3">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800 bg-[#080D1A] p-1">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-[#060A12] p-1">
             {(
               [
                 { id: 'ALL', label: `All Eras (${GALAXY_PLANETS.length})` },
@@ -344,7 +344,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                       setSelectedPlanetId(firstInEra.id);
                     }
                   }}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                     active ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'
                   }`}
                 >
@@ -379,7 +379,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
       {/* Physical Galaxy Canvas + Selected Planet & Boss Panel */}
       <div className="grid gap-5 lg:grid-cols-12 items-start">
         {/* Left 8 cols: Physical Galaxy Star Map */}
-        <section className="lg:col-span-8 rounded-3xl border border-slate-800/90 bg-[#080D1A] overflow-hidden">
+        <section className="lg:col-span-8 rounded-2xl border border-slate-800/80 bg-[#060A12] overflow-hidden">
           <div>
             <div className="relative h-[300px] sm:h-[400px] md:h-[460px] lg:h-[520px] w-full select-none overflow-hidden">
               {/* Subtle cosmic texture */}
@@ -505,16 +505,16 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
               </svg>
 
               {/* Quadrant & Dimension Sector Labels */}
-              <span className="hidden sm:block pointer-events-none absolute left-4 top-3 text-[11px] font-semibold tracking-wider text-fuchsia-300/70">
+              <span className="hidden sm:block pointer-events-none absolute left-4 top-3 text-[11px] font-semibold tracking-wide text-fuchsia-300/70">
                 KAIOSHIN OUTER REALM
               </span>
-              <span className="hidden sm:block pointer-events-none absolute left-4 bottom-3 text-[11px] font-semibold tracking-wider text-sky-300/70">
+              <span className="hidden sm:block pointer-events-none absolute left-4 bottom-3 text-[11px] font-semibold tracking-wide text-sky-300/70">
                 UNIVERSE 7 · NORTH &amp; EAST GALAXY
               </span>
-              <span className="hidden sm:block pointer-events-none absolute right-4 top-3 text-[11px] font-semibold tracking-wider text-cyan-200/80">
+              <span className="hidden sm:block pointer-events-none absolute right-4 top-3 text-[11px] font-semibold tracking-wide text-cyan-200/80">
                 ZERO DIMENSION &amp; UNIVERSE 6
               </span>
-              <span className="hidden sm:block pointer-events-none absolute right-4 bottom-3 text-[11px] font-semibold tracking-wider text-amber-300/70">
+              <span className="hidden sm:block pointer-events-none absolute right-4 bottom-3 text-[11px] font-semibold tracking-wide text-amber-300/70">
                 GRAND TOUR &amp; SHADOW SECTOR
               </span>
 
@@ -726,7 +726,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
           </div>
 
           {/* Map Legend Bar */}
-          <div className="border-t border-slate-800 bg-[#070B14] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
+          <div className="border-t border-slate-800 bg-[#060A12] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
             <div className="flex flex-wrap items-center gap-4">
               <span className="text-slate-300 font-medium">
                 Click any planet to inspect its storyline, travel, train, or challenge its ruler.
@@ -745,7 +745,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
         </section>
 
         {/* Right 4 cols: Selected Planet & Planet Boss Inspector */}
-        <aside className="lg:col-span-4 rounded-3xl border border-slate-800/90 bg-[#0D1424] p-5 sm:p-6 space-y-4">
+        <aside className="lg:col-span-4 rounded-2xl border border-slate-800/80 bg-[#0B111E] p-5 sm:p-6 space-y-4">
           <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
             <div className="flex items-center gap-3.5 min-w-0">
               <PlanetSphereGraphic
@@ -801,7 +801,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
           {/* Planet Storyline Chronicle */}
           {selectedStoryConfig && (
             <div
-              className={`rounded-2xl border p-4 space-y-2 ${
+              className={`rounded-xl border p-4 space-y-2 ${
                 selectedExiled
                   ? 'border-rose-500/55 bg-rose-950/30'
                   : selectedStoryProgress.status === 'REMATCH_READY'
@@ -809,8 +809,8 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                   : selectedStoryProgress.status === 'CONQUERED'
                   ? 'border-emerald-500/40 bg-emerald-950/15'
                   : selectedStoryProgress.status === 'NOTICED'
-                  ? 'border-amber-500/40 bg-[#080D1A]'
-                  : 'border-slate-800/80 bg-[#080D1A]'
+                  ? 'border-amber-500/40 bg-[#060A12]'
+                  : 'border-slate-800/80 bg-[#060A12]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -912,7 +912,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                       soundEngine.playTransform();
                       onChallengePlanetBoss(selectedPlanet.bossId, true);
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 active:scale-[0.98] transition-all whitespace-nowrap"
                   >
                     <Swords className="h-3.5 w-3.5" />
                     Defend Throne vs {selectedStoryConfig.antagonistName}
@@ -924,25 +924,25 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
 
           {/* Planet Multipliers */}
           <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
+            <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3">
               <p className="text-slate-400">Power Multiplier</p>
               <p className="font-mono-tabular text-sm font-bold text-amber-300">
                 {selectedPlanet.powerMultiplier}x PL
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
+            <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3">
               <p className="text-slate-400">Stat Growth</p>
               <p className="font-mono-tabular text-sm font-bold text-sky-300">
                 {selectedPlanet.statMultiplier}x Stats
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
+            <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3">
               <p className="text-slate-400">Zeni &amp; Radar</p>
               <p className="font-mono-tabular text-sm font-bold text-emerald-300">
                 {selectedPlanet.zeniMultiplier}x Z · +{Math.round(selectedPlanet.dragonDropBonus * 100)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800/80 bg-[#080D1A] p-3">
+            <div className="rounded-xl border border-slate-800/80 bg-[#060A12] p-3">
               <p className="text-slate-400">Drill Yield</p>
               <p className="font-mono-tabular text-sm font-bold text-slate-100">
                 +{formatPowerNumber(selectedDrillReward.powerGain)} PL
@@ -953,7 +953,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
           {/* Unlock Requirements or Travel / Train / Destruction Actions */}
           <div className="space-y-2.5 border-t border-slate-800 pt-3">
             {selectedDestroyed ? (
-              <div className="rounded-2xl border border-orange-500/50 bg-orange-950/30 p-3.5 space-y-1.5">
+              <div className="rounded-xl border border-orange-500/50 bg-orange-950/30 p-3.5 space-y-1.5">
                 <p className="text-xs font-bold text-orange-300 flex items-center gap-1.5">
                   <Flame className="h-3.5 w-3.5 shrink-0" />
                   Planet Obliterated into Debris
@@ -981,7 +981,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                     soundEngine.playTransform();
                     onLaunchShipFlight(selectedPlanet.id);
                   }}
-                  className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-bold transition-all whitespace-nowrap ${
                     selectedCanUnlock && !activeFlight
                       ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 active:scale-[0.98]'
                       : 'border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed'
@@ -1026,7 +1026,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                       soundEngine.playTransform();
                       onLaunchShipFlight(selectedPlanet.id);
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-45 transition-all whitespace-nowrap"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-400/60 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-45 transition-all whitespace-nowrap"
                   >
                     <Rocket className="h-3.5 w-3.5" />
                     {activeFlight
@@ -1044,7 +1044,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                       selectedPlanet.id === 'dbs_beerus' ||
                       selectedPlanet.id === 'dbs_zeno_palace';
                     return isITBlocked ? (
-                      <div className="rounded-2xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-[11px] text-slate-400">
+                      <div className="rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-[11px] text-slate-400">
                         <strong className="text-amber-300">Instant Transmission Blocked:</strong> Cannot lock Ki onto Beerus&apos;s Planet or Grand Zeno&apos;s Palace — travel by Starship instead.
                       </div>
                     ) : (
@@ -1055,7 +1055,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                           soundEngine.playTransform();
                           onInstantTransmission(selectedPlanet.id);
                         }}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-sky-400/70 bg-sky-500/20 px-4 py-2 text-xs font-bold text-sky-200 hover:bg-sky-500/30 disabled:opacity-45 transition-all whitespace-nowrap"
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-400/70 bg-sky-500/20 px-4 py-2 text-xs font-bold text-sky-200 hover:bg-sky-500/30 disabled:opacity-45 transition-all whitespace-nowrap"
                       >
                         <Zap className="h-3.5 w-3.5 text-sky-300" />
                         Instant Transmission to {selectedPlanet.name.split(' (')[0]}
@@ -1073,7 +1073,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                       setLastPlanetSummary(res.summary);
                     }
                   }}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-45 transition-all whitespace-nowrap"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 active:scale-[0.98] disabled:opacity-45 transition-all whitespace-nowrap"
                 >
                   <Flame className="h-3.5 w-3.5" />
                   {activeFlight
@@ -1093,14 +1093,14 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
             {!selectedDestroyed && (
               <div className="pt-1">
                 {!selectedCanDestroy ? (
-                  <div className="flex items-center gap-2 rounded-2xl border border-cyan-500/35 bg-cyan-950/20 px-3.5 py-2.5 text-[11px] text-cyan-200">
+                  <div className="flex items-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-950/20 px-3.5 py-2.5 text-[11px] text-cyan-200">
                     <Shield className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
                     <span>
                       Protected Realm (Kais, Beerus &amp; Omni-King Palace) — cannot be blown up.
                     </span>
                   </div>
                 ) : confirmDestroyId === selectedPlanet.id ? (
-                  <div className="rounded-2xl border border-rose-500/60 bg-rose-950/35 p-3.5 space-y-2">
+                  <div className="rounded-xl border border-rose-500/60 bg-rose-950/35 p-3.5 space-y-2">
                     <p className="text-[11px] font-semibold text-rose-200">
                       Obliterate {selectedPlanet.name.split(' (')[0]}? Only Namekian or Super Dragon Balls can bring it back.
                     </p>
@@ -1118,7 +1118,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                           }, 700);
                           onDestroyPlanet(selectedPlanet.id);
                         }}
-                        className="flex-1 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-45 transition-all whitespace-nowrap"
+                        className="flex-1 rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-45 transition-all whitespace-nowrap"
                       >
                         Confirm Blow Up
                       </button>
@@ -1128,7 +1128,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                           soundEngine.playClick();
                           setConfirmDestroyId(null);
                         }}
-                        className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap"
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-all whitespace-nowrap"
                       >
                         Cancel
                       </button>
@@ -1142,7 +1142,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                       soundEngine.playClick();
                       setConfirmDestroyId(selectedPlanet.id);
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-500/45 bg-rose-950/30 px-4 py-2 text-xs font-bold text-rose-200 hover:bg-rose-900/45 disabled:opacity-45 transition-all whitespace-nowrap"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-rose-500/45 bg-rose-950/30 px-4 py-2 text-xs font-bold text-rose-200 hover:bg-rose-900/45 disabled:opacity-45 transition-all whitespace-nowrap"
                   >
                     <Zap className="h-3.5 w-3.5 text-orange-400" />
                     Blow Up {selectedPlanet.name.split(' (')[0]}
@@ -1153,7 +1153,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
           </div>
 
           {/* Dedicated Planet Boss Dossier */}
-          <div className="rounded-2xl border border-rose-500/35 bg-[#080D1A] p-4 space-y-2.5">
+          <div className="rounded-xl border border-rose-500/35 bg-[#060A12] p-4 space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-[11px] font-semibold text-rose-300">
@@ -1202,7 +1202,7 @@ export const GalaxyMapView: React.FC<GalaxyMapViewProps> = ({
                   selectedStoryProgress.status === 'REMATCH_READY'
                 );
               }}
-              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${
+              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition-all whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${
                 selectedExiled
                   ? 'bg-rose-500 text-white hover:bg-rose-400 active:scale-[0.98]'
                   : 'border border-rose-500/50 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'

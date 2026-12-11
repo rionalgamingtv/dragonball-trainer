@@ -123,10 +123,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         aria-modal="true"
         aria-labelledby="profile-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-700/80 bg-[#0D1424] shadow-2xl animate-panel-reveal"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-800/90 bg-[#0B111E] shadow-2xl animate-panel-reveal"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-[#0D1424]/95 backdrop-blur-sm px-5 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-[#0B111E]/95 backdrop-blur-sm px-5 py-4">
           <div className="flex items-center gap-2.5">
             <User className="h-5 w-5 text-amber-400" />
             <h2 id="profile-modal-title" className="font-display text-xl tracking-wide text-white">
@@ -148,7 +148,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
         <div className="space-y-5 p-5">
           {/* Warrior Overview */}
-          <section className="rounded-lg border border-slate-800 bg-[#070B14] p-4 space-y-4">
+          <section className="rounded-lg border border-slate-800 bg-[#060A12] p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -377,7 +377,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           soundEngine.playClick();
                           onUpdateClothing((prev) => buildOutfitSwitchPatch(prev, opt, 'BOTH'));
                         }}
-                        className="w-full rounded-md border border-slate-700 bg-[#070B14] px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 focus:outline-none"
+                        className="w-full rounded-md border border-slate-700 bg-[#060A12] px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 focus:outline-none"
                       >
                         {(['DB', 'DBZ', 'DBGT', 'DBS'] as DragonBallOutfitEra[]).map((era) => (
                           <optgroup key={era} label={OUTFIT_ERA_LABELS[era]}>
@@ -416,7 +416,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                               : undefined,
                           }));
                         }}
-                        className="w-full rounded-md border border-slate-700 bg-[#070B14] px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 focus:outline-none"
+                        className="w-full rounded-md border border-slate-700 bg-[#060A12] px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 focus:outline-none"
                       >
                         {SAIYAN_ARMOR_STYLE_OPTIONS.map((arm) => (
                           <option key={arm.id} value={arm.id}>
@@ -432,7 +432,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </section>
 
           {/* Warrior Name, Age & Race Customization */}
-          <section className="rounded-lg border border-slate-800 bg-[#070B14] p-4 space-y-3">
+          <section className="rounded-lg border border-slate-800 bg-[#060A12] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-lg tracking-wide text-white">
                 Warrior Name, Age &amp; Race
@@ -585,7 +585,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </section>
 
           {/* Training & Forms Summary */}
-          <section className="rounded-lg border border-slate-800 bg-[#070B14] p-4 space-y-3">
+          <section className="rounded-lg border border-slate-800 bg-[#060A12] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Dumbbell className="h-4 w-4 text-amber-400" />

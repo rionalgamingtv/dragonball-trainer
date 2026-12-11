@@ -46,6 +46,103 @@ export interface GearStyleOption {
   defaultColor: string;
 }
 
+export interface HairStyleOption {
+  id: string;
+  label: string;
+  subtitle: string;
+  isBald?: boolean;
+}
+
+export interface FaceStyleOption {
+  id: string;
+  label: string;
+  subtitle: string;
+  animeInspiration: string;
+}
+
+export const HAIR_STYLE_OPTIONS: HairStyleOption[] = [
+  {
+    id: 'goku_classic',
+    label: 'Goku Classic Spikes',
+    subtitle: 'Iconic wild outward spiky locks and signature front bangs',
+  },
+  {
+    id: 'vegeta_widow',
+    label: "Vegeta Widow's Peak",
+    subtitle: 'Regal upward-surging flame spikes with chiseled hairline',
+  },
+  {
+    id: 'gohan_teen',
+    label: 'Teen Gohan Spikes',
+    subtitle: 'Sharp energetic upward spikes with hanging combat strand',
+  },
+  {
+    id: 'broly_wild',
+    label: 'Broly Berserker Mane',
+    subtitle: 'Massive explosive anime mane framing the head with raw intensity',
+  },
+  {
+    id: 'trunks_curtain',
+    label: 'Future Trunks Parted',
+    subtitle: 'Clean middle-parted curtains falling neatly past the brow',
+  },
+  {
+    id: 'slick_back',
+    label: 'Slicked-Back Fighter',
+    subtitle: 'Disciplined aerodynamic hair swept tightly behind the brow',
+  },
+  {
+    id: 'short_spiky',
+    label: 'Short Athletic Spikes',
+    subtitle: 'Sharp trimmed martial arts spikes inspired by Yamcha & Krillin',
+  },
+  {
+    id: 'bald',
+    label: 'Bald (Clean Shaven)',
+    subtitle: 'Disciplined polished monk cranium with zero hair',
+    isBald: true,
+  },
+];
+
+export const FACE_STYLE_OPTIONS: FaceStyleOption[] = [
+  {
+    id: 'goku_heroic',
+    label: 'Goku (Heroic & Determined)',
+    subtitle: 'Bold confident anime brow with balanced jawline',
+    animeInspiration: 'Son Goku',
+  },
+  {
+    id: 'vegeta_royal',
+    label: "Vegeta (Royal Fierce Scowl)",
+    subtitle: 'Severe slanted sharp eyes with intense furrowed V-brows',
+    animeInspiration: 'Prince Vegeta',
+  },
+  {
+    id: 'gohan_intense',
+    label: 'Gohan (Focused Scholar-Fighter)',
+    subtitle: 'Sharp chiseled eye contours with serious warrior gaze',
+    animeInspiration: 'Son Gohan',
+  },
+  {
+    id: 'broly_berserker',
+    label: 'Broly (Berserker Powerhouse)',
+    subtitle: 'Intense heavy brow ridge with piercing dilated warrior pupils',
+    animeInspiration: 'Legendary Broly',
+  },
+  {
+    id: 'stoic_warrior',
+    label: 'Stoic Martial Artist',
+    subtitle: 'Calm disciplined level brows with focused inner-ki gaze',
+    animeInspiration: 'Piccolo / Tien',
+  },
+  {
+    id: 'fierce_fighter',
+    label: 'Fierce Dragon Warrior',
+    subtitle: 'Razor sharp cheek contours and predatory combat eyes',
+    animeInspiration: 'Dragon Team',
+  },
+];
+
 export interface CharacterDraft {
   nameMode: WarriorNameMode;
   firstName: string;
@@ -56,6 +153,8 @@ export interface CharacterDraft {
   bodyType: WarriorBodyType;
   heightCm: number;
   weightLbs: number;
+  hairStyleId: string;
+  faceStyleId: string;
   hairColor: string;
   eyeColor: string;
   outfitStyle: string;
@@ -950,6 +1049,11 @@ export function rollRandomCharacterDraft(
   const scouterColor = SCOUTER_COLOR_PRESETS[Math.floor(Math.random() * SCOUTER_COLOR_PRESETS.length)].hex;
   const ages = [16, 18, 21, 24, 28, 34];
 
+  const hairStyle =
+    HAIR_STYLE_OPTIONS[Math.floor(Math.random() * HAIR_STYLE_OPTIONS.length)].id;
+  const faceStyle =
+    FACE_STYLE_OPTIONS[Math.floor(Math.random() * FACE_STYLE_OPTIONS.length)].id;
+
   return {
     nameMode,
     firstName,
@@ -960,6 +1064,8 @@ export function rollRandomCharacterDraft(
     bodyType: bodyOption.id,
     heightCm: clampHeightCm(bodyOption.defaultHeightCm[gender] + heightVariance),
     weightLbs: clampWeightLbs(bodyOption.defaultWeightLbs[gender] + weightVariance),
+    hairStyleId: hairStyle,
+    faceStyleId: faceStyle,
     hairColor: hair.hex,
     eyeColor: eye.hex,
     outfitStyle: outfit.id,

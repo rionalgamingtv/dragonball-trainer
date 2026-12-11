@@ -77,12 +77,14 @@ export const BulmaSprite: React.FC<BulmaSpriteProps> = ({
           strokeWidth="2"
         />
 
-        {/* Legs & Boots */}
-        <path d="M 136 184 L 156 184 L 150 248 L 128 248 Z" fill={skin} stroke={ink} strokeWidth="2" />
-        <path d="M 164 184 L 184 184 L 194 248 L 172 248 Z" fill={skin} stroke={ink} strokeWidth="2" />
-        {/* Stylish White Capsule Boots */}
-        <path d="M 124 242 L 152 242 L 148 282 L 116 282 Z" fill="#F8FAFC" stroke={ink} strokeWidth="2" />
-        <path d="M 170 242 L 198 242 L 204 282 L 172 282 Z" fill="#F8FAFC" stroke={ink} strokeWidth="2" />
+        {/* Contoured Legs & Stylish White Capsule Boots */}
+        <path d="M 136 184 Q 130 216 129 248 L 150 248 Q 156 216 156 184 Z" fill={skin} stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M 164 184 Q 164 216 172 248 L 193 248 Q 190 216 184 184 Z" fill={skin} stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M 135 218 Q 140 222 145 218 M 175 218 Q 180 222 185 218" fill="none" stroke="#E2B094" strokeWidth="1.2" opacity="0.7" />
+        {/* Stylish White Capsule Boots with Soles */}
+        <path d="M 124 242 L 152 242 L 148 282 L 116 282 C 117 270, 122 256, 124 242 Z" fill="#F8FAFC" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M 170 242 L 198 242 C 200 256, 204 270, 204 282 L 172 282 Z" fill="#F8FAFC" stroke={ink} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M 116 277 L 148 277 L 148 282 L 116 282 Z M 172 277 L 204 277 L 204 282 L 172 282 Z" fill="#334155" />
         <path d="M 124 242 L 152 242" stroke="#EC4899" strokeWidth="4" />
         <path d="M 170 242 L 198 242" stroke="#EC4899" strokeWidth="4" />
 
@@ -185,9 +187,10 @@ export const BulmaSprite: React.FC<BulmaSpriteProps> = ({
           </g>
         )}
 
-        {/* Head & Hair */}
-        <path d="M 152 88 L 168 88 L 168 108 L 152 108 Z" fill={skin} stroke={ink} strokeWidth="1.8" />
+        {/* Head, Neck & Hair */}
+        <path d="M 152 88 Q 150 98 148 108 L 172 108 Q 170 98 168 88 Z" fill={skin} stroke={ink} strokeWidth="1.8" />
         <ellipse cx="160" cy="68" rx="22" ry="24" fill={skin} stroke={ink} strokeWidth="2" />
+        <path d="M 142 78 Q 160 92 178 78 Q 172 90 160 92 Q 148 90 142 78 Z" fill="#E2B094" opacity="0.5" />
 
         {/* Turquoise Bob Hair & Red Bow Headband */}
         <path
@@ -196,6 +199,7 @@ export const BulmaSprite: React.FC<BulmaSpriteProps> = ({
           stroke={ink}
           strokeWidth="2"
         />
+        <path d="M 144 52 Q 158 46 174 52" fill="none" stroke="#CFFAFE" strokeWidth="1.8" opacity="0.7" strokeLinecap="round" />
         <path
           d="M 134 60 Q 124 88 136 106 L 142 96 Q 136 80 140 64 Z"
           fill={hair}
@@ -215,10 +219,15 @@ export const BulmaSprite: React.FC<BulmaSpriteProps> = ({
         {/* Expressive Eyes & Youthful Blush */}
         <ellipse cx="149" cy="69" rx="4.5" ry="5" fill="#FFFFFF" stroke={ink} strokeWidth="1.2" />
         <ellipse cx="167" cy="69" rx="4.5" ry="5" fill="#FFFFFF" stroke={ink} strokeWidth="1.2" />
-        <circle cx="148" cy="69" r="2.5" fill="#06B6D4" />
-        <circle cx="166" cy="69" r="2.5" fill="#06B6D4" />
-        <path d="M 143 62 L 154 64" stroke={ink} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M 162 64 L 173 62" stroke={ink} strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="148" cy="69" r="2.6" fill="#06B6D4" />
+        <circle cx="166" cy="69" r="2.6" fill="#06B6D4" />
+        <circle cx="148" cy="69" r="1.1" fill="#020617" />
+        <circle cx="166" cy="69" r="1.1" fill="#020617" />
+        <circle cx="147" cy="67.8" r="0.85" fill="#FFFFFF" />
+        <circle cx="165" cy="67.8" r="0.85" fill="#FFFFFF" />
+        <path d="M 143 62 L 154 64" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+        <path d="M 162 64 L 173 62" stroke={ink} strokeWidth="2" strokeLinecap="round" />
+        <path d="M 158 72 L 156.5 76.5 L 159.5 77.5" fill="none" stroke={ink} strokeWidth="1.1" strokeLinecap="round" />
 
         {/* Age-driven youthful rosy cheek blush when de-aged */}
         {bulma.apparentAge <= 33 && (
